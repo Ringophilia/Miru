@@ -74,19 +74,28 @@ public final class ReleaseRuntimeProbe extends Instrumentation {
                 report.put("firstRgb", first).put("cachedRgb", second).put("upstreamRequests", before);
                 finishActivity();
                 pass("releaseVideoDecodesAndColdReopenUsesTheDiskCache");
-            // Exercise a real Gecko-rendered document through the ordinary browser entry.
+            // Exercise a real Chromium-rendered document through the ordinary browser entry.
             origin.available.set(true);
             Intent browser = new Intent(Intent.ACTION_VIEW).setData(Uri.parse(origin.url + "/page")).setComponent(new ComponentName("app.miru.browser", "app.miru.browser.MainActivity"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             activity.set(startActivitySync(browser));
-            long deadline = SystemClock.elapsedRealtime() + 20000;
+            long deadline = SystemClock.elapsedRealtime() + 25000;
             boolean visible = false;
+            boolean introDismissed = false;
             while(SystemClock.elapsedRealtime() < deadline && !visible) {
                 AtomicBoolean drawn = new AtomicBoolean();
                 runOnMainSync(() -> { Activity a = activity.get(); View v = a.getWindow().getDecorView(); drawn.set(v.isShown() && v.hasWindowFocus() && v.getWidth() > 0 && v.getHeight() > 0); });
-                visible = drawn.get() && containsLabel(getUiAutomation().getRootInActiveWindow(), "Miru R8 runtime content", 0);
+                AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+                if(drawn.get() && !introDismissed && clickIntroSkipIfPresent(root)) {
+                    introDismissed = true;
+                    report.put("introDismissed", true);
+                    SystemClock.sleep(100);
+                    continue;
+                }
+                visible = drawn.get() && containsLabel(root, "Miru R8 runtime content", 0);
                 if(!visible) SystemClock.sleep(50);
             }
+            if(!visible) diagnoseWarmWindow();
             check(visible && origin.pages.get() > 0, "Browser entry did not expose the actual served document heading");
             report.put("renderedHeading", "Miru R8 runtime content").put("pageRequests", origin.pages.get());
             finishActivity();
@@ -311,9 +320,28 @@ public final class ReleaseRuntimeProbe extends Instrumentation {
             check(old.isDestroyed(), "Previous activity did not finish destruction before cold re-open");
         }
     }
+    private boolean clickIntroSkipIfPresent(AccessibilityNodeInfo node) {
+        AccessibilityNodeInfo skip = findExactLabel(node, "Skip for now", "暂时跳过", 0);
+        if(skip == null) return false;
+        if(skip.isClickable() && skip.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
+        return tapControl(skip);
+    }
+    private static AccessibilityNodeInfo findExactLabel(AccessibilityNodeInfo node, String en, String zh, int depth) {
+        if(node == null || depth > 50) return null;
+        node.refresh();
+        CharSequence text = node.getText();
+        if(node.isVisibleToUser() && text != null && (en.contentEquals(text) || zh.contentEquals(text))) return node;
+        for(int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo found = findExactLabel(node.getChild(i), en, zh, depth + 1);
+            if(found != null) return found;
+        }
+        return null;
+    }
     private static boolean containsLabel(AccessibilityNodeInfo node,String label,int depth) {
         if(node==null||depth>50)return false;
-        if(label.contentEquals(node.getText()==null?"":node.getText()))return true;
+        CharSequence text=node.getText();
+        CharSequence desc=node.getContentDescription();
+        if((text!=null&&label.contentEquals(text))||(desc!=null&&label.contentEquals(desc)))return true;
         for(int i=0;i<node.getChildCount();i++)if(containsLabel(node.getChild(i),label,depth+1))return true;
         return false;
     }

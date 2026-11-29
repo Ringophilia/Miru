@@ -58,7 +58,7 @@ android {
     }
     bundle { abi { enableSplit = true } }
 }
-// 发布 APK 压缩 so（libxul 未压缩约 150 MB），安装时解压到 nativeLibraryDir。
+// 发布 APK 压缩 Chromium 与 Rust 原生库，安装时解压到 nativeLibraryDir。
 androidComponents {
     onVariants(selector().withBuildType("release")) { it.packaging.jniLibs.useLegacyPackaging.set(true) }
 }

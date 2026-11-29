@@ -1,22 +1,36 @@
-Miru Engine & Third-Party Licenses (v2.0 Chromium Architecture)
+Miru Engine & Third-Party Licenses (v2.0 Chromium + Rust Architecture)
 
-1. De-Googled Chromium Engine (`miru-chromium-engine` `159.0.8154.33`)
-   License: BSD-3-Clause (and component third-party licenses in Chromium source)
+1. De-Googled Chromium Engine (`miru-chromium-engine` 159.0.8154.33)
+   License: BSD-3-Clause (plus third-party component notices within Chromium source)
    Source: https://chromium.googlesource.com/chromium/src/
+   Patchset / Build scripts (including Cromite de-Googling lineage): tools/chromium-build/
+   License text: BSD-3-Clause.txt in this directory.
 
-2. Brave `adblock-rust` (compiled into `libmiru_core.so` & Chromium native `libmiru_chromium.so`)
-   License: Mozilla Public License 2.0 (MPL-2.0)
-   Source: https://github.com/brave/adblock-rust
+2. Unified Rust Core (`libmiru_core.so`, including Brave `adblock-rust`)
+   License: Mozilla Public License 2.0 (MPL-2.0) and resolved Cargo crate licenses
+            (MIT / Apache-2.0 / BSD / Unicode-3.0; full inventory in
+            third_party/dependency-license-inventory.json)
+   adblock-rust Source: https://github.com/brave/adblock-rust
    License text: MPL-2.0.txt in this directory.
 
-3. AndroidX / Jetpack Compose / Media3 / Room / OkHttp / Kotlin Coroutines
+3. Bundled Offline Adblock Filter Lists (Standalone Data Assets, Not Executable Code)
+   - `assets/adblock/default-core.txt` (EasyList cold-start subset)
+   - `assets/adblock/default-privacy.txt` (EasyPrivacy cold-start subset)
+   - `assets/adblock/default-china.txt` (EasyList China cold-start subset)
+     Dual-licensed upstream under GPL-3.0 or CC BY-SA 3.0; elected and attributed
+     by Miru under CC BY-SA 3.0 (https://easylist.to/).
+   - `assets/adblock/default-hosts.txt` (Peter Lowe's Ad and Tracking Server List subset)
+     Permissive redistribution with attribution (https://pgl.yoyo.org/adservers/).
+
+4. AndroidX / Jetpack Compose / Media3 / Room / OkHttp / Kotlin / Coroutines
    License: Apache License 2.0 (Apache-2.0)
    License text: Apache-2.0.txt in this directory.
 
-4. Anime4K / AMD FidelityFX Super Resolution (FSR 1.0) shaders
-   License: MIT License (original shader files & licenses in assets/anime4k/)
+5. Anime4K / AMD FidelityFX Super Resolution (FSR 1.0) Shaders
+   License: MIT License (original shader files and notices in assets/anime4k/)
 
-5. Miru Application & Native Core
-   License: Mozilla Public License 2.0 (MPL-2.0)
-   Legacy GeckoView, Mozilla Android Components, Google Play services FIDO, and uBlock Origin
-   have been removed from the v2.0 Chromium build.
+6. Miru Application & Native Core
+   License: Mozilla Public License 2.0 (MPL-2.0), excluding graphic artwork scope in
+            design/PROVENANCE.md.
+   Legacy GeckoView, Mozilla Android Components, Google Play services FIDO, and
+   uBlock Origin (GPL-3.0 extension / XPI) have been removed from the v2.0 Chromium build.

@@ -207,14 +207,30 @@
 - **阶段门（C3 Exit Gate）**：
   - 单一 Chromium 主线架构、去 Gecko/uBO/GMS 清理、`< 150 MB` ARM64 Release 体积门（`87.24 MB`）及核心能力在模拟器已达成；最终包全量一次性重跑与实体 ARM64 真机日常/性能/合规收口转入 **Phase C4** 一并闭合。
 
-### Phase C4 · 真机验收、体积收敛、安全基线与正式发布
+### Phase C4 · 真机验收、体积收敛、安全基线与正式发布（工程与模拟器门 `Batch C4.1` 已达成，外部硬件/签名余项待接管）
 
 **目标**：交付可在真手机日常主力使用的 Miru v2.0 正式发布版。
 
-- **真机日常与性能验收**：在 ARM64 实体手机上完成国内/国际常用网站浏览与登录（Google、YouTube、Bilibili、知乎、GitHub、淘宝移动版）、90/120 Hz 滚动、内存/发热/续航、Anime4K / FSR 超分实测、TalkBack 与 1.3x 大字号核对。
-- **体积与优化门**：ARM64 单 ABI Release APK 实测 `< 150 MB`，通过 R8 混淆、原生符号剥离、语言资源按需裁剪与 16 KB 页对齐校验。
-- **上游安全更新机制**：固化 Chromium Stable 安全版本定期 rebase 与 `.aar` 自动重建 SOP（明确补丁冲突检查与回滚步骤）。
-- **合规与签名**：完成 Chromium（BSD-3-Clause）、Cromite 补丁许可、`adblock-rust`（MPL-2.0）、内置过滤列表及既有组件（Media3 / Compose / Anime4K / FSR）的最终分发许可审查，并使用维护者正式签名发布。
+- **Batch C4.1 · 发布工程校验、非可调试 R8 实机烟测、第三方许可清单与上游 Rebase 规范（2026-11-29 达成，版本保持 `2.0.0-beta.1` / `versionCode 33`）**：
+  - **16 KB 页对齐 / 体积 / 隐私 / R8 发布门（`tools/verify-release-apk.py` + `tools/test_verify_release_apk.py`）**：
+    - `app-release.apk`（ARM64 单 ABI，`isDebugCertificate = true` 开发签名）实测 **`91,481,629 B`（`87.24 MiB` < `150 MB`）**、SHA-256 `80b9c7e391131e76fdf80d832217196d103a6021e18b13ce966b4b973dac64eb`、`debuggable = false`、语言配置裁剪仅保留 `en` / `zh`。
+    - `llvm-readelf` 核对包内全部 4 份原生库（`libandroidx.graphics.path.so`、`libdatastore_shared_counter.so`、`libmiru_chromium.so`、`libmiru_core.so`）全数满足 Android 15 16 KB `LOAD` 页对齐（`>= 0x4000`）且已剥离 `.debug_info`；零压缩写入 `icudtl.dat`/`miru_chromium.pak`/`snapshot_blob_64.bin`，4 份离线过滤规则及 5 份许可声明齐全，**`0` 条** Mozilla/Gecko/uBO/GMS/Firebase/Crashlytics/Sentry 条目。
+    - 清理 `app/build.gradle.kts` 与 `tools/chromium-build/README.md` 过时 Gecko 注释，新增模板 [keystore.properties.example](../keystore.properties.example)。
+  - **非可调试 R8 Release 同 DEX 运行时与广告拦截烟测（`tools/run-r8-release-smoke.py` + `ReleaseRuntimeProbe`）**：
+    - 通过 `tools/release-runtime-probe/x86-release.init.gradle` 编译同源 `x86_64` 非可调试 R8 Release APK（`104,231,557 B`，SHA-256 `a8d57754e248736e8b1e7195a0adec80e05ad1131ea9dc44f582b291210a574f`），验证其 `classes.dex`（`7,580,364 B`，SHA-256 `e3e78b592f7bf9cc633f920442b866b4b33105a78a7d315b308280abb6ca86d5`）与上述 ARM64 Release APK **逐字节完全一致**，并随后将股票版 ARM64 `app-release.apk` 原样恢复核验通过。
+    - 在 Android 15 `x86_64` `emulator-5554` 实装运行无外挂运行库的 `ReleaseRuntimeProbe`：**`3/3` 全数通过**（`first-red.png`、`cached-red.png`、`av-first-blue.png`、`av-cached-blue.png` 4 帧 SHA-256 核验通过，涵盖单视频停源缓存冷重开、自动跳过首次引导并渲染真实 Chromium 页面标题 `Miru R8 runtime content`、AVC+双 AAC 预热后 9 秒蓝帧停源冷重开）；接着在已安装的 R8 Release 包上实测真实页面加载：允许 `/ok-beacon.json`（1 次）、**`/ads/custom_ads.js` 零服务端请求（原生拦截生效）**、`logcat` 零崩溃且零 Google 遥测域名外联命中。
+  - **v2.0 第三方许可自动化审查与内嵌文本（`tools/generate-license-inventory.py`）**：
+    - 在包内 `app/src/main/assets/licenses/` 新增 `BSD-3-Clause.txt` 并重写 `NOTICE.txt`（覆盖去 Google 化 Chromium、Cromite 补丁来源、统一 Rust 核心 + `adblock-rust`、独立数据资产 CC BY-SA 3.0 过滤器子集、AndroidX/Media3/OkHttp 与 Anime4K/FSR）。
+    - 重新生成并校验 `third_party/dependency-license-inventory.json`（Schema v2）：解析 `:app` `releaseRuntimeClasspath` 共 **159** 个 Maven 坐标（Apache-2.0 家族 156、BSD-3-Clause 2、MIT 1，`UNKNOWN = 0`）及 `native/Cargo.lock` 共 **82** 个外部 crate（全部为 MPL-2.0 / MIT / Apache-2.0 / Unicode-3.0 / Unlicense），**`0` 个 GMS/Firebase/Play Services、`0` 个 Mozilla/Gecko、`0` 个 GPL/AGPL 可执行依赖**；同步更新 [third_party/README.md](../third_party/README.md) 与 [OPEN-SOURCE-REVIEW.md](OPEN-SOURCE-REVIEW.md)。
+  - **上游 Chromium 安全同步 SOP 与补丁校验（`docs/CHROMIUM-REBASE-SOP.md` + `tools/chromium-build/check-patches.sh`）**：
+    - 固化 Chromium Stable 安全标签拉取、补丁 `--check` / `-3` rebase、去 Google 化与裁剪 GN 参数核验、Rust/AAR 双架构重编及回滚标准流程；WSL2 本地执行 `check-patches.sh` 通过（GN 必选开关、`2` 份最小补丁与本地 Maven `SHA256SUMS` 均核验 OK）。
+  - **Clean 校验、系统权限复测与单次全套常规回归边界**：
+    - Rust `17/17`、Python 打包审计单测 `12/12`、`generate-license-inventory.py --verify` 通过、全活跃 13 模块 JVM 单测 **`258/258`（`0` 失败/`0` 跳过）**、`:app:lintDebug` 与 `:app:lintVitalRelease` **0 错误**。
+    - `emulator-5554` 全新重装后（仅借 `AdblockIntegrationTest` 跳过首次引导，4 项 OS 运行时权限均先确认 `granted=false`）独立复测 `RuntimeSitePermissionIntegrationTest` **`3/3` 全数通过（`86.812 s`）**。
+    - 最终 Debug APK 在无代理 `emulator-5554` 上连续单次执行完整常规回归（预设 `POST_NOTIFICATIONS`，排除 4 个前置独立类与 `capability` 包）：**`251/263` 通过（`5,143.063 s`）**，全过程 `logcat` 零 `SIGSEGV` / 零原生崩溃；`12` 项失败如实记录如下（不拼接也不掩盖）：需本机代理网络/Widevine 签发的 **5 项**（`CertificateIntegrationTest` 2、`ChromiumPhaseC3Batch1IntegrationTest` 1、`ProtectedMediaPermissionIntegrationTest` 2，均在 C3.4 有代理时单独全部通过）与软渲染长跑负载/时序敏感 **7 项**（`BottomSheetMotionTest` 1、`MediaIntegrationTest` 2、`OfflinePlaybackIntegrationTest` 1、`PlayerHoldSpeedIntegrationTest` 1、`SeekPreviewIntegrationTest` 1、`WebMediaInteractionTest` 1）。`artifacts/` 总占用 **`2.26 GiB`（`2.43 GB` < `3 GB`）**。
+- **Phase C4 剩余外部硬件与正式签名门（需维护者提供物理条件后签收发布 `2.0.0`）**：
+  - **真机日常与性能验收**：连接实体 ARM64 手机，完成国内/国际常用网站浏览与登录（Google、YouTube、Bilibili、知乎、GitHub、淘宝移动版）、冷启动 < 800 ms 实测、90/120 Hz 滚动、内存/发热/续航、Anime4K / FSR 实机超分帧率、TalkBack 与 1.3x 大字号及操作录屏核对。
+  - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 
 ---
 
