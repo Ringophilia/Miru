@@ -556,12 +556,39 @@ void MiruContentBrowserClient::ApplySecuritySettings(
 
 namespace {
 
+class MiruClearDataJoinState
+    : public base::RefCounted<MiruClearDataJoinState> {
+ public:
+  explicit MiruClearDataJoinState(base::OnceCallback<void(uint32_t)> callback)
+      : callback_(std::move(callback)) {}
+
+  void AddPending() { ++pending_; }
+
+  void OnOneDone(uint32_t failed_miru) {
+    failed_ |= failed_miru;
+    if (pending_ > 0) {
+      --pending_;
+    }
+    if (pending_ == 0 && callback_) {
+      std::move(callback_).Run(failed_);
+    }
+  }
+
+ private:
+  friend class base::RefCounted<MiruClearDataJoinState>;
+  ~MiruClearDataJoinState() = default;
+
+  size_t pending_ = 0;
+  uint32_t failed_ = 0;
+  base::OnceCallback<void(uint32_t)> callback_;
+};
+
 class MiruClearDataObserver final
     : public content::BrowsingDataRemover::Observer {
  public:
   MiruClearDataObserver(content::BrowsingDataRemover* remover,
-                        base::OnceCallback<void(uint32_t)> callback)
-      : remover_(remover), callback_(std::move(callback)) {
+                        scoped_refptr<MiruClearDataJoinState> join_state)
+      : remover_(remover), join_state_(std::move(join_state)) {
     remover_->AddObserver(this);
   }
 
@@ -581,7 +608,7 @@ class MiruClearDataObserver final
     if (failed_data_types & content::BrowsingDataRemover::DATA_TYPE_CACHE) {
       failed_miru |= 4u;
     }
-    std::move(callback_).Run(failed_miru);
+    join_state_->OnOneDone(failed_miru);
     delete this;
   }
 
@@ -589,7 +616,7 @@ class MiruClearDataObserver final
   ~MiruClearDataObserver() override = default;
 
   raw_ptr<content::BrowsingDataRemover> remover_;
-  base::OnceCallback<void(uint32_t)> callback_;
+  scoped_refptr<MiruClearDataJoinState> join_state_;
 };
 
 }  // namespace
@@ -598,8 +625,15 @@ void MiruContentBrowserClient::ClearBrowsingData(
     uint32_t miru_mask,
     int64_t since_ms,
     base::OnceCallback<void(uint32_t)> callback) {
-  MiruBrowserContext* ctx = normal_context();
-  if (!ctx) {
+  std::vector<MiruBrowserContext*> contexts;
+  if (MiruBrowserContext* normal = normal_context()) {
+    contexts.push_back(normal);
+  }
+  if (MiruBrowserContext* otr =
+          main_parts_ ? main_parts_->off_the_record_context() : nullptr) {
+    contexts.push_back(otr);
+  }
+  if (contexts.empty()) {
     std::move(callback).Run(miru_mask);
     return;
   }
@@ -607,10 +641,12 @@ void MiruContentBrowserClient::ClearBrowsingData(
       since_ms > 0 ? base::Time::FromMillisecondsSinceUnixEpoch(since_ms)
                    : base::Time();
   if (miru_mask & 8u) {
-    if (auto* partition = ctx->GetDefaultStoragePartition()) {
-      if (auto* net_ctx = partition->GetNetworkContext()) {
-        net_ctx->ClearHttpAuthCache(begin_time, base::Time::Max(), nullptr,
-                                    base::DoNothing());
+    for (MiruBrowserContext* ctx : contexts) {
+      if (auto* partition = ctx->GetDefaultStoragePartition()) {
+        if (auto* net_ctx = partition->GetNetworkContext()) {
+          net_ctx->ClearHttpAuthCache(begin_time, base::Time::Max(), nullptr,
+                                      base::DoNothing());
+        }
       }
     }
   }
@@ -630,17 +666,26 @@ void MiruContentBrowserClient::ClearBrowsingData(
     std::move(callback).Run(0u);
     return;
   }
-  content::BrowsingDataRemover* remover = ctx->GetBrowsingDataRemover();
-  if (!remover) {
-    std::move(callback).Run(miru_mask & 7u);
+  auto join_state = base::MakeRefCounted<MiruClearDataJoinState>(std::move(callback));
+  std::vector<content::BrowsingDataRemover*> removers;
+  for (MiruBrowserContext* ctx : contexts) {
+    if (content::BrowsingDataRemover* remover = ctx->GetBrowsingDataRemover()) {
+      removers.push_back(remover);
+      join_state->AddPending();
+    }
+  }
+  if (removers.empty()) {
+    join_state->OnOneDone(miru_mask & 7u);
     return;
   }
-  auto* observer = new MiruClearDataObserver(remover, std::move(callback));
-  remover->RemoveAndReply(
-      begin_time, base::Time::Max(), remove_mask,
-      content::BrowsingDataRemover::ORIGIN_TYPE_UNPROTECTED_WEB |
-          content::BrowsingDataRemover::ORIGIN_TYPE_PROTECTED_WEB,
-      observer);
+  for (content::BrowsingDataRemover* remover : removers) {
+    auto* observer = new MiruClearDataObserver(remover, join_state);
+    remover->RemoveAndReply(
+        begin_time, base::Time::Max(), remove_mask,
+        content::BrowsingDataRemover::ORIGIN_TYPE_UNPROTECTED_WEB |
+            content::BrowsingDataRemover::ORIGIN_TYPE_PROTECTED_WEB,
+        observer);
+  }
 }
 
 }  // namespace miru

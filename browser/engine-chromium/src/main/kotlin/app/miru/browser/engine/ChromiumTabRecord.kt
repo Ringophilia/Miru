@@ -11,6 +11,7 @@ internal data class ChromiumTabRecord(
     var nativeTab: MiruChromiumTab? = null,
     var url: String = NEW_TAB_URL,
     var title: String = "",
+    var icon: Bitmap? = null,
     var loading: Boolean = false,
     var progress: Int = 0,
     var canGoBack: Boolean = false,
@@ -30,12 +31,22 @@ internal data class ChromiumTabRecord(
     var attemptGeneration: Long = 0L,
     var documentGeneration: Long = 0L,
 ) {
-    fun toSavedState() = ChromiumSessionStore.SavedTabState(id, url, title, desktopMode)
+    fun toSavedState() = ChromiumSessionStore.SavedTabState(
+        id = id,
+        url = url,
+        title = title,
+        desktopMode = desktopMode,
+        isPrivate = isPrivate,
+        historyUrls = nativeTab?.historyUrls?.toList().orEmpty(),
+        historyTitles = nativeTab?.historyTitles?.toList().orEmpty(),
+        historyIndex = nativeTab?.historyIndex ?: -1,
+    )
 
     fun toBrowserTab(thumbnail: Bitmap?): BrowserTab = BrowserTab(
         id = id,
         url = url,
         title = title,
+        icon = icon,
         isPrivate = isPrivate,
         loading = loading,
         progress = progress,

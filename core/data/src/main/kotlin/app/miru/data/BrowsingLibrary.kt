@@ -8,6 +8,9 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import app.miru.nativecore.MiruNativeCore
+import app.miru.nativecore.NativeHistoryEntry
+import app.miru.nativecore.RustOmniboxIndex
 import java.io.Closeable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -44,7 +47,10 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
     val history = History()
     val bookmarks = Bookmarks()
 
-    override fun close() = helper.close()
+    override fun close() {
+        history.closeNativeIndex()
+        helper.close()
+    }
 
     private suspend fun <T> read(block: SQLiteDatabase.() -> T): T = withContext(Dispatchers.IO) { db.block() }
     private suspend fun write(block: SQLiteDatabase.() -> Unit) = mutate(block)
@@ -54,18 +60,48 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
     }
 
     inner class History {
+        private val indexLock = Any()
+        private var nativeIndex: RustOmniboxIndex? = null
+        private var nativeClosed = false
+
+        internal fun closeNativeIndex() {
+            synchronized(indexLock) {
+                nativeClosed = true
+                nativeIndex?.close()
+                nativeIndex = null
+            }
+        }
+
+        private fun ensureNativeIndexLocked(db: SQLiteDatabase): RustOmniboxIndex? {
+            if (nativeClosed) return null
+            nativeIndex?.let { return it }
+            if (!MiruNativeCore.isAvailable) return null
+            val rows = db.query("history", null, null, null, null, null, "last_visited DESC").use { it.historyEntries() }
+            return runCatching {
+                RustOmniboxIndex().apply {
+                    replaceHistory(rows.map { NativeHistoryEntry(it.url, it.title, it.lastVisited, it.visitCount) })
+                }
+            }.getOrNull()?.also { nativeIndex = it }
+        }
+
         /** Recent first; a blank query lists everything. */
         @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
         fun observe(query: String = "", limit: Int = 500): Flow<List<HistoryEntry>> =
             version.mapLatest { search(query, limit) }.flowOn(Dispatchers.IO)
 
         suspend fun search(query: String, limit: Int): List<HistoryEntry> = read {
+            synchronized(indexLock) {
+                ensureNativeIndexLocked(this)?.search(query, limit)?.map { it.toHistoryEntry() }
+            }?.let { return@read it }
             val (where, args) = matching(query)
             query("history", null, where, args, null, null, "last_visited DESC", limit.toString()).use { it.historyEntries() }
         }
 
         /** Address bar matches: prefix host matches rank before frequent and recent pages. */
         suspend fun suggest(query: String, limit: Int = 3): List<HistoryEntry> = read {
+            synchronized(indexLock) {
+                ensureNativeIndexLocked(this)?.suggest(query, limit)?.map { it.toHistoryEntry() }
+            }?.let { return@read it }
             val (where, args) = matching(query)
             val prefix = query.trim().removePrefix("https://").removePrefix("http://").removePrefix("www.").likeEscaped() + "%"
             rawQuery(
@@ -85,10 +121,12 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
                 }, SQLiteDatabase.CONFLICT_IGNORE)
                 setTransactionSuccessful()
             } finally { endTransaction() }
+            synchronized(indexLock) { nativeIndex?.recordVisit(url, "", now) }
         }
 
         suspend fun updateTitle(url: String, title: String) = write {
             update("history", ContentValues().apply { put("title", title) }, "url = ?", arrayOf(url))
+            synchronized(indexLock) { nativeIndex?.updateTitle(url, title) }
         }
 
         suspend fun visited(urls: List<String>): List<Boolean> = read {
@@ -107,7 +145,10 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
             }
         }
 
-        suspend fun delete(url: String) = write { delete("history", "url = ?", arrayOf(url)) }
+        suspend fun delete(url: String) = write {
+            delete("history", "url = ?", arrayOf(url))
+            synchronized(indexLock) { nativeIndex?.deleteUrl(url) }
+        }
 
         /** Reinserts entries removed by [delete] or [clear] for undo. */
         suspend fun restore(entries: List<HistoryEntry>) = write {
@@ -121,6 +162,9 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
                 }
                 setTransactionSuccessful()
             } finally { endTransaction() }
+            synchronized(indexLock) {
+                nativeIndex?.restoreEntries(entries.map { NativeHistoryEntry(it.url, it.title, it.lastVisited, it.visitCount) })
+            }
         }
 
         /** Removes visits at or after [since] (0 clears everything) and returns them for undo. */
@@ -128,9 +172,14 @@ class BrowsingLibrary(context: Context, name: String? = "library.db") : Closeabl
             val removed = read {
                 query("history", null, "last_visited >= ?", arrayOf(since.toString()), null, null, null).use { it.historyEntries() }
             }
-            write { delete("history", "last_visited >= ?", arrayOf(since.toString())) }
+            write {
+                delete("history", "last_visited >= ?", arrayOf(since.toString()))
+                synchronized(indexLock) { nativeIndex?.clearSince(since) }
+            }
             return removed
         }
+
+        private fun NativeHistoryEntry.toHistoryEntry() = HistoryEntry(url, title, lastVisited, visitCount)
     }
 
     inner class Bookmarks {

@@ -19,7 +19,7 @@
     <string name="clear_site_data">Site storage</string>
     <string name="clear_site_data_detail">Local storage, IndexedDB and offline site data</string>
     <string name="clear_web_cache">Web cache</string>
-    <string name="clear_web_cache_detail">Gecko network and image caches</string>
+    <string name="clear_web_cache_detail">Browser network and image caches</string>
     <string name="clear_site_settings">Site permissions and settings</string>
     <string name="clear_site_settings_detail">Ask again for camera, location and other site permissions</string>
     <string name="clear_auth_sessions">HTTP authentication sessions</string>

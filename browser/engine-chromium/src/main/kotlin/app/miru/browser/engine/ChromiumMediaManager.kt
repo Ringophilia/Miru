@@ -79,17 +79,34 @@ internal class ChromiumMediaManager(
             return
         }
         val headers = parseHeadersJson(headersJson)
-        val entry = coordinator.onNetworkMedia(
-            tabId = tabId,
-            pageUrl = pageUrl,
-            title = title,
-            isPrivate = isPrivate,
-            mediaUrl = url,
-            contentType = mimeType.ifEmpty { null },
-            contentLength = contentLength.takeIf { it >= 0 },
-            headers = headers,
-        )
-        if (entry != null) mergeDomIntoTab(tabId, pageUrl, title, isPrivate)
+        if (headers.keys.any { it.equals("cookie", ignoreCase = true) }) {
+            val entry = coordinator.onNetworkMedia(
+                tabId = tabId,
+                pageUrl = pageUrl,
+                title = title,
+                isPrivate = isPrivate,
+                mediaUrl = url,
+                contentType = mimeType.ifEmpty { null },
+                contentLength = contentLength.takeIf { it >= 0 },
+                headers = headers,
+            )
+            if (entry != null) mergeDomIntoTab(tabId, pageUrl, title, isPrivate)
+            return
+        }
+        cookieFetcher(isPrivate, url) { cookie ->
+            val withCookie = if (cookie.isBlank()) headers else headers + ("Cookie" to cookie)
+            val entry = coordinator.onNetworkMedia(
+                tabId = tabId,
+                pageUrl = pageUrl,
+                title = title,
+                isPrivate = isPrivate,
+                mediaUrl = url,
+                contentType = mimeType.ifEmpty { null },
+                contentLength = contentLength.takeIf { it >= 0 },
+                headers = withCookie,
+            )
+            if (entry != null) mergeDomIntoTab(tabId, pageUrl, title, isPrivate)
+        }
     }
 
     fun onDomMediaEvent(
@@ -130,7 +147,9 @@ internal class ChromiumMediaManager(
         }
         domByTab[tabId] = domList
         domList.forEach { dom ->
-            if (dom.url.startsWith("http://") || dom.url.startsWith("https://")) {
+            if ((dom.url.startsWith("http://") || dom.url.startsWith("https://")) &&
+                (dom.duration > 0.0 || dom.width > 0 || dom.playing)
+            ) {
                 coordinator.onNetworkMedia(
                     tabId = tabId,
                     pageUrl = tabUrl,

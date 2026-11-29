@@ -161,26 +161,25 @@ class AdblockIntegrationTest {
                 assertToolbarCount(browser.adblock.value.blockedCount)
             } finally { compose.runOnIdle { browser.closeTab(clean) } }
 
-            compose.waitUntil(10_000) { browser.adblock.value.popupAvailable }
-            compose.runOnIdle { assertTrue("The real extension action must open its popup session", browser.openAdblockPopup()) }
-            compose.waitUntil(10_000) { browser.adblockPopup.value != null }
-            // Session creation precedes Compose's sheet/recomposition and animation frames.
-            // Assert the visible panel before capturing a screenshot or claiming UI coverage.
-            compose.onNodeWithContentDescription(compose.activity.getString(app.miru.adblock.R.string.close_and_reload)).assertIsDisplayed()
+            assertTrue("Native shield controls must be active on Chromium", browser.adblock.value.nativeControlsAvailable)
+            compose.onNodeWithContentDescription(compose.activity.getString(app.miru.toolbar.R.string.toolbar_adblock)).performClick()
+            compose.onNodeWithText(compose.activity.getString(app.miru.adblock.R.string.native_site_toggle)).assertIsDisplayed()
+            compose.onNodeWithText(compose.activity.getString(app.miru.adblock.R.string.native_element_picker)).assertIsDisplayed()
             compose.waitForIdle()
             SystemClock.sleep(1_000)
-            val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
             instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
-                java.io.File(instrumentation.targetContext.filesDir, "m1-ublock-popup.png").outputStream().use {
+                java.io.File(instrumentation.targetContext.filesDir, "c3-native-adblock-sheet.png").outputStream().use {
                     bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
                 }
                 bitmap.recycle()
             }
             // Retain a shell-owned QA screenshot after Gradle uninstalls its test application.
             android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-m1-ublock-popup.png")
+                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-c3-native-adblock-sheet.png")
             ).use { it.readBytes() }
-            compose.runOnIdle { browser.closeAdblockPopup() }
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            compose.waitForIdle()
         }
     }
 

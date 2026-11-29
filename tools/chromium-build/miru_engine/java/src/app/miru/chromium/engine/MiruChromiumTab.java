@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.cc.mojom.RootScrollOffsetUpdateFrequency;
 import org.chromium.components.embedder_support.view.ContentView;
 import org.chromium.content_public.browser.GestureListenerManager;
 import org.chromium.content_public.browser.GestureStateListener;
@@ -32,6 +33,9 @@ import org.chromium.content_public.browser.HostZoomMap;
 import org.chromium.content_public.browser.JavaScriptCallback;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.content_public.browser.NavigationController;
+import org.chromium.content_public.browser.NavigationEntry;
+import org.chromium.content_public.browser.NavigationHistory;
+import org.chromium.content_public.browser.RenderCoordinates;
 import org.chromium.content_public.browser.Visibility;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.content_public.browser.WebContentsObserver;
@@ -115,6 +119,7 @@ public final class MiruChromiumTab {
     private @Nullable ViewAndroidDelegate mViewAndroidDelegate;
     private @Nullable WebContentsObserver mObserver;
     private @Nullable MiruChromiumViewport mAttachedViewport;
+    private int mLastScrollOffsetY;
     private boolean mLoading;
     private String mTitle = "";
 
@@ -149,6 +154,7 @@ public final class MiruChromiumTab {
         mObserver = new WebContentsObserver(webContents) {
             @Override
             public void didStartLoading(GURL url) {
+                mLastScrollOffsetY = 0;
                 mLoading = true;
                 notifyNavChanged();
             }
@@ -181,12 +187,15 @@ public final class MiruChromiumTab {
 
         GestureListenerManager gestureManager = GestureListenerManager.fromWebContents(webContents);
         if (gestureManager != null) {
-            gestureManager.addListener(new GestureStateListener() {
-                @Override
-                public void onScrollOffsetOrExtentChanged(int scrollOffsetY, int scrollExtentY) {
-                    mListener.onScrollChanged(scrollOffsetY);
-                }
-            });
+            gestureManager.addListener(
+                    new GestureStateListener() {
+                        @Override
+                        public void onScrollOffsetOrExtentChanged(int scrollOffsetY, int scrollExtentY) {
+                            mLastScrollOffsetY = scrollOffsetY;
+                            mListener.onScrollChanged(scrollOffsetY);
+                        }
+                    },
+                    RootScrollOffsetUpdateFrequency.ALL_UPDATES);
         }
     }
 
@@ -293,6 +302,49 @@ public final class MiruChromiumTab {
     public void goForward() {
         if (canGoForward()) {
             assumeNonNull(mNavigationController).goForward();
+        }
+    }
+
+    public boolean canScrollVerticallyUp() {
+        if (mWebContents == null) return false;
+        int pix = RenderCoordinates.fromWebContents(mWebContents).getScrollYPixInt();
+        return pix > 0 || mLastScrollOffsetY > 0;
+    }
+
+    public String[] getHistoryUrls() {
+        if (mNavigationController == null) return new String[0];
+        NavigationHistory history = mNavigationController.getNavigationHistory();
+        if (history == null) return new String[0];
+        String[] urls = new String[history.getEntryCount()];
+        for (int i = 0; i < urls.length; i++) {
+            NavigationEntry entry = history.getEntryAtIndex(i);
+            urls[i] = entry != null ? entry.getUrl().getSpec() : "";
+        }
+        return urls;
+    }
+
+    public String[] getHistoryTitles() {
+        if (mNavigationController == null) return new String[0];
+        NavigationHistory history = mNavigationController.getNavigationHistory();
+        if (history == null) return new String[0];
+        String[] titles = new String[history.getEntryCount()];
+        for (int i = 0; i < titles.length; i++) {
+            NavigationEntry entry = history.getEntryAtIndex(i);
+            String t = entry != null ? entry.getTitle() : "";
+            titles[i] = t != null ? t : "";
+        }
+        return titles;
+    }
+
+    public int getHistoryIndex() {
+        if (mNavigationController == null) return -1;
+        NavigationHistory history = mNavigationController.getNavigationHistory();
+        return history != null ? history.getCurrentEntryIndex() : -1;
+    }
+
+    public void restoreHistory(String[] urls, String[] titles, int currentIndex) {
+        if (mNativeTab != 0 && urls.length > 0) {
+            MiruChromiumTabJni.get().restoreHistory(mNativeTab, urls, titles, currentIndex);
         }
     }
 
@@ -584,6 +636,7 @@ public final class MiruChromiumTab {
         void resolveHttpAuth(long authId, boolean submit, String username, String password);
         void resolveRepostDialog(long nativeMiruTab, boolean resubmit);
         void notifyContextMenuClosed(long nativeMiruTab);
+        void restoreHistory(long nativeMiruTab, String[] urls, String[] titles, int currentIndex);
         void destroyTab(long nativeMiruTab);
     }
 }

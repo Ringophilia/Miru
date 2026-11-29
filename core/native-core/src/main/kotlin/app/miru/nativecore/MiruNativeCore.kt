@@ -97,22 +97,28 @@ class RustOmniboxIndex : Closeable {
     private fun requireHandle(): Long = handle.get().also { check(it != 0L) { "RustOmniboxIndex is closed" } }
 
     fun replaceHistory(records: List<NativeHistoryEntry>) {
-        val json = buildString {
-            append('[')
-            records.forEachIndexed { index, r ->
-                if (index > 0) append(',')
-                append("{\"url\":").append(NativeJson.quote(r.url))
-                append(",\"title\":").append(NativeJson.quote(r.title))
-                append(",\"last_visited\":").append(r.lastVisited)
-                append(",\"visit_count\":").append(r.visitCount).append('}')
-            }
-            append(']')
-        }
-        MiruNativeBridge.nativeOmniboxReplaceHistoryJson(requireHandle(), json)
+        MiruNativeBridge.nativeOmniboxReplaceHistoryJson(requireHandle(), encodeRecords(records))
     }
 
     fun recordVisit(url: String, title: String = "", nowMs: Long = System.currentTimeMillis()) {
         MiruNativeBridge.nativeOmniboxRecordVisit(requireHandle(), url, title, nowMs)
+    }
+
+    fun updateTitle(url: String, title: String) {
+        MiruNativeBridge.nativeOmniboxUpdateTitle(requireHandle(), url, title)
+    }
+
+    fun deleteUrl(url: String) {
+        MiruNativeBridge.nativeOmniboxDeleteUrl(requireHandle(), url)
+    }
+
+    fun clearSince(sinceMs: Long = 0L) {
+        MiruNativeBridge.nativeOmniboxClearSince(requireHandle(), sinceMs)
+    }
+
+    fun restoreEntries(records: List<NativeHistoryEntry>) {
+        if (records.isEmpty()) return
+        MiruNativeBridge.nativeOmniboxRestoreJson(requireHandle(), encodeRecords(records))
     }
 
     fun completeDomain(input: String): NativeInlineDomain? {
@@ -120,9 +126,26 @@ class RustOmniboxIndex : Closeable {
         return NativeJson.parseInlineDomain(raw)
     }
 
+    fun search(query: String, limit: Int = 500): List<NativeHistoryEntry> {
+        val raw = MiruNativeBridge.nativeOmniboxSearchJson(requireHandle(), query, limit)
+        return NativeJson.parseHistoryList(raw)
+    }
+
     fun suggest(query: String, limit: Int = 5): List<NativeHistoryEntry> {
         val raw = MiruNativeBridge.nativeOmniboxSuggestJson(requireHandle(), query, limit)
         return NativeJson.parseHistoryList(raw)
+    }
+
+    private fun encodeRecords(records: List<NativeHistoryEntry>): String = buildString {
+        append('[')
+        records.forEachIndexed { index, r ->
+            if (index > 0) append(',')
+            append("{\"url\":").append(NativeJson.quote(r.url))
+            append(",\"title\":").append(NativeJson.quote(r.title))
+            append(",\"last_visited\":").append(r.lastVisited)
+            append(",\"visit_count\":").append(r.visitCount).append('}')
+        }
+        append(']')
     }
 
     override fun close() {

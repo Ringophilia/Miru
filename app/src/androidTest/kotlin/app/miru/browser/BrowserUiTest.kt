@@ -99,20 +99,24 @@ class BrowserUiTest {
         TestPages().use { server ->
             val url = "${server.baseUrl}/first"
             runBlocking { library.bookmarks.remove(url) }
-            compose.runOnIdle { browser.newTab(url) }
-            compose.waitUntil(30_000) { browser.state.value.selectedTab?.let { it.title == "Miru One" && !it.loading } == true }
-            compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
-            compose.onNodeWithContentDescription(label(app.miru.menu.R.string.menu_bookmark)).performClick()
-            compose.waitUntil(5_000) { runBlocking { library.bookmarks.find(url) } != null }
-            compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
-            compose.onNodeWithText(label(app.miru.menu.R.string.menu_bookmarks)).performClick()
-            compose.onNodeWithContentDescription(label(app.miru.bookmarks.R.string.bookmarks_search)).assertIsDisplayed()
-            compose.waitUntil(5_000) { compose.onAllNodesWithText("Miru One").fetchSemanticsNodes().isNotEmpty() }
-            compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
-            compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
-            compose.onNodeWithText(label(app.miru.menu.R.string.menu_history)).performClick()
-            compose.onNodeWithContentDescription(label(app.miru.history.R.string.history_search)).assertIsDisplayed()
-            compose.waitUntil(5_000) { compose.onAllNodesWithText("Miru One").fetchSemanticsNodes().isNotEmpty() }
+            try {
+                compose.runOnIdle { browser.newTab(url) }
+                compose.waitUntil(30_000) { browser.state.value.selectedTab?.let { it.title == "Miru One" && !it.loading } == true }
+                compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
+                compose.onNodeWithContentDescription(label(app.miru.menu.R.string.menu_bookmark)).performClick()
+                compose.waitUntil(5_000) { runBlocking { library.bookmarks.find(url) } != null }
+                compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
+                compose.onNodeWithText(label(app.miru.menu.R.string.menu_bookmarks)).performClick()
+                compose.onNodeWithContentDescription(label(app.miru.bookmarks.R.string.bookmarks_search)).assertIsDisplayed()
+                compose.waitUntil(5_000) { compose.onAllNodesWithText("Miru One").fetchSemanticsNodes().isNotEmpty() }
+                compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+                compose.onNodeWithContentDescription(label(app.miru.toolbar.R.string.toolbar_menu)).performClick()
+                compose.onNodeWithText(label(app.miru.menu.R.string.menu_history)).performClick()
+                compose.onNodeWithContentDescription(label(app.miru.history.R.string.history_search)).assertIsDisplayed()
+                compose.waitUntil(5_000) { compose.onAllNodesWithText("Miru One").fetchSemanticsNodes().isNotEmpty() }
+            } finally {
+                runBlocking { library.bookmarks.remove(url) }
+            }
         }
     }
 }

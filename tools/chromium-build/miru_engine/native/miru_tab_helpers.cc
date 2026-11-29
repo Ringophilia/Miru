@@ -15,14 +15,20 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/isolated_world_ids.h"
+#include "content/public/common/referrer.h"
 #include "miru_core.h"
 #include "miru_engine/native/miru_content_browser_client.h"
+#include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
+#include "url/gurl.h"
 
 namespace miru {
 
@@ -247,6 +253,39 @@ void CaptureWebContentsThumbnail(
             std::move(cb).Run(id, &result->bitmap);
           },
           std::move(on_result), request_id));
+}
+
+void RestoreTabNavigationHistory(
+    content::WebContents* web_contents,
+    const std::vector<std::string>& urls,
+    const std::vector<std::string>& titles,
+    int current_index) {
+  if (!web_contents || urls.empty()) {
+    return;
+  }
+  std::vector<std::unique_ptr<content::NavigationEntry>> entries;
+  entries.reserve(urls.size());
+  content::BrowserContext* ctx = web_contents->GetBrowserContext();
+  for (size_t i = 0; i < urls.size(); ++i) {
+    GURL gurl(urls[i]);
+    if (!gurl.is_valid()) {
+      continue;
+    }
+    auto entry = content::NavigationController::CreateNavigationEntry(
+        gurl, content::Referrer(), std::nullopt, std::nullopt,
+        ui::PAGE_TRANSITION_TYPED, false, std::string(), ctx, nullptr);
+    if (i < titles.size() && !titles[i].empty()) {
+      entry->SetTitle(base::UTF8ToUTF16(titles[i]));
+    }
+    entries.push_back(std::move(entry));
+  }
+  if (entries.empty()) {
+    return;
+  }
+  int clamped = std::clamp(current_index, 0, static_cast<int>(entries.size()) - 1);
+  web_contents->GetController().Restore(
+      clamped, content::RestoreType::kRestored, &entries);
+  web_contents->GetController().LoadIfNecessary();
 }
 
 }  // namespace miru
