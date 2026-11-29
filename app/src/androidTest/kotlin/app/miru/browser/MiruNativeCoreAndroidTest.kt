@@ -116,6 +116,12 @@ class MiruNativeCoreAndroidTest {
             val cjkHits = index.suggest("浏览器", 5)
             assertNotNull(cjkHits.singleOrNull())
             assertEquals("开源浏览器", cjkHits.single().title)
+            index.updateTitle("https://github.com/miru", "Miru V2")
+            assertEquals("Miru V2", index.search("V2", 5).single().title)
+            index.deleteUrl("https://github.com/miru")
+            assertTrue(index.search("V2", 5).isEmpty())
+            index.clearSince(400L)
+            assertEquals(listOf("https://zh.wikipedia.org/wiki/浏览器"), index.search("", 10).map { it.url })
         }
     }
 }

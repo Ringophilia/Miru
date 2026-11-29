@@ -103,6 +103,10 @@ class MiruTab : public content::WebContentsDelegate,
                        const jni_zero::JavaRef<jstring>& jinput);
   void ResolveRepostDialog(JNIEnv* env, jboolean resubmit);
   void NotifyContextMenuClosed(JNIEnv* env);
+  void RestoreHistory(JNIEnv* env,
+                      const jni_zero::JavaRef<jobjectArray>& jurls,
+                      const jni_zero::JavaRef<jobjectArray>& jtitles,
+                      jint current_index);
   void DestroyTab(JNIEnv* env);
 
   // content::WebContentsObserver:

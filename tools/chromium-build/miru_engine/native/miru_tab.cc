@@ -248,6 +248,23 @@ void MiruTab::CaptureThumbnail(JNIEnv*, jint max_width, jlong request_id) {
           AsWeakPtr()));
 }
 
+void MiruTab::RestoreHistory(JNIEnv* env,
+                             const jni_zero::JavaRef<jobjectArray>& jurls,
+                             const jni_zero::JavaRef<jobjectArray>& jtitles,
+                             jint current_index) {
+  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  std::vector<std::string> urls;
+  std::vector<std::string> titles;
+  if (!jurls.is_null()) {
+    base::android::AppendJavaStringArrayToStringVector(env, jurls, &urls);
+  }
+  if (!jtitles.is_null()) {
+    base::android::AppendJavaStringArrayToStringVector(env, jtitles, &titles);
+  }
+  RestoreTabNavigationHistory(web_contents_.get(), urls, titles,
+                              static_cast<int>(current_index));
+}
+
 void MiruTab::DestroyTab(JNIEnv*) {
   delete this;
 }

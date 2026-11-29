@@ -43,7 +43,7 @@ private class ChromiumEngineViewAdapter(
     init { BrowserEngineViews.attachTag(this) }
 
     override fun asView(): View = root
-    override fun canScrollVerticallyUp(): Boolean = viewport.canScrollVertically(-1)
+    override fun canScrollVerticallyUp(): Boolean = viewport.canScrollVerticallyUp()
     override fun canClearSelection(): Boolean = false
     override fun setDynamicToolbarMaxHeight(height: Int) = Unit
     override fun setVerticalClipping(clipping: Int) = Unit
@@ -230,7 +230,7 @@ internal class ChromiumSurfaceHost(
         container.onTouchState = null
         onIndicator = null
         viewport.destroy()
-        controller.attachWindowAndroid(null)
+        controller.detachWindowAndroid(windowAndroid)
         windowAndroid?.destroy()
         windowAndroid = null
     }

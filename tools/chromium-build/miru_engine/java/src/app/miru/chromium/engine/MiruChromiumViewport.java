@@ -27,6 +27,7 @@ public final class MiruChromiumViewport extends FrameLayout {
 
     public void initialize(WindowAndroid windowAndroid) {
         mWindowAndroid = windowAndroid;
+        ensureRenderView();
         if (mActiveTab != null) {
             attachTab(mActiveTab);
         }
@@ -60,11 +61,13 @@ public final class MiruChromiumViewport extends FrameLayout {
         mActiveTab = tab;
         if (tab == null) {
             disposeRenderView();
+            ensureRenderView();
             return;
         }
         WebContents wc = tab.getWebContents();
         if (wc == null || wc.isDestroyed()) {
             disposeRenderView();
+            ensureRenderView();
             return;
         }
         ContentViewRenderView renderView = ensureRenderView();
@@ -80,12 +83,17 @@ public final class MiruChromiumViewport extends FrameLayout {
         tab.detachFromViewport(this);
         mActiveTab = null;
         disposeRenderView();
+        ensureRenderView();
     }
 
     public void setSurfaceVisibility(boolean visible) {
         if (mActiveTab != null) {
             mActiveTab.setVisibility(visible);
         }
+    }
+
+    public boolean canScrollVerticallyUp() {
+        return mActiveTab != null && mActiveTab.canScrollVerticallyUp();
     }
 
     public void destroy() {

@@ -9,8 +9,10 @@ import app.miru.data.BrowsingLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.chromium.ui.base.WindowAndroid
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.util.UUID
 
 /**
@@ -32,6 +34,7 @@ internal class ChromiumTabBridge(
         val webHoldSpeed: Float
         val adblockManager: ChromiumAdblockManager
         val mediaManager: ChromiumMediaManager
+        val websiteIcons: ChromiumWebsiteIcons
         val library: BrowsingLibrary
         val currentPageNeedsReload: Boolean
         fun openPopupTab(targetUrl: String, isPrivate: Boolean)
@@ -256,6 +259,14 @@ internal class ChromiumTabBridge(
         }
     }
 
+    fun detachWindowAndroid(window: WindowAndroid?) {
+        if (window == null || attachedWindow !== window) return
+        attachedWindow = null
+        host.tabsById.values.mapNotNull { it.nativeTab }.forEach { tab ->
+            tab.attachWindowOnly(null)
+        }
+    }
+
     fun installRuntimeListeners() {
         MiruChromiumRuntime.setPermissionListener(
             object : MiruChromiumRuntime.PermissionListener {
@@ -329,24 +340,28 @@ internal class ChromiumTabBridge(
 
     private fun handleSiteChanged(origin: String, isPrivate: Boolean) {
         webNotifications.cancelSite(origin, isPrivate)
-        host.tabsById.values.filter { tab ->
-            tab.isPrivate == isPrivate && siteOrigin(tab.url) == origin && tab.nativeTab != null
-        }.forEach { tab ->
-            tab.attemptGeneration++
-            prompts.onNavigationAttempt(tab.id)
-            tab.nativeTab?.reload()
+        host.applicationScope.launch(Dispatchers.Main.immediate) {
+            host.tabsById.values.filter { tab ->
+                tab.isPrivate == isPrivate && siteOrigin(tab.url) == origin && tab.nativeTab != null
+            }.forEach { tab ->
+                tab.attemptGeneration++
+                prompts.onNavigationAttempt(tab.id)
+                tab.nativeTab?.reload()
+            }
         }
     }
 
     private fun handleAllSiteSettingsCleared() {
         webNotifications.cancelAll()
         prompts.clearPopupPermissions()
-        host.tabsById.values.filter { tab ->
-            tab.nativeTab != null && siteOrigin(tab.url) != null
-        }.forEach { tab ->
-            tab.attemptGeneration++
-            prompts.onNavigationAttempt(tab.id)
-            tab.nativeTab?.reload()
+        host.applicationScope.launch(Dispatchers.Main.immediate) {
+            host.tabsById.values.filter { tab ->
+                tab.nativeTab != null && siteOrigin(tab.url) != null
+            }.forEach { tab ->
+                tab.attemptGeneration++
+                prompts.onNavigationAttempt(tab.id)
+                tab.nativeTab?.reload()
+            }
         }
     }
 
@@ -401,6 +416,35 @@ internal class ChromiumTabBridge(
                     prompts.onMainFrameDocumentReady(tabId)
                     if (host.adblockManager.state.value.pickerActive) {
                         host.adblockManager.setPickerActive(false)
+                    }
+                    if (frameUrl.startsWith("http://", ignoreCase = true) ||
+                        frameUrl.startsWith("https://", ignoreCase = true)
+                    ) {
+                        val docGen = host.tabsById[tabId]?.documentGeneration ?: 0L
+                        tabRef.evaluateIsolatedJs(
+                            "(() => { const l = document.querySelector('link[rel~=\"icon\"],link[rel~=\"shortcut icon\"]'); return l ? (l.href || '') : ''; })()",
+                            false,
+                        ) { jsonHref ->
+                            val declared = runCatching {
+                                if (jsonHref.isBlank()) null
+                                else (JSONTokener(jsonHref).nextValue() as? String)?.takeIf { it.isNotBlank() }
+                            }.getOrNull()
+                            host.applicationScope.launch(Dispatchers.IO) {
+                                val bmp = host.websiteIcons.fetchPageIcon(frameUrl, declared, isPrivate)
+                                if (bmp != null) {
+                                    withContext(Dispatchers.Main.immediate) {
+                                        val live = host.tabsById[tabId]
+                                        if (live != null && live.isPrivate == isPrivate &&
+                                            live.documentGeneration == docGen &&
+                                            live.url.substringBefore('#') == frameUrl.substringBefore('#')
+                                        ) {
+                                            live.icon = bmp
+                                            host.publishState()
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -586,6 +630,7 @@ internal class ChromiumTabBridge(
         if (!isLoading) record.progress = 100
         val navigated = previousUrl.substringBefore('#') != record.url.substringBefore('#')
         if (navigated) {
+            record.icon = null
             record.locationGeneration++
             prompts.onLocationChange(tabId, preserveAuth = isLoading)
             externalLinks.onNavigation(tabId)
@@ -606,6 +651,7 @@ internal class ChromiumTabBridge(
         val record = host.tabsById[tabId] ?: return
         if (url.isNotBlank()) record.url = url
         if (!isSameDocument) {
+            record.icon = null
             record.documentGeneration++
             record.locationGeneration++
         }

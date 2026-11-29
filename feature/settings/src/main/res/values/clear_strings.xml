@@ -19,7 +19,7 @@
     <string name="clear_site_data">站点存储</string>
     <string name="clear_site_data_detail">网页本地存储、IndexedDB 与离线站点数据</string>
     <string name="clear_web_cache">网页缓存</string>
-    <string name="clear_web_cache_detail">Gecko 网络和图片缓存</string>
+    <string name="clear_web_cache_detail">浏览器网络和图片缓存</string>
     <string name="clear_site_settings">站点权限与设置</string>
     <string name="clear_site_settings_detail">重新询问摄像头、位置等站点权限</string>
     <string name="clear_auth_sessions">HTTP 身份验证会话</string>

@@ -88,5 +88,10 @@ object MiruNativeBridge {
     @JvmStatic external fun nativeOmniboxRecordVisit(handle: Long, url: String, title: String, nowMs: Long)
     @JvmStatic external fun nativeOmniboxCompleteDomainJson(handle: Long, input: String): String?
     @JvmStatic external fun nativeOmniboxSuggestJson(handle: Long, query: String, limit: Int): String
+    @JvmStatic external fun nativeOmniboxSearchJson(handle: Long, query: String, limit: Int): String
+    @JvmStatic external fun nativeOmniboxUpdateTitle(handle: Long, url: String, title: String)
+    @JvmStatic external fun nativeOmniboxDeleteUrl(handle: Long, url: String)
+    @JvmStatic external fun nativeOmniboxClearSince(handle: Long, sinceMs: Long)
+    @JvmStatic external fun nativeOmniboxRestoreJson(handle: Long, recordsJson: String)
     @JvmStatic external fun nativeOmniboxDestroy(handle: Long)
 }

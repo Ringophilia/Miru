@@ -42,12 +42,14 @@ class WebMediaInteractionTest {
     }
     private fun webBounds(): Rect {
         var result: Rect? = null
-        fun visit(view: View) {
-            if(generateSequence<Class<*>>(view.javaClass) { it.superclass }.any { it.name == "org.mozilla.geckoview.GeckoView" }) { val bounds = Rect(); if(view.getGlobalVisibleRect(bounds)) result = bounds }
-            if(view is ViewGroup) repeat(view.childCount) { visit(view.getChildAt(it)) }
+        instrumentation.runOnMainSync {
+            val view = app.miru.browser.engine.BrowserEngineViews.findIn(compose.activity.window.decorView)?.asView()
+            if (view != null) {
+                val bounds = Rect()
+                if (view.getGlobalVisibleRect(bounds)) result = bounds
+            }
         }
-        instrumentation.runOnMainSync { visit(compose.activity.window.decorView) }
-        return checkNotNull(result) { "Visible GeckoView was not found" }
+        return checkNotNull(result) { "Visible browser engine view was not found" }
     }
     private fun touch(action: Int, down: Long, yCss: Float) {
         val bounds = webBounds()

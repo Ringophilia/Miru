@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "base/functional/callback.h"
 #include "services/network/public/mojom/referrer_policy.mojom.h"
@@ -36,6 +37,12 @@ void CaptureWebContentsThumbnail(
     int max_width,
     int64_t request_id,
     base::OnceCallback<void(int64_t, const SkBitmap*)> on_result);
+
+void RestoreTabNavigationHistory(
+    content::WebContents* web_contents,
+    const std::vector<std::string>& urls,
+    const std::vector<std::string>& titles,
+    int current_index);
 
 }  // namespace miru
 

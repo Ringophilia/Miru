@@ -50,6 +50,14 @@ class MiruNativeCoreJniTest {
             index.recordVisit("https://rust-lang.org/", "Rust Language", 300L)
             assertEquals("https://rust-lang.org", index.completeDomain("ru")?.url)
             assertEquals("开源浏览器", index.suggest("浏览器", 3).single().title)
+            index.updateTitle("https://github.com/miru", "Miru Updated")
+            assertEquals("Miru Updated", index.search("Updated", 5).single().title)
+            index.deleteUrl("https://github.com/miru")
+            assertTrue(index.search("Updated", 5).isEmpty())
+            index.restoreEntries(listOf(NativeHistoryEntry("https://github.com/miru", "Miru Restored", 100L, 5)))
+            assertEquals(1, index.search("Restored", 5).size)
+            index.clearSince(250L)
+            assertEquals(2, index.search("", 10).size)
         }
     }
 }

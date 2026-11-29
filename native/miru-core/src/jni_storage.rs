@@ -73,6 +73,55 @@ pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxSu
 }
 
 #[no_mangle]
+pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxSearchJson(
+    mut env: JNIEnv, _class: JClass, handle: jlong, query: JString, limit: jint,
+) -> jstring {
+    let Some(index) = (unsafe { index_ref(handle) }) else { return to_jstring(&mut env, "[]") };
+    let q = read_jstring(&mut env, &query);
+    let hits = index.search(&q, limit.max(0) as usize);
+    let json = serde_json::to_string(&hits).unwrap_or_else(|_| "[]".to_owned());
+    to_jstring(&mut env, &json)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxUpdateTitle(
+    mut env: JNIEnv, _class: JClass, handle: jlong, url: JString, title: JString,
+) {
+    let Some(index) = (unsafe { index_ref(handle) }) else { return };
+    let u = read_jstring(&mut env, &url);
+    let t = read_jstring(&mut env, &title);
+    index.update_title(&u, &t);
+}
+
+#[no_mangle]
+pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxDeleteUrl(
+    mut env: JNIEnv, _class: JClass, handle: jlong, url: JString,
+) {
+    let Some(index) = (unsafe { index_ref(handle) }) else { return };
+    let u = read_jstring(&mut env, &url);
+    index.delete_url(&u);
+}
+
+#[no_mangle]
+pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxClearSince(
+    _env: JNIEnv, _class: JClass, handle: jlong, since_ms: jlong,
+) {
+    let Some(index) = (unsafe { index_ref(handle) }) else { return };
+    index.clear_since(since_ms);
+}
+
+#[no_mangle]
+pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxRestoreJson(
+    mut env: JNIEnv, _class: JClass, handle: jlong, records_json: JString,
+) {
+    let Some(index) = (unsafe { index_ref(handle) }) else { return };
+    let raw = read_jstring(&mut env, &records_json);
+    if let Ok(records) = serde_json::from_str::<Vec<HistoryRecord>>(&raw) {
+        index.restore_entries(records);
+    }
+}
+
+#[no_mangle]
 pub extern "system" fn Java_app_miru_nativecore_MiruNativeBridge_nativeOmniboxDestroy(
     _env: JNIEnv, _class: JClass, handle: jlong,
 ) {

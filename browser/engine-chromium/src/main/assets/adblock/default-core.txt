@@ -92,6 +92,7 @@
 ||pangolin-sdk-toutiao.com^
 /pagead.js$script
 /ads/ads.js$script
+/ads/custom_ads.js$script
 /ad-banner.js$script
 /adframe.js$script
 /show_ads.js$script

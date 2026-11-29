@@ -88,6 +88,7 @@ class ChromiumEngineController internal constructor(
             override val webHoldSpeed get() = this@ChromiumEngineController.webHoldSpeed
             override val adblockManager get() = this@ChromiumEngineController.adblockManager
             override val mediaManager get() = this@ChromiumEngineController.mediaManager
+            override val websiteIcons get() = this@ChromiumEngineController.chromiumWebsiteIcons
             override val library get() = this@ChromiumEngineController.library
             override val currentPageNeedsReload get() = adblockState.value.pageNeedsReload
             override fun openPopupTab(targetUrl: String, isPrivate: Boolean) {
@@ -126,8 +127,35 @@ class ChromiumEngineController internal constructor(
     private val contextMenusController get() = tabBridge.contextMenus
     private val permissionsController get() = tabBridge.permissions
     private val notificationsController get() = tabBridge.webNotifications
+    private val chromiumWebsiteIcons = ChromiumWebsiteIcons()
+    private val sessionActions = ChromiumSessionActions(
+        object : ChromiumSessionActions.Host {
+            override val isInitialized get() = initialized
+            override val tabsById get() = this@ChromiumEngineController.tabsById
+            override val selectedTabId get() = mutableState.value.selectedTabId
+            override val tabBlockedCounts get() = this@ChromiumEngineController.tabBlockedCounts
+            override val sessionStore get() = this@ChromiumEngineController.sessionStore
+            override val mediaManager get() = this@ChromiumEngineController.mediaManager
+            override val prompts get() = promptsController
+            override val permissions get() = permissionsController
+            override val contextMenus get() = contextMenusController
+            override val notifications get() = notificationsController
+            override var automaticNewTabId: String?
+                get() = this@ChromiumEngineController.automaticNewTabId
+                set(value) { this@ChromiumEngineController.automaticNewTabId = value }
+            override fun ensureNativeTab(record: ChromiumTabRecord) = this@ChromiumEngineController.ensureNativeTab(record)
+            override fun createFreshNativeTab(record: ChromiumTabRecord) = tabBridge.createNativeTab(record.id, record.isPrivate)
+            override fun setActiveNativeTab(tab: MiruChromiumTab?) { activeNativeTabFlow.value = tab }
+            override fun publishState(selectedTabId: String?, pageNeedsReload: Boolean?) =
+                this@ChromiumEngineController.publishState(
+                    selectedTabId = selectedTabId ?: mutableState.value.selectedTabId,
+                    pageNeedsReload = pageNeedsReload ?: adblockState.value.pageNeedsReload,
+                )
+            override fun saveSession() = this@ChromiumEngineController.saveSession()
+        },
+    )
 
-    override val websiteIcons: WebsiteIconLoader = ChromiumWebsiteIcons()
+    override val websiteIcons: WebsiteIconLoader = chromiumWebsiteIcons
     override val externalLinks: BrowserExternalLinksController = externalLinksController
     override val contextMenus: BrowserContextMenusController = contextMenusController
     override val prompts: BrowserPromptsController = promptsController
@@ -145,6 +173,7 @@ class ChromiumEngineController internal constructor(
             installed = true,
             enabled = true,
             version = "adblock-rust",
+            privateAllowed = true,
             backend = AdblockBackendKind.NATIVE_RUST,
             nativeControlsAvailable = true,
             siteBlockingEnabled = true,
@@ -315,126 +344,13 @@ class ChromiumEngineController internal constructor(
         activeNativeTabFlow.value = if (record.url == NEW_TAB_URL) null else record.nativeTab
     }
 
-    override fun closeTab(id: String) {
-        val index = tabsById.keys.indexOf(id).takeIf { it >= 0 } ?: return
-        val wasSelected = mutableState.value.selectedTabId == id
-        val removed = tabsById.remove(id) ?: return
-        promptsController.invalidateTab(id)
-        permissionsController.invalidateTab(id)
-        contextMenusController.invalidateTab(id)
-        if (!removed.isPrivate && !removed.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-            sessionStore.recordClosedNormalTabs(
-                listOf(ChromiumSessionStore.SavedTabEntry(removed.toSavedState(), index)),
-                selectedTabId = removed.id.takeIf { wasSelected },
-            )
-        }
-        sessionStore.removeThumbnail(id)
-        removed.nativeTab?.destroy()
-        removed.nativeTab = null
-        tabBlockedCounts.remove(id)
-        if (tabsById.isEmpty()) {
-            val replacementId = UUID.randomUUID().toString()
-            tabsById[replacementId] = ChromiumTabRecord(id = replacementId, isPrivate = false, url = NEW_TAB_URL)
-            automaticNewTabId = replacementId
-        } else if (id == automaticNewTabId) {
-            automaticNewTabId = null
-        }
-        mediaManager.retainTabs(tabsById.keys.toSet())
-        val nextSelected = if (wasSelected) tabsById.keys.last() else mutableState.value.selectedTabId
-        val activeRec = nextSelected?.let(tabsById::get)
-        if (removed.isPrivate && tabsById.values.none { it.isPrivate }) {
-            if (initialized) MiruChromiumRuntime.destroyOffTheRecordProfile()
-        }
-        notificationsController.onPrivateTabsStateChanged(tabsById.values.any { it.isPrivate })
-        publishState(selectedTabId = nextSelected, pageNeedsReload = false)
-        permissionsController.syncState()
-        activeNativeTabFlow.value = if (activeRec?.url == NEW_TAB_URL) null else activeRec?.nativeTab
-    }
+    override fun closeTab(id: String) = sessionActions.closeTab(id)
 
-    override fun closeAllTabs(isPrivate: Boolean) {
-        if (!isPrivate) {
-            val prevSelected = mutableState.value.selectedTabId
-            val normalEntries = tabsById.entries.mapIndexedNotNull { index, (_, rec) ->
-                rec.takeIf { !it.isPrivate && !it.url.equals(NEW_TAB_URL, ignoreCase = true) }
-                    ?.let { ChromiumSessionStore.SavedTabEntry(it.toSavedState(), index) }
-            }
-            if (normalEntries.isNotEmpty()) {
-                sessionStore.recordClosedNormalTabs(normalEntries, prevSelected?.takeIf { tabsById[it]?.isPrivate == false })
-            }
-        }
-        val toRemove = tabsById.values.filter { it.isPrivate == isPrivate }.map { it.id }
-        removeTabsAndSelectFallback(toRemove, destroyOtr = isPrivate)
-    }
+    override fun closeAllTabs(isPrivate: Boolean) = sessionActions.closeAllTabs(isPrivate)
 
-    override fun closePrivateTabsPermanently() {
-        val toRemove = tabsById.values.filter { it.isPrivate }.map { it.id }
-        removeTabsAndSelectFallback(toRemove, destroyOtr = true)
-    }
+    override fun closePrivateTabsPermanently() = sessionActions.closePrivateTabsPermanently()
 
-    private fun removeTabsAndSelectFallback(ids: List<String>, destroyOtr: Boolean) {
-        ids.forEach { id ->
-            promptsController.invalidateTab(id)
-            permissionsController.invalidateTab(id)
-            contextMenusController.invalidateTab(id)
-            tabsById.remove(id)?.let { rec ->
-                sessionStore.removeThumbnail(id)
-                rec.nativeTab?.destroy()
-                rec.nativeTab = null
-                tabBlockedCounts.remove(id)
-            }
-        }
-        if (tabsById.isEmpty() || tabsById.values.all { it.isPrivate }) {
-            val replacementId = UUID.randomUUID().toString()
-            tabsById[replacementId] = ChromiumTabRecord(id = replacementId, isPrivate = false, url = NEW_TAB_URL)
-            automaticNewTabId = replacementId
-        }
-        mediaManager.retainTabs(tabsById.keys.toSet())
-        val nextSelected = mutableState.value.selectedTabId?.takeIf(tabsById::containsKey)
-            ?: tabsById.values.lastOrNull { !it.isPrivate }?.id
-            ?: tabsById.keys.last()
-        val activeRec = tabsById[nextSelected]
-        if (destroyOtr && initialized) MiruChromiumRuntime.destroyOffTheRecordProfile()
-        notificationsController.onPrivateTabsStateChanged(tabsById.values.any { it.isPrivate })
-        publishState(selectedTabId = nextSelected, pageNeedsReload = false)
-        permissionsController.syncState()
-        activeNativeTabFlow.value = if (activeRec?.url == NEW_TAB_URL) null else activeRec?.nativeTab
-    }
-
-    override fun undoClose() {
-        val batch = sessionStore.popUndoBatch() ?: return
-        val existing = tabsById.values.toMutableList()
-        automaticNewTabId?.let { autoId ->
-            existing.removeAll { it.id == autoId && it.url == NEW_TAB_URL }
-            tabsById.remove(autoId)
-        }
-        automaticNewTabId = null
-        batch.tabs.sortedBy { it.index }.forEach { entry ->
-            if (existing.any { it.id == entry.state.id }) return@forEach
-            val restored = ChromiumTabRecord(
-                id = entry.state.id,
-                isPrivate = false,
-                url = entry.state.url,
-                title = entry.state.title,
-                desktopMode = entry.state.desktopMode,
-            )
-            existing.add(entry.index.coerceIn(0, existing.size), restored)
-        }
-        tabsById.clear()
-        existing.forEach { tabsById[it.id] = it }
-        val nextSelected = batch.selectedTabId?.takeIf(tabsById::containsKey)
-            ?: batch.tabs.lastOrNull()?.state?.id?.takeIf(tabsById::containsKey)
-            ?: mutableState.value.selectedTabId
-        val selectedRec = nextSelected?.let(tabsById::get)
-        if (initialized && selectedRec != null && !selectedRec.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-            ensureNativeTab(selectedRec).apply {
-                if (selectedRec.desktopMode) setDesktopMode(true)
-                loadUrl(selectedRec.url)
-            }
-        }
-        publishState(selectedTabId = nextSelected, pageNeedsReload = false)
-        permissionsController.syncState()
-        activeNativeTabFlow.value = selectedRec?.nativeTab
-    }
+    override fun undoClose() = sessionActions.undoClose()
 
     override fun goBack(): Boolean {
         val rec = currentTab() ?: return false
@@ -601,24 +517,13 @@ class ChromiumEngineController internal constructor(
     }
 
     override suspend fun clearBrowsingData(request: BrowsingDataClearRequest): BrowsingDataClearResult =
-        ChromiumSecurityHelper.clearBrowsingData(
-            request = request,
-            initialized = initialized,
-            hasPrivateTabs = tabsById.values.any { it.isPrivate },
-            onClearMemoryCaches = {
-                websiteIcons.clearMemory()
-                sessionStore.clearThumbnails()
-            },
-            onClearSiteSettings = {
-                permissionsController.clearAllSiteSettings { }
-            },
-        )
+        sessionActions.clearBrowsingData(request)
 
-    override suspend fun listSavedSites(): List<SavedSiteEntry> {
+    override suspend fun listSavedSites(): List<SavedSiteEntry> = withContext(Dispatchers.Main.immediate) {
         val perms = permissionsController.listSavedDefaultPermissions()
         val autoplay = permissionsController.listSavedDefaultAutoplay()
         val popups = promptsController.savedPopupOrigins()
-        return (perms.keys + autoplay.keys + popups).sorted().map { origin ->
+        (perms.keys + autoplay.keys + popups).sorted().map { origin ->
             SavedSiteEntry(
                 origin = origin,
                 permissions = perms[origin].orEmpty(),
@@ -629,9 +534,11 @@ class ChromiumEngineController internal constructor(
     }
 
     override suspend fun resetSavedSite(origin: String) {
-        siteOrigin(origin)?.let { normalized ->
-            promptsController.clearPopupOrigin(normalized)
-            permissionsController.resetSavedDefaultSite(normalized)
+        withContext(Dispatchers.Main.immediate) {
+            siteOrigin(origin)?.let { normalized ->
+                promptsController.clearPopupOrigin(normalized)
+                permissionsController.resetSavedDefaultSite(normalized)
+            }
         }
     }
 
@@ -776,4 +683,7 @@ class ChromiumEngineController internal constructor(
 
     internal fun attachWindowAndroid(window: org.chromium.ui.base.WindowAndroid?) =
         tabBridge.attachWindowAndroid(window)
+
+    internal fun detachWindowAndroid(window: org.chromium.ui.base.WindowAndroid?) =
+        tabBridge.detachWindowAndroid(window)
 }

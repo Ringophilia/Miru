@@ -1,11 +1,22 @@
-Mozilla Reference Browser / Android Components / GeckoView
-License: Mozilla Public License 2.0 (MPL-2.0)
-Reference Browser: https://github.com/mozilla-mobile/reference-browser
-Reference baseline: 61267efe132591f6f1dfd58185ebd8dbff6aa816
-Android Components / GeckoView source: https://github.com/mozilla-firefox/firefox
-License text: MPL-2.0.txt in this directory.
+Miru Engine & Third-Party Licenses (v2.0 Chromium Architecture)
 
-Miru uses a minimal browser composition based on the Reference Browser engine,
-state, tab use case, and session persistence pattern. Preserve MPL notices in
-source files adapted from Mozilla. Miru's original Compose application files
-are separate from Mozilla's library/source notices.
+1. De-Googled Chromium Engine (`miru-chromium-engine` `159.0.8154.33`)
+   License: BSD-3-Clause (and component third-party licenses in Chromium source)
+   Source: https://chromium.googlesource.com/chromium/src/
+
+2. Brave `adblock-rust` (compiled into `libmiru_core.so` & Chromium native `libmiru_chromium.so`)
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Source: https://github.com/brave/adblock-rust
+   License text: MPL-2.0.txt in this directory.
+
+3. AndroidX / Jetpack Compose / Media3 / Room / OkHttp / Kotlin Coroutines
+   License: Apache License 2.0 (Apache-2.0)
+   License text: Apache-2.0.txt in this directory.
+
+4. Anime4K / AMD FidelityFX Super Resolution (FSR 1.0) shaders
+   License: MIT License (original shader files & licenses in assets/anime4k/)
+
+5. Miru Application & Native Core
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Legacy GeckoView, Mozilla Android Components, Google Play services FIDO, and uBlock Origin
+   have been removed from the v2.0 Chromium build.

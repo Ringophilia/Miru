@@ -11,7 +11,7 @@ import java.io.File
 /**
  * Atomic non-private tab session persistence, bounded in-memory `undoClose` history,
  * and an 8 MiB memory-only thumbnail cache for the Chromium backend.
- * Private tabs and credentials never touch disk or the undo stack.
+ * Private tabs, history stacks, and credentials never touch disk.
  */
 internal class ChromiumSessionStore(private val sessionFile: File) {
     internal data class SavedTabState(
@@ -19,6 +19,10 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
         val url: String,
         val title: String,
         val desktopMode: Boolean,
+        val isPrivate: Boolean = false,
+        val historyUrls: List<String> = emptyList(),
+        val historyTitles: List<String> = emptyList(),
+        val historyIndex: Int = -1,
     )
 
     internal data class SessionSnapshot(
@@ -76,14 +80,30 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
         if (undoStack.isEmpty()) null else undoStack.removeLast()
     }
 
+    fun removePrivateUndoBatches() = synchronized(undoStack) {
+        val remaining = undoStack.mapNotNull { batch ->
+            val kept = batch.tabs.filterNot { it.state.isPrivate }
+            if (kept.isEmpty()) null else ClosedTabBatch(
+                tabs = kept,
+                selectedTabId = batch.selectedTabId?.takeIf { id -> kept.any { it.state.id == id } },
+            )
+        }
+        undoStack.clear()
+        undoStack.addAll(remaining)
+    }
+
     fun clearUndo() = synchronized(undoStack) { undoStack.clear() }
+
+    fun flushForFormClear() {
+        synchronized(writeLock) { /* Serialize with pending session disk writes before recreating tabs. */ }
+    }
 
     fun save(normalTabs: List<SavedTabState>, selectedNormalTabId: String?) {
         val json = JSONObject().apply {
             put("version", 1)
             put("selectedTabId", selectedNormalTabId.orEmpty())
             val arr = JSONArray()
-            normalTabs.forEach { tab ->
+            normalTabs.filterNot { it.isPrivate }.forEach { tab ->
                 arr.put(
                     JSONObject().apply {
                         put("id", tab.id)
