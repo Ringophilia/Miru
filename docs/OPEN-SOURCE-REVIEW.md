@@ -1,42 +1,28 @@
-# 公开源码前的许可与来源检查
+# 公开源码与分发许可审查（v2.0 Chromium + Rust）
 
-检查日期：2026-10-22（Asia/Shanghai）。开发者：Ringophilia 与 xiaomao。
+初审日期：2026-10-22；**v2.0 架构复审日期：2026-11-29**（Asia/Shanghai）。开发者：Ringophilia 与 xiaomao。
 
 ## 结论与许可证选择
 
-目前检查没有发现会直接阻止 Miru 自有源码采用 MPL-2.0 公开的明确代码许可冲突。这个结论有范围限制：它不是对所有知识产权、商标、专利或全部传递依赖的法律无侵权保证，也不是 APK/AAB 的完整分发审查。
+截至 `2.0.0-beta.1`，Miru 已彻底切换至**去 Google 化自编 Chromium `159.0.8154.33` + 统一 Rust 原生核心 `libmiru_core.so`（`adblock-rust`）**。通过重新生成的自动化依赖审计与 APK 产物核验：
 
-选择 **MPL-2.0** 作为自有代码、构建脚本和文档的默认许可证。理由是已有 Mozilla MPL 参考代码及核心依赖，采用同一许可证便于保留文件级义务；允许商用和与其他许可的独立文件组合，分发修改后的受许可源码文件或对应二进制时须履行源码公开及告知义务。依据为 [Mozilla 官方 FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)与仓库 [LICENSE](../LICENSE)。这不意味着全部独立依赖都被重新授权为 MPL。
+1. **零专有 SDK 与零强 Copyleft 可执行代码**：`:app` 的 `releaseRuntimeClasspath`（共 **159** 个解析后 Maven 坐标）与 `native/Cargo.lock`（共 **82** 个外部 crate）经 `tools/generate-license-inventory.py --verify` 确认：
+   - **0 个** Google Play services / Firebase / Play Core 专有依赖（此前 v1.x 的 `play-services-fido` 等已全部移除）。
+   - **0 个** Mozilla / GeckoView 依赖。
+   - **0 个** GPL-2.0 / GPL-3.0 / AGPL 许可的 Maven 工件或 Cargo crate。
+2. **主许可证与数据/素材边界**：Miru 自有源码、原生 Rust 代码与构建脚本继续采用 **MPL-2.0**（见 [LICENSE](../LICENSE)）。内嵌过滤规则子集（`browser/engine-chromium/src/main/assets/adblock/default-{core,privacy,hosts}.txt` 与 `default-china.txt`）作为**独立数据资产**而非可执行代码打包：EasyList/EasyPrivacy/EasyList China 上游允许在 GPL-3.0 与 **CC BY-SA 3.0** 间择一适用，Miru 按 CC BY-SA 3.0 保留出处与条款告知；Peter Lowe hosts 列表按其宽松署名条款保留。
+3. **打包内嵌许可全文**：Release APK 的 `assets/licenses/` 已实装并由 `tools/verify-release-apk.py` 强制校验包含：`BSD-3-Clause.txt`（Chromium 内核）、`MPL-2.0.txt`（Miru 与 `adblock-rust`）、`Apache-2.0.txt`（AndroidX / Compose / Media3 / Room / OkHttp / Kotlin）、`NOTICE.txt`（六类第三方组件总览，含过滤器 CC BY-SA 3.0 与 Peter Lowe 说明）与 `Miru-NOTICE.txt`（署名与适应声明），同时 `feature/superres` 随包保留 Anime4K/FSR 1.0 MIT 与 `Flutter-BSD-3-Clause.txt`。
 
-署名在 README、AUTHORS.md、NOTICE 和中英文“关于”页中明确为 **Ringophilia 与 xiaomao 共同开发**。第三方原有署名不替换为项目开发者，Mozilla 的现有文件头和 Gradle Wrapper 的 Apache 声明保留。
+## 已核对的 v2.0 证据
 
-## 已核对的证据
+- **依赖清单与 SPDX 统计**（`third_party/dependency-license-inventory.json`，Schema v2）：
+  - Gradle `:app:releaseRuntimeClasspath`：159 个解析坐标，全数来自 `Apache-2.0` 家族（156 个）、`BSD-3-Clause`（2 个：`app.miru:miru-chromium-engine` 与 `androidx.datastore:datastore-preferences-external-protobuf`）与 `The MIT License`（1 个：`org.checkerframework:checker-qual`），`UNKNOWN = 0`。
+  - Cargo `native/Cargo.lock`：82 个外部 crate，含 `MPL-2.0`（1，`adblock`）、`MIT / Apache-2.0` 双许可与变体（52）、`Unicode-3.0`（18）、`MIT`（5）、`Unlicense OR MIT` 变体（5）、`Apache-2.0`（1），`GPL/AGPL = 0`。
+- **Release APK 静态解包与非调试核验**（`tools/verify-release-apk.py`）：
+  - 验证最终 ARM64 Release APK 仅含单一 `arm64-v8a` 四个 16 KB 页对齐且剥离调试符号的 `.so`、零禁用关键词（`geckoview`/`mozilla`/`libxul`/`ublock`/`ubo`/`play-services`/`firebase`/`gms`/`crashlytics`/`sentry` 均为 0）、非可调试（`debuggable=false`）且语言资源裁剪仅保留 `en`/`zh` 变体。
+- **凭据与未提交密钥隔离**：`local.properties`、`keystore.properties`、`*.jks`/`*.keystore`、`artifacts/` 均受 `.gitignore` 保护；仓库仅提供不含真实密码的模板 [keystore.properties.example](../keystore.properties.example)。
 
-- 检查本次修改前已跟踪的 104 个文件、唯一的初始提交，以及当前源码与构建配置。原提交作者已是 `ringophilia <ringophilia@gmail.com>`，未改写历史或将第三方贡献冒认为项目作者；`.mailmap` 统一显示为 Ringophilia。
-- `BrowserController.kt` 明确声明 Mozilla 参考来源并保留 MPL 文件头；`docs/UPSTREAM.md` 记录固定上游提交。核对了该提交的上游文件头及许可证。
-- Gradle 实际解析 release 依赖图，得到 253 个外部组件（含约束和元数据节点）；POM 声明快照见 [依赖清单](../third_party/dependency-license-inventory.json)。这不等于已逐一审查所有二进制内嵌组件。
-- 发现 Google Play services FIDO 等四项专有条款组件，以及 JNA 双许可、JUnit EPL 与 Mozilla 原生库的多种第三方许可；具体说明见 [第三方记录](../third_party/README.md)。主项目 MPL 授权不覆盖它们。
-- 未发现已跟踪的 uBO XPI、播放器/超分移植代码或发行 APK/AAB；规范中对未来 uBO 集成不受 GPL 影响的绝对断言已改为按实际集成复查。
-- 对已跟踪源码及 Git 历史进行了常见令牌、私钥、带凭据 URL 与敏感文件名的模式扫描。唯一命中是 `AddressResolverTest.kt` 中明确用于测试拒绝 user-info URL 的假数据。未发现真实凭据；该模式检查不等同于穷尽式秘密检测。
-- `local.properties`、`keystore.properties`、密钥库、构建目录、日志与 `artifacts/` 均被 Git 忽略。发布不包含这些本地文件。
+## 图形素材与正式发布前余项
 
-## 图形素材的剩余问题
-
-维护者说明，苹果眼睛原图是以《Ringo EXPO 08》封面为灵感，由 AI 生成，并未原样照搬元素。已查看当前原图与描摹脚本，记录了 [来源说明](../design/PROVENANCE.md)，但没有开展专业的实质相似性、商标检索或生成服务条款审查。
-
-AI 生成、描摹为矢量、声明“致敬”或标注无关联，均不足以单独排除第三方权利问题。为避免无依据地承诺美术素材的再授权，本次将图形素材及其派生应用图标排除在项目 MPL 授权范围外；这项许可边界本身也不会消除潜在侵权。仓库因此是开放源码项目，但不能宣称所有美术素材都可自由再分发。
-
-## 二进制发布前仍需完成
-
-1. 按实际 APK/AAB 的依赖与原生嵌套组件补全许可全文、版权声明及准确源码地址，复核依赖元数据缺项和多许可的实际含义。
-2. 复查 Google Play services 的适用与分发条款；如希望提供完全自由开源的构建，先评估移除或替代这些依赖的功能影响。
-3. 保存图标的生成过程和服务条款；如需更稳妥的品牌权利及完全开放的美术素材，另行设计并明确授权。
-4. 将来加入 uBO、过滤列表、媒体库或超分着色器时重新检查，不把当前 M0 的结论扩展到尚未实现的版本。
-
-## 本次验证
-
-使用 JDK 21 运行 `:core:common:test :browser:engine:testDebugUnitTest :app:lintDebug :app:assembleDebug`，Gradle 构建成功；8 项 JVM/引擎单元测试通过，Lint 为 0 错误、13 项警告。本次没有运行设备仪器测试或 release 构建，不将结果解释为完整运行时或发布验收。
-
-调试 APK 的 ZIP 清单确认包含 MPL 与 Apache 许可原文、Mozilla 声明、共同开发者的 `Miru-NOTICE.txt`，以及不再被排除的 `META-INF/AL2.0`、`META-INF/LGPL2.1`。这仅验证这些已知告知的打包情况，不代表所有依赖告知均已完整。APK 只用于本地验证，不上传到本次源码仓库。
-
-新加 XML 资源与依赖 JSON 解析通过，文档本地链接检查通过，暂存修改的空白检查通过。
+1. **品牌图形素材（仍保留边界）**：如 [design/PROVENANCE.md](../design/PROVENANCE.md) 所述，`miru-icon-source.png` 及其矢量化派生图标与文字标识不纳入 MPL-2.0 授权范围；若对外公开发布正式品牌版并希望全部素材均具可追踪商用自由授权，维护者需在发布前确认生成工具条款或替换独立原创图标。
+2. **正式签名与物理真机签收**：本仓开发/测试构建默认使用本地 Debug 证书签名（`isDebugCertificate = true`）；公开发行正式 `2.0.0` APK 前，维护者需提供受保护的正式 `keystore.properties` 签名并在实体 ARM64 手机上完成真机冒烟与性能签收。

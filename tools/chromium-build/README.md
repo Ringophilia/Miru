@@ -20,8 +20,7 @@
    - `autoninja` 编出 `arm64-v8a` / `x86_64` 的 `miru_chromium_engine_<abi>.aar`、`miru_chromium.pak`、`icudtl.dat` 与 `snapshot_blob.bin`。
    - `package-aar.py` 合并双 ABI `.so`、合入 `org/jni_zero/GEN_JNI.class`、修复合并后的 `R.txt` 与 XML `attr` 重复定义、剔除冗余依赖类与 `play-services-*.properties` 元数据、以零压缩方式写入 Chromium 启动必需资产，并发布带 `SHA256SUMS` 的 `tools/local-chromium-repo/app/miru/miru-chromium-engine/159.0.8154.33/`。
 3. **Windows 日常 Gradle 构建**：
-   - Chromium 变体（默认开发/发布验证目标）：`:app:assembleChromiumDebug` / `:app:assembleChromiumRelease`（单 ABI `arm64-v8a`）
-   - 冻结 Gecko 基线变体：`:app:assembleGeckoDebug`
+   - 默认开发/发布验证目标：`:app:assembleDebug` / `:app:assembleRelease`（单 ABI `arm64-v8a`）
    - 日常改动 Compose UI、下载、播放器、超分或 `:browser:engine-chromium` 时无需在 Windows 重编 Chromium C++。
 
 ## 文件说明

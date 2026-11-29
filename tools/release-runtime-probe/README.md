@@ -30,7 +30,7 @@ Evidence is logs, native PNGs and JSON, without APK copies in each run directory
 
 The probe uses the public playback slider and actual PixelCopy output. It destroys the first
 Activity before each stopped-origin re-open and checks for zero new source requests. The three
-checks cover single-video red frames, a genuinely served Gecko document heading, and muxed
+checks cover single-video red frames, a genuinely served Chromium document heading, and muxed
 AVC/dual-AAC input whose 9-second blue frame is decoded again from cache. It rejects debuggable
 targets. The muxed check does not measure PCM identity or prove the separate disk-layer pixels.
 The AV case first observes public playback progress traverse from the beginning to 12 seconds,
