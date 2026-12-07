@@ -75,6 +75,7 @@ class ChromiumEngineController internal constructor(
     private var zoomPercentValue = 100
     private var webHoldEnabled = true
     private var webHoldSpeed = 2f
+    private var initializeStarted = false
     private var initialized = false
 
     private val tabBridge = ChromiumTabBridge(
@@ -203,8 +204,8 @@ class ChromiumEngineController internal constructor(
     internal val verticalScrollPosition: Flow<Float> = scrollFlow.asSharedFlow()
 
     override fun initialize() {
-        if (initialized) return
-        initialized = true
+        if (initializeStarted) return
+        initializeStarted = true
         applicationScope.launch(Dispatchers.Main.immediate) {
             MiruChromiumRuntime.ensureStarted(applicationContext)
             tabBridge.installRuntimeListeners()
@@ -231,6 +232,7 @@ class ChromiumEngineController internal constructor(
                 ChromiumDownloadBridge.cleanupStaleBlobTempDir(File(applicationContext.filesDir, "miru_chromium"))
                 sessionStore.load()
             }
+            initialized = true
             if (restoredSnapshot != null &&
                 tabsById.size == 1 &&
                 tabsById[initialId]?.url == NEW_TAB_URL &&

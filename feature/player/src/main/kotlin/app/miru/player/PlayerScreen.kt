@@ -132,6 +132,8 @@ fun PlayerScreen(
         SuperResFit.CONTAIN -> R.string.player_fit
         SuperResFit.COVER -> R.string.player_crop
         SuperResFit.FILL -> R.string.player_stretch
+        SuperResFit.RATIO_16_9 -> R.string.player_ratio_16_9
+        SuperResFit.RATIO_4_3 -> R.string.player_ratio_4_3
     }
     val cycleFit = {
         zoom = null
@@ -164,7 +166,7 @@ fun PlayerScreen(
         fun zoomFor(width: Int, height: Int): PlayerZoom? {
             val size = controller.videoLayoutSize
             if (size.width <= 0 || size.height <= 0) return null
-            val baseFit = if (fit == SuperResFit.FILL) SuperResFit.FILL else SuperResFit.CONTAIN
+            val baseFit = if (fit == SuperResFit.COVER) SuperResFit.CONTAIN else fit
             return PlayerZoom(
                 SuperResPolicy.imageRect(size.width, size.height, width, height, baseFit, size.pixelWidthHeightRatio),
                 width,
@@ -193,7 +195,7 @@ fun PlayerScreen(
             finishZoom = { width, height ->
                 zoom?.let { current ->
                     zoomFor(width, height)?.snap(current.scale)?.let { snapped ->
-                        if (fit != SuperResFit.FILL) fit = snapped
+                        if (fit == SuperResFit.CONTAIN || fit == SuperResFit.COVER) fit = snapped
                         zoom = null
                         view.performConfirmHaptic(controller.preferences.value.haptics)
                     }
@@ -280,7 +282,7 @@ fun PlayerScreen(
                         onVideoBounds(Rect(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt()))
                     },
                 ) {
-                    val shownFit = if (!pip && zoom != null && fit != SuperResFit.FILL) SuperResFit.CONTAIN else fit
+                    val shownFit = if (!pip && zoom != null && fit == SuperResFit.COVER) SuperResFit.CONTAIN else fit
                     PlayerVideoOutput(
                         controller,
                         state,
@@ -391,10 +393,15 @@ fun PlayerScreen(
                         }
                     }
                     if (state.resumed && visible && !pip && !state.error) {
+                        val resumeText = if (state.resumedFromMs > 0L) {
+                            stringResource(R.string.player_resumed_at, playerTime(state.resumedFromMs))
+                        } else {
+                            stringResource(R.string.player_resumed)
+                        }
                         TextButton(
                             onClick = controller::restart,
                             modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 56.dp),
-                        ) { Text(stringResource(R.string.player_resumed)) }
+                        ) { Text(resumeText) }
                     }
                     if (compare && output.rendering.active && output.decision.enabled && !pip && !locked) {
                         SuperResComparison(output, split) { split = it }

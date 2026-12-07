@@ -15,6 +15,9 @@
     <string name="player_fit">适应</string>
     <string name="player_crop">填充</string>
     <string name="player_stretch">拉伸</string>
+    <string name="player_ratio_16_9">16:9</string>
+    <string name="player_ratio_4_3">4:3</string>
+    <string name="player_gigabytes">%1$d GB</string>
     <string name="player_pip">画中画</string>
     <string name="player_skip_sections">跳过片头片尾</string>
     <string name="player_skip_scope">应用范围</string>
@@ -43,4 +46,5 @@
     <string name="player_return_web">返回网页</string>
     <string name="player_web_required">该视频无法在 Miru 播放器中播放，已返回网页</string>
     <string name="player_resumed">已继续上次播放 · 从头播放</string>
+    <string name="player_resumed_at">已从 %1$s 继续 · 从头播放</string>
 </resources>

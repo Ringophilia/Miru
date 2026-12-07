@@ -41,6 +41,7 @@ data class PlayerSnapshot(
     val position: Long = 0, val duration: Long = 0, val buffered: Long = 0,
     val speed: Float = 1f, val width: Int = 0, val height: Int = 0, val live: Boolean = false,
     val error: Boolean = false, val timedOut: Boolean = false, val resumed: Boolean = false,
+    val resumedFromMs: Long = 0L,
     val decoder: String = "auto",
     val format: PlayerVideoInfo = PlayerVideoInfo(),
     val sourceRevision: Long = 0,
@@ -289,7 +290,7 @@ class PlayerController(
             })
             applyTrackPreferences(created, Tracks.EMPTY)
             created.setMediaSource(source, maxOf(position, saved))
-            if(saved > 0) mutable.value = mutable.value.copy(resumed = true)
+            if(saved > 0) mutable.value = mutable.value.copy(resumed = true, resumedFromMs = saved)
             created.prepare(); created.playWhenReady = !pausedForStop
             applySpeed(currentSpeed)
             watchStartup(created)
@@ -605,7 +606,7 @@ class PlayerController(
     }
     fun seekBy(delta: Long) { player?.let { seek(it.currentPosition + delta) } }
     fun live() { player?.seekToDefaultPosition() }
-    fun restart() { seek(0); mutable.value = mutable.value.copy(resumed = false) }
+    fun restart() { seek(0); mutable.value = mutable.value.copy(resumed = false, resumedFromMs = 0L) }
     fun speed(requested: Float) {
         speedOverridden = true
         applySpeed(requested)

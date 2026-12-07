@@ -53,7 +53,7 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
             options.superResDeviceCeiling?.let { Text(stringResource(R.string.player_superres_limit, stringResource(superResTierLabel(it))), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall) }
             PlayerSetting(stringResource(R.string.player_superres_benchmark), "720P → 1080P") { dialog = "superres-benchmark" }
             PlayerGroup(R.string.player_cache_group)
-            PlayerSetting(stringResource(R.string.player_cache_limit), stringResource(R.string.player_megabytes, options.cacheMb)) { dialog = "cache" }
+            PlayerSetting(stringResource(R.string.player_cache_limit), cacheSizeLabel(options.cacheMb)) { dialog = "cache" }
             PlayerSetting(stringResource(R.string.player_prebuffer), stringResource(R.string.player_seconds, options.bufferSeconds)) { dialog = "buffer" }
             Text(stringResource(R.string.player_buffer_detail), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ListItem(headlineContent = { Text(stringResource(R.string.player_cache_used)) }, supportingContent = { Text(Formatter.formatFileSize(context, used)) }, trailingContent = {
@@ -86,11 +86,11 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
         "superres-mode" -> PlayerChoice(stringResource(R.string.player_superres), SuperResMode.entries.toList(), options.superResMode, { stringResource(superResModeLabel(it)) }, { value -> change { it.copy(superResMode = value) }; dialog = null }, { dialog = null })
         "superres-tier" -> PlayerChoice(stringResource(R.string.player_superres_tier), SuperResTier.entries.toList(), options.superResTier, { stringResource(superResTierLabel(it)) }, { value -> change { it.copy(superResTier = value) }; dialog = null }, { dialog = null })
         "superres-benchmark" -> SuperResBenchmarkDialog(onDismiss = { dialog = null }, onApply = { tier -> change { it.copy(superResTier = tier, superResDeviceCeiling = null) }; dialog = null })
-        "cache" -> PlayerChoice(stringResource(R.string.player_cache_limit), listOf(128, 256, 512, 1024, 2048, 4096), options.cacheMb, { stringResource(R.string.player_megabytes, it) }, { value -> change { it.copy(cacheMb = value) }; dialog = null }, { dialog = null })
-        "buffer" -> PlayerChoice(stringResource(R.string.player_prebuffer), listOf(15, 30, 60, 120, 180), options.bufferSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(bufferSeconds = value) }; dialog = null }, { dialog = null })
+        "cache" -> PlayerChoice(stringResource(R.string.player_cache_limit), listOf(128, 256, 512, 1024, 2048, 4096, 8192), options.cacheMb, { cacheSizeLabel(it) }, { value -> change { it.copy(cacheMb = value) }; dialog = null }, { dialog = null })
+        "buffer" -> PlayerChoice(stringResource(R.string.player_prebuffer), listOf(15, 30, 60, 120, 180, 300), options.bufferSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(bufferSeconds = value) }; dialog = null }, { dialog = null })
         "seek" -> PlayerChoice(stringResource(R.string.player_double_tap), listOf(5, 10, 15, 30), options.doubleTapSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(doubleTapSeconds = value) }; dialog = null }, { dialog = null })
-        "hold" -> PlayerChoice(stringResource(R.string.player_hold), listOf(1.5f, 2f, 2.5f, 3f), options.holdSpeed, { "${it}x" }, { value -> change { it.copy(holdSpeed = value) }; dialog = null }, { dialog = null })
-        "drag" -> PlayerChoice(stringResource(R.string.player_drag_range), listOf(60, 120, 180, 300), options.dragRangeSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(dragRangeSeconds = value) }; dialog = null }, { dialog = null })
+        "hold" -> PlayerChoice(stringResource(R.string.player_hold), listOf(1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 2.75f, 3f), options.holdSpeed, { "${it}x" }, { value -> change { it.copy(holdSpeed = value) }; dialog = null }, { dialog = null })
+        "drag" -> PlayerChoice(stringResource(R.string.player_drag_range), listOf(60, 90, 120, 180, 300), options.dragRangeSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(dragRangeSeconds = value) }; dialog = null }, { dialog = null })
         "default-speed" -> PlayerChoice(stringResource(R.string.player_default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 2f), options.defaultSpeed, { "${it}x" }, { value -> change { it.copy(defaultSpeed = value) }; dialog = null }, { dialog = null })
         "default-fit" -> PlayerChoice(stringResource(R.string.player_default_aspect), SuperResFit.entries.toList(), options.defaultVideoFit, { stringResource(fitLabel(it)) }, { value -> change { it.copy(defaultVideoFit = value) }; dialog = null }, { dialog = null })
         "default-decoder" -> PlayerChoice(stringResource(R.string.player_default_decoder), listOf("auto", "hardware", "software"), options.defaultDecoder, { stringResource(decoderLabel(it)) }, { value -> change { it.copy(defaultDecoder = value) }; dialog = null }, { dialog = null })
@@ -123,10 +123,17 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
     MiruChoiceDialog(title, choices, selected, stringResource(R.string.player_cancel), label, onSelect, onDismiss)
 }
 
+@Composable
+private fun cacheSizeLabel(mb: Int): String =
+    if (mb >= 1024 && mb % 1024 == 0) stringResource(R.string.player_gigabytes, mb / 1024)
+    else stringResource(R.string.player_megabytes, mb)
+
 private fun fitLabel(fit: SuperResFit): Int = when (fit) {
     SuperResFit.CONTAIN -> R.string.player_fit
     SuperResFit.COVER -> R.string.player_crop
     SuperResFit.FILL -> R.string.player_stretch
+    SuperResFit.RATIO_16_9 -> R.string.player_ratio_16_9
+    SuperResFit.RATIO_4_3 -> R.string.player_ratio_4_3
 }
 
 private fun decoderLabel(decoder: String): Int = when (decoder) {

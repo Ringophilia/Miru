@@ -29,6 +29,14 @@ class SuperResPolicyTest {
         assertEquals(500f, cover.splitX(.5f), .001f)
         assertEquals(SuperResImageRect(0f, 0f, 1000f, 1000f), SuperResPolicy.imageRect(1920, 1080, 1000, 1000, SuperResFit.FILL))
         assertEquals(1000f, SuperResPolicy.imageRect(720, 576, 1000, 1000, pixelWidthHeightRatio = 16f/15f).width, .01f)
+        val r169 = SuperResPolicy.imageRect(640, 480, 1000, 1000, SuperResFit.RATIO_16_9)
+        assertEquals(1000f, r169.width, .01f)
+        assertEquals(562.5f, r169.height, .01f)
+        assertEquals(218.75f, r169.top, .01f)
+        val r43 = SuperResPolicy.imageRect(1920, 1080, 2400, 1080, SuperResFit.RATIO_4_3)
+        assertEquals(1440f, r43.width, .01f)
+        assertEquals(1080f, r43.height, .01f)
+        assertEquals(480f, r43.left, .01f)
     }
 
     @Test fun autoBypassesAtExactNinetyPercentButExplicitModeRemainsAvailable() {
