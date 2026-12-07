@@ -46,7 +46,7 @@ data class PlayerPreferences(
             android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_WHITELISTED,
         )
     }
-    fun bounded() = copy(cacheMb = cacheMb.coerceIn(128, 4096), bufferSeconds = bufferSeconds.coerceIn(15, 180), doubleTapSeconds = doubleTapSeconds.coerceIn(5, 60),
+    fun bounded() = copy(cacheMb = cacheMb.coerceIn(128, 8192), bufferSeconds = bufferSeconds.coerceIn(15, 300), doubleTapSeconds = doubleTapSeconds.coerceIn(5, 60),
         holdSpeed = holdSpeed.takeIf { it.isFinite() }?.coerceIn(0.5f, 3f) ?: 2f, dragRangeSeconds = dragRangeSeconds.coerceIn(30, 600),
         subtitleSizeSp = subtitleSizeSp.takeIf { it.isFinite() }?.coerceIn(12f, 40f) ?: 20f,
         subtitleBottomMargin = subtitleBottomMargin.takeIf { it.isFinite() }?.coerceIn(0f, 0.3f) ?: 0.08f,
@@ -54,7 +54,7 @@ data class PlayerPreferences(
         defaultSpeed = defaultSpeed.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: 1f,
         defaultDecoder = if (defaultDecoder in supportedDecoders) defaultDecoder else "auto")
     fun bufferMillis(dataSaver: Boolean): Pair<Int, Int> {
-        val maximum = (if(dataSaver) minOf(bufferSeconds, 30) else bufferSeconds).coerceIn(15, 180) * 1000
+        val maximum = (if(dataSaver) minOf(bufferSeconds, 30) else bufferSeconds).coerceIn(15, 300) * 1000
         return maxOf(15_000, maximum / 2) to maximum
     }
 }

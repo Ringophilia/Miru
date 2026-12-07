@@ -13,7 +13,7 @@ enum class SuperResTier(val network: String) {
     val lower: SuperResTier? get() = entries.getOrNull(ordinal - 1)
     fun limitedBy(ceiling: SuperResTier?) = if(ceiling != null && ceiling.ordinal < ordinal) ceiling else this
 }
-enum class SuperResFit { CONTAIN, COVER, FILL }
+enum class SuperResFit { CONTAIN, COVER, FILL, RATIO_16_9, RATIO_4_3 }
 enum class SuperResBypass { OFF, UNKNOWN_SIZE, NATIVE_SIZE, HDR, PROTECTED, SPEED, PICTURE_IN_PICTURE, THERMAL, ERROR }
 enum class SuperResTiming { NONE, GPU_QUERY, SYNCHRONIZED_RENDER }
 
@@ -89,6 +89,20 @@ object SuperResPolicy {
                   fit: SuperResFit = SuperResFit.CONTAIN, pixelWidthHeightRatio: Float = 1f): SuperResImageRect {
         if(width <= 0 || height <= 0 || boxWidth <= 0 || boxHeight <= 0) return SuperResImageRect(0f, 0f, 0f, 0f)
         if(fit == SuperResFit.FILL) return SuperResImageRect(0f, 0f, boxWidth.toFloat(), boxHeight.toFloat())
+        val forcedRatio = when (fit) {
+            SuperResFit.RATIO_16_9 -> 16f / 9f
+            SuperResFit.RATIO_4_3 -> 4f / 3f
+            else -> null
+        }
+        if (forcedRatio != null) {
+            val boxRatio = boxWidth.toFloat() / boxHeight.toFloat()
+            val (outW, outH) = if (boxRatio > forcedRatio) {
+                boxHeight * forcedRatio to boxHeight.toFloat()
+            } else {
+                boxWidth.toFloat() to boxWidth / forcedRatio
+            }
+            return SuperResImageRect((boxWidth - outW) / 2f, (boxHeight - outH) / 2f, outW, outH)
+        }
         val ratio = pixelWidthHeightRatio.takeIf { it.isFinite() && it > 0f } ?: 1f
         val w = width * ratio
         val scale = if(fit == SuperResFit.COVER) max(boxWidth / w, boxHeight.toFloat() / height)
