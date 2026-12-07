@@ -25,8 +25,13 @@ class MediaSnifferClassifierTest {
         assertNull(MediaSnifferClassifier.classify("https://cdn.example.com/preview.mp4", "video/mp4", 150_000))
         assertNull(MediaSnifferClassifier.classify("https://cdn.example.com/click.mp3", "audio/mpeg", 120_000))
         assertNull(MediaSnifferClassifier.classify("https://pubads.doubleclick.net/video.mp4", "video/mp4", 5_000_000))
+        assertNull(MediaSnifferClassifier.classify("https://imasdk.googleapis.com/ad/preroll.mp4", "video/mp4", 5_000_000))
+        assertNull(MediaSnifferClassifier.classify("https://cdn.example.com/ad.mp4", "application/xml; charset=utf-8", 5_000_000))
+        assertNull(MediaSnifferClassifier.classify("https://cdn.example.com/vast.mp4", "application/vast+xml", 5_000_000))
         assertNull(MediaSnifferClassifier.classify("blob:https://example.com/1234", "video/mp4", 5_000_000))
         assertTrue(MediaSnifferClassifier.isVastPayload("application/xml", "<VAST version=\"4.0\">"))
+        assertTrue(MediaSnifferClassifier.isVastPayload("text/xml; charset=utf-8", "<?xml version=\"1.0\"?><vmap:VMAP version=\"1.0\">"))
+        assertTrue(MediaSnifferClassifier.isVastPayload("application/vast+xml", "<VMAP version=\"1.0\">"))
         assertFalse(MediaSnifferClassifier.isVastPayload("video/mp4", "<VAST"))
     }
 

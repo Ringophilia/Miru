@@ -50,7 +50,7 @@ object MediaSnifferClassifier {
         val size = contentLength ?: 0L
 
         if (segmentExtensions.matches(path)) return null
-        if (mime == "application/xml" || mime == "text/xml") return null
+        if (mime == "application/xml" || mime == "text/xml" || mime == "application/vast+xml") return null
         if (path.endsWith(".m3u8") || mime in hlsMimes) return "HLS"
         if (path.endsWith(".mpd") || mime == "application/dash+xml") return "DASH"
         if (mime.startsWith("video/") || directVideoExtensions.matches(path)) {
@@ -64,7 +64,8 @@ object MediaSnifferClassifier {
         val mime = contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
         if (mime.isNotEmpty() && !mime.contains("xml")) return false
         return bodyPreview.contains("<VAST", ignoreCase = true) ||
-            bodyPreview.contains("<vmap:VMAP", ignoreCase = true)
+            bodyPreview.contains("<vmap:VMAP", ignoreCase = true) ||
+            bodyPreview.contains("<VMAP", ignoreCase = true)
     }
 
     fun sanitizeCaptureHeaders(headers: Map<String, String>): Map<String, String> = buildMap {

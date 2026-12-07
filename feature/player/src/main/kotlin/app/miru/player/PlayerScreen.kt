@@ -7,7 +7,6 @@ import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.media.AudioManager
-import android.net.Uri
 import android.provider.Settings
 import android.util.TypedValue
 import androidx.activity.compose.BackHandler
@@ -27,13 +26,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -96,6 +93,8 @@ fun PlayerScreen(
     onVideoBounds: (Rect) -> Unit = {},
     onEmbeddedModeChanged: (Boolean) -> Unit = {},
     onLockChanged: (Boolean) -> Unit = {},
+    switchingVideo: Boolean = false,
+    onSelectPageVideo: (String) -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     val diskRanges by controller.diskRanges.collectAsState()
@@ -233,21 +232,22 @@ fun PlayerScreen(
     LaunchedEffect(locked) { onLockChanged(locked) }
     DisposableEffect(touch) { onDispose { touch.cancel() } }
     LaunchedEffect(controller) {
-        controller.skipNotices.collect { section ->
-            val msgRes = when (section) {
-                PlaybackSkipSection.INTRO -> R.string.player_skipped_intro
-                PlaybackSkipSection.OUTRO -> R.string.player_skipped_outro
-            }
-            toastMessage = activity.getString(msgRes)
+        controller.notices.collect { notice ->
+            toastMessage = activity.getString(notice.messageRes)
         }
     }
     LaunchedEffect(toastMessage) {
         if (toastMessage != null) {
-            delay(2_500)
+            delay(2_200)
             toastMessage = null
         }
     }
     LaunchedEffect(state.buffering) { buffering = false; if (state.buffering) { delay(300); buffering = true } }
+    val isNetworkStream = remember(controller.request.url, controller.request.offlineId) {
+        PlayerBufferingSpeed.isNetworkPlaybackUrl(controller.request.url, controller.request.offlineId)
+    }
+    val bufferingVisible = buffering && !pip && !state.error && !state.timedOut
+    val bufferingSpeed = rememberBufferingSpeedLabel(bufferingVisible, isNetworkStream)
     LaunchedEffect(visible, state.playing, locked, speedPanel, decoderPanel, skipPanel, tracksPanel, qualityPanel, drag != null) {
         if (visible && (state.playing || locked) && drag == null &&
             !speedPanel && !decoderPanel && !skipPanel && !tracksPanel && !qualityPanel
@@ -308,12 +308,32 @@ fun PlayerScreen(
                         Box(Modifier.fillMaxSize().onSizeChanged { touch.resize(it.width, it.height) }.pointerInteropFilter(onTouchEvent = touch::event))
                     }
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = buffering && !pip && !state.error && !state.timedOut,
+                        visible = bufferingVisible,
                         enter = fadeIn(tween(MiruMotion.short3)),
                         exit = fadeOut(tween(MiruMotion.short2)),
                         modifier = Modifier.align(Alignment.Center),
                     ) {
-                        CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 2.5.dp)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 2.5.dp)
+                            bufferingSpeed?.let { speed ->
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = Color(0xA614141B),
+                                ) {
+                                    Text(
+                                        text = speed,
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                        modifier = Modifier
+                                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                                            .testTag("player_buffering_speed"),
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (!pip) {
                         PlayerFeedbackLayer(
@@ -409,27 +429,30 @@ fun PlayerScreen(
                     PlayerGlassToast(
                         message = toastMessage.takeUnless { pip },
                         reducedMotion = reducedMotion,
-                        modifier = Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(16.dp),
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .safeDrawingPadding()
+                            .padding(
+                                start = 16.dp,
+                                end = 16.dp,
+                                bottom = if (visible && !locked) 56.dp else 16.dp,
+                            ),
                     )
                 }
                 if (embedded) {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(controller.request.title.ifBlank { stringResource(R.string.player_title) }, color = Color.White, style = MaterialTheme.typography.titleLarge)
-                        val source = remember(controller.request.pageUrl, controller.request.url) {
-                            runCatching { Uri.parse(controller.request.pageUrl.ifBlank { controller.request.url }).host }.getOrNull().orEmpty()
-                        }
-                        if (source.isNotBlank()) Text(stringResource(R.string.player_source_site, source), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                        if (state.width > 0 && state.height > 0) {
-                            Text(stringResource(R.string.player_source_resolution, playerResolutionLabel(state.width, state.height), state.width, state.height), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { speedPanel = true }) { Text(stringResource(R.string.player_speed_value, state.speed.toString())) }
-                            OutlinedButton(onClick = cycleFit) { Text(stringResource(fitLabel)) }
-                        }
-                        TextButton(onClick = { decoderPanel = true }) { Text(stringResource(R.string.player_playback_options)) }
-                        TextButton(onClick = { tracksPanel = true }, modifier = Modifier.testTag("player_tracks")) { Text(stringResource(R.string.player_tracks)) }
-                        TextButton(onClick = { qualityPanel = true }, modifier = Modifier.testTag("player_quality_details")) { Text(stringResource(R.string.player_quality)) }
-                    }
+                    PlayerPortraitDetails(
+                        request = controller.request,
+                        state = state,
+                        fitLabel = fitLabel,
+                        switchingVideo = switchingVideo,
+                        onSpeed = { speedPanel = true },
+                        onCycleFit = cycleFit,
+                        onOptions = { decoderPanel = true },
+                        onTracks = { tracksPanel = true },
+                        onQuality = { qualityPanel = true },
+                        onSelectPageVideo = onSelectPageVideo,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
 

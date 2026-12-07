@@ -3,13 +3,17 @@
 package app.miru.player
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -189,12 +193,33 @@ internal fun PlayerControlsOverlay(
                         .graphicsLayer { scaleX = playScale; scaleY = playScale },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            if (state.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                            stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
-                            Modifier.size(40.dp),
-                            tint = Color.White,
-                        )
+                        AnimatedContent(
+                            targetState = state.playing,
+                            transitionSpec = {
+                                if (reducedMotion) {
+                                    fadeIn(tween(MiruMotion.short2)) togetherWith fadeOut(tween(MiruMotion.short2))
+                                } else {
+                                    (fadeIn(tween(MiruMotion.short2)) +
+                                        scaleIn(
+                                            tween(MiruMotion.short2, easing = MiruMotion.standardDecelerate),
+                                            initialScale = 0.72f,
+                                        )) togetherWith
+                                        (fadeOut(tween(MiruMotion.short2)) +
+                                            scaleOut(
+                                                tween(MiruMotion.short2, easing = MiruMotion.standardAccelerate),
+                                                targetScale = 0.72f,
+                                            ))
+                                }
+                            },
+                            label = "player-play-pause-icon",
+                        ) { playing ->
+                            Icon(
+                                if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                stringResource(if (playing) R.string.player_pause else R.string.player_play),
+                                Modifier.size(40.dp),
+                                tint = Color.White,
+                            )
+                        }
                     }
                 }
                 IconButton(

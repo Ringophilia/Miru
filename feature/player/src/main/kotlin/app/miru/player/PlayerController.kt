@@ -165,8 +165,8 @@ class PlayerController(
         scope, SharingStarted.Eagerly, if (skipScopes.isEmpty()) emptyMap() else null,
     )
     private val skipTracker = PlaybackSkipTracker()
-    private val skipNotice = Channel<PlaybackSkipSection>(Channel.CONFLATED)
-    internal val skipNotices = skipNotice.receiveAsFlow()
+    private val noticeChannel = Channel<PlayerNotice>(Channel.BUFFERED)
+    internal val notices = noticeChannel.receiveAsFlow()
 
     internal suspend fun saveSkipRule(scope: PlaybackSkipScope, rule: PlaybackSkipRule) {
         require(scope in skipScopes && state.value.seekableVod && rule.fits(state.value.duration))
@@ -289,7 +289,9 @@ class PlayerController(
                             }
                         } else failBackToWeb()
                     } else if(error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && !softwareRetried && effectiveDecoder != "software") {
-                        softwareRetried = true; open(created.currentPosition, "software")
+                        softwareRetried = true
+                        noticeChannel.trySend(PlayerNotice.DECODER_FALLBACK_SOFTWARE)
+                        open(created.currentPosition, "software")
                     } else if(error.errorCode in setOf(PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED)) {
                         if(!forceProgressive) { forceProgressive = true; open(created.currentPosition, effectiveDecoder) }
                         else if(request.fromWeb) failBackToWeb() else mutable.value = mutable.value.copy(error = true, buffering = false)
@@ -429,7 +431,9 @@ class PlayerController(
             val rule = skipScopes.firstNotNullOfOrNull(rules::get) ?: PlaybackSkipRule()
             skipTracker.next(rule, target.currentPosition, target.duration)?.let { section ->
                 target.seekTo(if (section == PlaybackSkipSection.INTRO) rule.introMs else target.duration)
-                skipNotice.trySend(section)
+                noticeChannel.trySend(
+                    if (section == PlaybackSkipSection.INTRO) PlayerNotice.SKIPPED_INTRO else PlayerNotice.SKIPPED_OUTRO,
+                )
             }
         }
     }
@@ -627,11 +631,25 @@ class PlayerController(
             val target = player ?: return@launch
             val previous = target.playbackParameters.speed
             runCatching { target.playbackParameters = PlaybackParameters(requested.coerceIn(0.5f, 3f), 1f); currentSpeed = requested }
-                .onFailure { runCatching { target.playbackParameters = PlaybackParameters(previous, 1f) } }
+                .onFailure {
+                    runCatching { target.playbackParameters = PlaybackParameters(previous, 1f) }
+                    noticeChannel.trySend(PlayerNotice.SPEED_UNSUPPORTED)
+                }
             update()
         }
     }
-    fun decoder(value: String) { val position = player?.currentPosition ?: state.value.position; save(); open(position, value) }
+    fun decoder(value: String) {
+        val position = player?.currentPosition ?: state.value.position
+        save()
+        noticeChannel.trySend(
+            when (value) {
+                "hardware" -> PlayerNotice.DECODER_SWITCHED_HARDWARE
+                "software" -> PlayerNotice.DECODER_SWITCHED_SOFTWARE
+                else -> PlayerNotice.DECODER_SWITCHED_AUTO
+            },
+        )
+        open(position, value)
+    }
     fun retry() { returnedToWeb = false; authenticationRetried = false; open(player?.currentPosition ?: 0, state.value.decoder) }
     fun pause() { player?.pause(); save(captureThumbnail = true) }
     fun save(captureThumbnail: Boolean = false) {
