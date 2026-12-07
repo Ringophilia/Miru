@@ -19,5 +19,6 @@ android {
 kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:design"))
+    implementation(libs.androidx.activity.compose)
     testImplementation(libs.junit)
 }

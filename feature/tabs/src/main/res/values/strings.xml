@@ -10,4 +10,12 @@
     <string name="tabs_close_named">关闭 %1$s</string>
     <string name="tabs_private_preview">无痕标签预览已隐藏</string>
     <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">选择多个标签</string>
+    <string name="tabs_selected_count">已选 %1$d 个标签</string>
+    <string name="tabs_select_all">全选</string>
+    <string name="tabs_deselect_all">取消全选</string>
+    <string name="tabs_close_selected">关闭所选标签</string>
+    <string name="tabs_exit_selection">退出选择</string>
+    <string name="tabs_move_earlier">向前移动</string>
+    <string name="tabs_move_later">向后移动</string>
 </resources>

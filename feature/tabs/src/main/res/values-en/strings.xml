@@ -10,4 +10,12 @@
     <string name="tabs_close_named">Close %1$s</string>
     <string name="tabs_private_preview">Incognito preview is hidden</string>
     <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Select tabs</string>
+    <string name="tabs_selected_count">%1$d selected</string>
+    <string name="tabs_select_all">Select all</string>
+    <string name="tabs_deselect_all">Clear selection</string>
+    <string name="tabs_close_selected">Close selected tabs</string>
+    <string name="tabs_exit_selection">Exit selection</string>
+    <string name="tabs_move_earlier">Move earlier</string>
+    <string name="tabs_move_later">Move later</string>
 </resources>

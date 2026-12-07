@@ -54,6 +54,8 @@ internal fun TabTrayMotion(
     onNewTab: () -> String,
     onCloseAll: () -> Unit,
     onDismiss: () -> Unit,
+    onCloseTabs: (Set<String>) -> Unit = { ids -> ids.forEach(onClose) },
+    onMoveTab: (fromId: String, toId: String) -> Unit = { _, _ -> },
 ) {
     val bounds = remember { mutableStateMapOf<String, Rect>() }
     val progress = remember { Animatable(if (visible) 1f else 0f) }
@@ -116,6 +118,8 @@ internal fun TabTrayMotion(
                 }
             },
             onCloseAll = onCloseAll, onDismiss = onDismiss,
+            onCloseTabs = onCloseTabs,
+            onMoveTab = onMoveTab,
             modifier = Modifier.testTag("tabs-tray").graphicsLayer { alpha = progress.value },
             progress = { progress.value },
             transformingTabId = moving?.tab?.id ?: selectedTab?.id?.takeIf { visible && !reducedMotion },

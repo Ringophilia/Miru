@@ -121,6 +121,8 @@ interface BrowserEngineController {
     fun navigate(url: String)
     fun selectTab(id: String)
     fun closeTab(id: String)
+    fun closeTabs(ids: Set<String>) { ids.forEach(::closeTab) }
+    fun moveTab(fromId: String, toId: String) = Unit
     fun closeAllTabs(isPrivate: Boolean = false)
     fun closePrivateTabsPermanently()
     fun undoClose()
