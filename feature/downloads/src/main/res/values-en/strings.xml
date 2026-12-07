@@ -72,4 +72,7 @@
     <string name="download_package">Apps</string>
     <string name="download_other">Other</string>
     <string name="download_progress_speed">%1$s · %2$s/s · %3$d seconds left</string>
+    <string name="download_show_in_files">Show in file manager</string>
+    <string name="download_no_file_manager">No file manager app is available.</string>
+    <string name="download_link_copied">Download link copied</string>
 </resources>
