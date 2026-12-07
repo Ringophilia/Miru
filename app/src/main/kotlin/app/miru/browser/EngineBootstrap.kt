@@ -13,6 +13,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 
 object EngineBootstrap {
+    const val ENGINE_VERSION = "Chromium 159.0.8154.33"
+
     fun attachBaseContext(application: Application) {
         MiruChromiumBootstrap.attachBaseContext(application)
     }

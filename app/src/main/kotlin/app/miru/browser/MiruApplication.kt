@@ -142,6 +142,7 @@ class MiruApplication : Application() {
             getSystemService(ActivityManager::class.java).runningAppProcesses?.firstOrNull { it.pid == Process.myPid() }?.processName
         }
         if (processName != packageName) return
+        LocalCrashLogs.install(this, BuildConfig.VERSION_NAME)
         container = AppContainer(this)
     }
 

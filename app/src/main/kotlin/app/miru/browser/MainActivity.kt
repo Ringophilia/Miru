@@ -789,6 +789,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                         modifier = Modifier.testTag("browser-overflow-menu"),
                                         activeDownloads = activeDownloads,
                                         blockedCount = adblock.blockedCount,
+                                        totalBlockedCount = adblock.totalBlockedCount,
                                         reducedMotion = reducedMotion,
                                     )
                                 },
@@ -825,7 +826,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                     incognito = tab?.isPrivate == true, onSearch = { editAddress(fromHome = true) },
                                     onOpenUrl = { navigate(it) }, snackbar = snackbars, editing = editing,
                                     showShortcuts = settings.ntpShowShortcuts,
-                                    continueWatching = if (tab?.isPrivate == true) emptyList() else continueWatchingItems,
+                                    continueWatching = if (tab?.isPrivate == true || !settings.ntpShowContinueWatching) emptyList() else continueWatchingItems,
                                     onContinueWatchingClick = { item ->
                                         if (item.offlineId.isNotBlank()) openOffline(item.offlineId)
                                         else if (item.pageUrl.isNotBlank()) navigate(item.pageUrl)
@@ -923,6 +924,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                 onCustomSearchUrl = { template -> scope.launch { container.settings.setCustomSearchUrl(template) } },
                                 onWebZoomPercent = { percent -> scope.launch { container.settings.setWebZoomPercent(percent) } },
                                 onNtpShowShortcuts = { show -> scope.launch { container.settings.setNtpShowShortcuts(show) } },
+                                onNtpShowContinueWatching = { show -> scope.launch { container.settings.setNtpShowContinueWatching(show) } },
                                 onClearDataOnExit = { enabled -> scope.launch { container.settings.setClearDataOnExit(enabled) } },
                                 onClearOnExitTypes = { types -> scope.launch { container.settings.setClearOnExitTypes(types) } },
                                 onSiteSettings = { route = Route.SITE_SETTINGS },
@@ -937,7 +939,28 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                 onBack = { route = Route.SETTINGS },
                             )
                             Route.PLAYER_SETTINGS -> PlayerSettingsScreen(container.playerPreferences, snackbars, onBack = { route = Route.SETTINGS })
-                            Route.ABOUT -> AboutScreen(BuildConfig.VERSION_NAME, { route = Route.SETTINGS }, { navigate(it, newTab = true) }, adblockVersion = adblock.version.takeIf { adblock.installed }, nativeAdblock = adblock.nativeControlsAvailable)
+                            Route.ABOUT -> {
+                                val crashSummary = remember(route) { LocalCrashLogs.summary(context) }
+                                AboutScreen(
+                                    versionName = BuildConfig.VERSION_NAME,
+                                    onBack = { route = Route.SETTINGS },
+                                    onOpenUrl = { navigate(it, newTab = true) },
+                                    adblockVersion = adblock.version.takeIf { adblock.installed },
+                                    nativeAdblock = adblock.nativeControlsAvailable,
+                                    engineVersion = EngineBootstrap.ENGINE_VERSION,
+                                    crashLogCount = crashSummary.count,
+                                    buildDiagnosticsText = {
+                                        LocalCrashLogs.buildExportText(
+                                            context = context,
+                                            versionName = BuildConfig.VERSION_NAME,
+                                            engineVersion = EngineBootstrap.ENGINE_VERSION,
+                                            adblockVersion = adblock.version.takeIf { adblock.installed },
+                                        )
+                                    },
+                                    onClearCrashLogs = { LocalCrashLogs.clear(context) },
+                                    snackbarHostState = snackbars,
+                                )
+                            }
                         }
                     }
                 }

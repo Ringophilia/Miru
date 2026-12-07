@@ -97,4 +97,24 @@
     <string name="site_settings_reset_done">Site permissions reset</string>
     <string name="site_settings_reset_failed">Could not reset site permissions. Try again later.</string>
     <string name="downloads_and_player">Downloads &amp; player</string>
+    <string name="ntp_show_continue_watching">Show Continue watching</string>
+    <string name="ntp_show_continue_watching_detail">Display unfinished videos below shortcuts on the new tab page</string>
+    <string name="engine_version_label">Engine: %1$s · Rust native core</string>
+    <string name="local_logs_title">Local crash logs</string>
+    <string name="local_logs_empty">No local crash logs recorded. Logs stay on this device with URLs and credentials redacted.</string>
+    <string name="local_logs_count">%1$d redacted local crash log(s) stored on this device. Nothing is uploaded.</string>
+    <string name="local_logs_export">Export local logs</string>
+    <string name="local_logs_clear">Clear local logs</string>
+    <string name="local_logs_exported">Local logs exported</string>
+    <string name="local_logs_export_failed">Could not export logs. Try again.</string>
+    <string name="local_logs_cleared">Local crash logs cleared</string>
+    <string name="bundled_licenses_button">View bundled licenses</string>
+    <string name="bundled_licenses_title">Bundled open-source licenses</string>
+    <string name="bundled_licenses_loading">Loading license text…</string>
+    <string name="bundled_licenses_unavailable">Could not read license file</string>
+    <string name="license_doc_notice">Third-party notices summary</string>
+    <string name="license_doc_miru_notice">Miru copyright &amp; attribution</string>
+    <string name="license_doc_bsd3">BSD 3-Clause License (Chromium)</string>
+    <string name="license_doc_mpl2">Mozilla Public License 2.0</string>
+    <string name="license_doc_apache2">Apache License 2.0</string>
 </resources>

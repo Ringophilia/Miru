@@ -19,4 +19,6 @@
     <string name="menu_settings">设置</string>
     <string name="menu_quit">退出</string>
     <string name="menu_bookmark_remove">移除书签</string>
+    <string name="menu_adblock_page_and_total">本页 %1$s · 共 %2$s</string>
+    <string name="menu_adblock_total">共 %1$s</string>
 </resources>

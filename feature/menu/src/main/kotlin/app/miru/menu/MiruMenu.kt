@@ -12,7 +12,9 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import java.text.NumberFormat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,7 @@ fun MiruMenu(
     modifier: Modifier = Modifier,
     activeDownloads: Int = 0,
     blockedCount: Int = 0,
+    totalBlockedCount: Long = 0L,
     reducedMotion: Boolean = false,
 ) {
     fun invoke(action: MenuAction) {
@@ -76,7 +79,17 @@ fun MiruMenu(
             if (MenuAction.DOWNLOADS in enabledActions) DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_downloads)) },
                 leadingIcon = { Icon(Icons.Outlined.Download, null) },
-                trailingIcon = if (activeDownloads > 0) ({ Text(stringResource(R.string.menu_download_active, activeDownloads), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) }) else null,
+                trailingIcon = if (activeDownloads > 0) ({
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (!reducedMotion) {
+                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        }
+                        Text(
+                            stringResource(R.string.menu_download_active, activeDownloads),
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        )
+                    }
+                }) else null,
                 onClick = { invoke(MenuAction.DOWNLOADS) },
             )
             MenuRow(R.string.menu_bookmarks, Icons.Outlined.StarBorder, MenuAction.BOOKMARKS, enabledActions, ::invoke)
@@ -97,7 +110,9 @@ fun MiruMenu(
         if (MenuAction.ADBLOCK in enabledActions) DropdownMenuItem(
             text = { Text(stringResource(R.string.menu_adblock)) },
             leadingIcon = { Icon(Icons.Outlined.Shield, null) },
-            trailingIcon = if (blockedCount > 0) ({ Text(blockedCount.toString(), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) }) else null,
+            trailingIcon = adblockMenuSummary(blockedCount, totalBlockedCount)?.let { label ->
+                { Text(label, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) }
+            },
             onClick = { invoke(MenuAction.ADBLOCK) },
         )
         MenuRow(R.string.menu_settings, Icons.Outlined.Settings, MenuAction.SETTINGS, enabledActions, ::invoke)
@@ -123,5 +138,20 @@ private fun MenuRow(label: Int, icon: ImageVector, action: MenuAction, enabled: 
             leadingIcon = { Icon(icon, null) },
             onClick = { onAction(action) },
         )
+    }
+}
+
+@Composable
+private fun adblockMenuSummary(pageCount: Int, totalCount: Long): String? {
+    val formatter = NumberFormat.getIntegerInstance()
+    return when {
+        pageCount > 0 && totalCount > 0L -> stringResource(
+            R.string.menu_adblock_page_and_total,
+            formatter.format(pageCount),
+            formatter.format(totalCount),
+        )
+        totalCount > 0L -> stringResource(R.string.menu_adblock_total, formatter.format(totalCount))
+        pageCount > 0 -> formatter.format(pageCount)
+        else -> null
     }
 }

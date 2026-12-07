@@ -38,4 +38,10 @@ class SettingsRepositoryZoomExitTest {
         assertFalse(SettingsRepository.decodeClearTypes("UNKNOWN_TYPE,COOKIES").contains(BrowsingDataType.HISTORY))
         assertEquals(setOf(BrowsingDataType.COOKIES), SettingsRepository.decodeClearTypes("UNKNOWN_TYPE,COOKIES"))
     }
+
+    @Test fun continueWatchingSettingDefaultsTrueAndPersistsFalse() {
+        assertTrue(BrowserSettings().ntpShowContinueWatching)
+        val prefs = preferencesOf(SettingsRepository.ntpContinueWatchingKey to false)
+        assertEquals(false, prefs[SettingsRepository.ntpContinueWatchingKey])
+    }
 }
