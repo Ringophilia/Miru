@@ -244,6 +244,10 @@
   - 新增 `HomeScreenShortcuts.kt`（174 行）：通过 `ShortcutManagerCompat.requestPinShortcut` 接通 `MenuAction.ADD_TO_HOME`，支持图标预览与名称编辑（优先使用页面实抓 favicon，缺省生成品牌首字自适应徽章），严格拦截无痕标签与非 `http(s)` 地址防止隐私外泄。
   - 新增 `TabBlockedLog.kt`（44 行）与 `AdblockBlockedLogSection.kt`（143 行）：在内存按标签隔离记录每页最近 100 条被拦请求（不落盘，导航/刷新/关标签/关无痕清空），在盾牌面板与规则页展示累计拦截数与估算节省流量，并在盾牌面板提供按域名聚合的拦截日志与一键添加 `@@||host^` 放行并等待重编译后自动刷新。
   - 验证：`:app` / `:feature:adblock` / `:browser:engine-chromium` JVM 单测与 `:app:lintDebug` 全绿；Pixel 6 Pro 真机 `AdblockIntegrationTest`（`1/1`）、`ChromiumPhaseC2IntegrationTest`（`2/2`）全绿，公网 `adblock.turtlecute.org` 实测展开 25 个拦截域名、哔哩哔哩实测弹出带真实 TV 图标的快捷方式对话框并拉起 Pixel Launcher 固定确认弹窗。
+- **Batch C4.4 · 地址栏搜索词保持、剪贴板链接建议（B3）与 Rust 原生 UTF-8 切片闪退修复（2026-12-07 达成）**：
+  - **修复高危 Rust FFI `SIGABRT` 闪退（`native/miru-storage/src/inline_domain.rs`）**：真机编辑 `"Kotlin 协程"` 时捕获到 `input[..8]` / `input[..7]` / `display[..prefix.len()]` 在多字节 UTF-8 字符中间切片引发 panic 越界中止。全部改为 `as_bytes().get(..n)` ASCII 字节安全前缀检查并全量审计 `native/` 所有切片，新增中英混合与 IDN 回归测试，运行 `cargo test --release`（17/17）并经 `tools/build-rust-android.ps1` 重编 `arm64-v8a` / `x86_64` `libmiru_core.so`（均 16 KB 页对齐）。
+  - **搜索词保持与剪贴板链接建议（`SearchQueryExtractor.kt` + `ClipboardLinkSuggestion.kt`）**：支持 Google / Bing / DuckDuckGo / Baidu（含移动版 `m.baidu.com/s?word=`）与自定义 `%s` 模板在静止态与编辑态统一保留搜索词；聚焦地址栏时安全读取单条 `http(s)` 剪贴板链接（跳过 Android 13+ `EXTRA_IS_SENSITIVE` 敏感条目与当前页相同链接，绝不外发），提供「你复制的链接」一键打开或填入微调。
+  - 验证：Rust `17/17`、`:core:common:test`、`:app:testDebugUnitTest`、`:app:lintDebug` 全绿；Pixel 6 Pro 真机 `OmniboxSuggestionsIntegrationTest`（`3/3`）、`MiruNativeCoreAndroidTest`（`1/1`）全绿，手机百度 `"Kotlin 协程"` 静止/编辑保留零崩溃，复制 `m.bilibili.com` 后 NTP 一键建议并打开实测截图确认通过。
 - **Phase C4 剩余正式签名门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
   - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 

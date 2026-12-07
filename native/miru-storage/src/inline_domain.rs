@@ -75,9 +75,10 @@ fn is_valid_domain_prefix(prefix: &str) -> bool {
 }
 
 pub(crate) fn extract_typed_scheme_and_prefix(input: &str) -> Option<(&str, &str)> {
-    let scheme = if input.len() >= 8 && input[..8].eq_ignore_ascii_case("https://") {
+    let bytes = input.as_bytes();
+    let scheme = if bytes.get(..8).is_some_and(|b| b.eq_ignore_ascii_case(b"https://")) {
         &input[..8]
-    } else if input.len() >= 7 && input[..7].eq_ignore_ascii_case("http://") {
+    } else if bytes.get(..7).is_some_and(|b| b.eq_ignore_ascii_case(b"http://")) {
         &input[..7]
     } else {
         ""
@@ -106,7 +107,12 @@ pub(crate) fn match_authority(
         None => String::new(),
     };
     let display = format!("{display_host}{port_suffix}");
-    if display.len() <= prefix.len() || !display[..prefix.len()].eq_ignore_ascii_case(prefix) {
+    if display.len() <= prefix.len()
+        || !display
+            .as_bytes()
+            .get(..prefix.len())
+            .is_some_and(|b| b.eq_ignore_ascii_case(prefix.as_bytes()))
+    {
         return None;
     }
     let origin_scheme = if scheme.is_empty() {
@@ -179,9 +185,23 @@ mod tests {
 
     #[test]
     fn rejects_queries_paths_credentials_and_exact_host_matches() {
-        for bad in ["天气", "git hub", "github.com/", "git?token=", ""] {
+        for bad in [
+            "天气",
+            "git hub",
+            "github.com/",
+            "git?token=",
+            "",
+            "Kotlin 协程",
+            "python 教程",
+            "你好世界测试",
+            "a中b文c字d符",
+        ] {
             assert_eq!(complete_inline_domain(bad, ["https://github.com"]), None, "input={bad}");
         }
+        assert_eq!(
+            complete_inline_domain("git", ["https://g测试.example.com/", "https://测试.example.com/"]),
+            None
+        );
         assert_eq!(complete_inline_domain("git", ["https://name:password@github.com"]), None);
         assert_eq!(complete_inline_domain("github.com", ["https://github.com/path"]), None);
     }

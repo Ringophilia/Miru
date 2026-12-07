@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.miru.common.SearchQueryExtractor
 import app.miru.design.MiruMotion
 import app.miru.design.withReducedMotionFade
 
@@ -67,6 +68,7 @@ data class ToolbarState(
     val adblockNeedsReload: Boolean = false,
     val mediaCount: Int = 0,
     val tabId: String? = null,
+    val customSearchUrl: String = "",
 )
 
 @Composable
@@ -134,7 +136,7 @@ fun MiruToolbar(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(
-                            if (!webAddress) stringResource(R.string.toolbar_search_hint) else displayAddress(state.url),
+                            if (!webAddress) stringResource(R.string.toolbar_search_hint) else displayAddress(state.url, state.customSearchUrl),
                             style = MaterialTheme.typography.bodyLarge,
                             color = if (!webAddress) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -335,13 +337,5 @@ fun MiruAddressField(
     }
 }
 
-private fun displayAddress(url: String): String {
-    val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return url
-    val host = uri.host ?: return url
-    val queryKey = when {
-        host == "google.com" || host.endsWith(".google.com") || host == "bing.com" || host.endsWith(".bing.com") || host == "duckduckgo.com" -> "q"
-        host == "baidu.com" || host.endsWith(".baidu.com") -> "wd"
-        else -> null
-    }
-    return queryKey?.let { uri.getQueryParameter(it)?.takeIf(String::isNotBlank) } ?: host.removePrefix("www.")
-}
+private fun displayAddress(url: String, customSearchUrl: String = ""): String =
+    SearchQueryExtractor.displayAddress(url, customSearchUrl).ifEmpty { url }

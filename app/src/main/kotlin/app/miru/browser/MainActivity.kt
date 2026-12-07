@@ -102,6 +102,7 @@ import app.miru.offline.OfflineSource
 import app.miru.common.AddressResolver
 import app.miru.common.AddressTarget
 import app.miru.common.SearchEngine
+import app.miru.common.SearchQueryExtractor
 import app.miru.common.InlineDomainCompletion
 import app.miru.common.SearchSuggestionPolicy
 import app.miru.browser.engine.SearchSuggestionClient
@@ -517,12 +518,18 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
         controller.newTab(url, private)
         route = Route.BROWSER; tabsVisible = false
     }
+    var clipboardLink by remember { mutableStateOf<String?>(null) }
+    var editInitialInput by remember { mutableStateOf("") }
     fun editAddress(fromHome: Boolean = false) {
         addressSource = if (fromHome) homeSearchBounds else toolbarAddressBounds
         addressFromHome = fromHome
         editorBounds = null
         inputComposing = false
-        input = if (tab?.url == NEW_TAB_URL) "" else tab?.url.orEmpty()
+        val page = tab?.url.orEmpty()
+        val initial = if (page == NEW_TAB_URL || page.isBlank()) "" else SearchQueryExtractor.extractSearchQuery(page, settings.customSearchUrl) ?: page
+        input = initial
+        editInitialInput = initial
+        clipboardLink = ClipboardLinkReader.readUrlOrNull(context, page.takeIf { it != NEW_TAB_URL })
         editing = true
     }
     fun closeTab(id: String) {
@@ -702,7 +709,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 // recreated whenever the address bar is edited or settings/history/bookmarks are visited.
                 Box(Modifier.fillMaxSize().then(if (route != Route.BROWSER || tabsVisible) Modifier.clearAndSetSemantics { } else Modifier)) {
                     val toolbarBadge = adblock.takeIf { it.badgeTabId == tab?.id }
-                    val toolbarState = ToolbarState(url = tab?.url.orEmpty(), title = tab?.title.orEmpty(), editing = editing, input = input, inlineAddress = inlineAddress?.text, inlineDestination = inlineAddress?.url, tabCount = snapshot.tabs.count { it.isPrivate == (tab?.isPrivate == true) }, loading = tab?.loading == true, progress = tab?.progress ?: 0, incognito = tab?.isPrivate == true, adblockAvailable = adblock.installed, blockedCount = toolbarBadge?.blockedCount ?: 0, secure = tab?.secure == true, downloading = activeDownloads > 0 && (!downloadInFlight || keepDownloadDot), adblockNeedsReload = toolbarBadge?.pageNeedsReload == true, mediaCount = videoCount, tabId = tab?.id)
+                    val toolbarState = ToolbarState(url = tab?.url.orEmpty(), title = tab?.title.orEmpty(), editing = editing, input = input, inlineAddress = inlineAddress?.text, inlineDestination = inlineAddress?.url, tabCount = snapshot.tabs.count { it.isPrivate == (tab?.isPrivate == true) }, loading = tab?.loading == true, progress = tab?.progress ?: 0, incognito = tab?.isPrivate == true, adblockAvailable = adblock.installed, blockedCount = toolbarBadge?.blockedCount ?: 0, secure = tab?.secure == true, downloading = activeDownloads > 0 && (!downloadInFlight || keepDownloadDot), adblockNeedsReload = toolbarBadge?.pageNeedsReload == true, mediaCount = videoCount, tabId = tab?.id, customSearchUrl = settings.customSearchUrl.orEmpty())
                     val clipboard = LocalClipboardManager.current
                     val linkCopied = stringResource(app.miru.toolbar.R.string.toolbar_link_copied)
                     val toolbar: @Composable () -> Unit = {
@@ -829,6 +836,8 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                             Suggestions(
                                 input = input,
                                 engine = settings.searchEngine,
+                                customSearchUrl = settings.customSearchUrl.orEmpty(),
+                                clipboardUrl = clipboardLink.takeIf { input.isBlank() || input == editInitialInput },
                                 onlineEnabled = settings.searchSuggestions && !inputComposing,
                                 isPrivate = tab?.isPrivate == true,
                                 client = container.searchSuggestions,
@@ -1161,6 +1170,8 @@ private data class OnlineMatches(val query: String,val engine: SearchEngine,val 
 @Composable private fun Suggestions(
     input: String,
     engine: SearchEngine,
+    customSearchUrl: String,
+    clipboardUrl: String?,
     onlineEnabled: Boolean,
     isPrivate: Boolean,
     client: SearchSuggestionClient,
@@ -1172,7 +1183,18 @@ private data class OnlineMatches(val query: String,val engine: SearchEngine,val 
     onFill: (String) -> Unit,
     reducedMotion: Boolean,
 ) {
-    if (input.isBlank()) return
+    if (input.isBlank() && clipboardUrl == null) return
+    val fillLabel = stringResource(R.string.fill_address)
+    if (input.isBlank()) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            clipboardUrl?.let { url ->
+                SuggestionArrival(0, reducedMotion) {
+                    ClipboardSuggestionRow(url, fillLabel, onNavigate, onFill)
+                }
+            }
+        }
+        return
+    }
     val bookmarks by produceState(emptyList<Bookmark>(), input) { value = library.bookmarks.search(input, limit = 3) }
     val query=input.trim()
     val remote by produceState<OnlineMatches?>(null,query,engine,onlineEnabled,isPrivate,client) {
@@ -1183,12 +1205,17 @@ private data class OnlineMatches(val query: String,val engine: SearchEngine,val 
         }
     }
     val online=remote?.takeIf { onlineEnabled && !isPrivate && it.query==query && it.engine==engine }?.items.orEmpty()
-    val target = remember(input, engine) { AddressResolver.resolve(input, engine) }
-    val isSearch = target is AddressTarget.Web && target.url == engine.search(input.trim())
-    val fillLabel = stringResource(R.string.fill_address)
+    val target = remember(input, engine, customSearchUrl) { AddressResolver.resolve(input, engine, customSearchUrl) }
+    val isSearch = target is AddressTarget.Web && target.url == engine.search(input.trim(), customSearchUrl)
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        var index = 1
-        SuggestionArrival(0, reducedMotion) {
+        var index = 0
+        clipboardUrl?.let { url ->
+            val position = index++
+            SuggestionArrival(position, reducedMotion) {
+                ClipboardSuggestionRow(url, fillLabel, onNavigate, onFill)
+            }
+        }
+        SuggestionArrival(index++, reducedMotion) {
             ListItem(
                 headlineContent = { Text(if (target is AddressTarget.Web && !isSearch) target.url else input, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 supportingContent = { Text(stringResource(if (isSearch) R.string.suggest_search else R.string.suggest_open)) },
