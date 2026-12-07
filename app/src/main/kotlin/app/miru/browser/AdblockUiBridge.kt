@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -45,6 +49,7 @@ internal fun NativeAdblockState.toUiState(adblock: AdblockSnapshot): NativeAdblo
         },
         allowedHosts = allowedHosts,
         customRules = customRules,
+        recentBlockedUrls = adblock.recentBlockedUrls,
     )
 
 @Composable
@@ -60,6 +65,7 @@ internal fun MiruAdblockSheetHost(
     onOpenLegacyDashboard: () -> Unit,
 ) {
     if (adblock.nativeControlsAvailable) {
+        val scope = rememberCoroutineScope()
         NativeAdblockSheet(
             host = host,
             state = nativeState.toUiState(adblock),
@@ -77,6 +83,15 @@ internal fun MiruAdblockSheetHost(
             onOpenRulesManager = {
                 onDismissPanel()
                 onOpenRulesRoute()
+            },
+            onAllowBlockedHost = { blockedHost ->
+                onDismissPanel()
+                if (controller.addAdblockCustomRule("@@||$blockedHost^")) {
+                    scope.launch {
+                        withTimeoutOrNull(5_000) { controller.nativeAdblock.first { !it.updatingLists } }
+                        controller.reload()
+                    }
+                }
             },
         )
         return

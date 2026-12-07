@@ -39,6 +39,7 @@ data class NativeAdblockUiState(
     val filterLists: List<NativeFilterListItem> = emptyList(),
     val allowedHosts: List<String> = emptyList(),
     val customRules: List<String> = emptyList(),
+    val recentBlockedUrls: List<String> = emptyList(),
 )
 
 /** Native Material 3 shield panel (MIRU-SPEC §5.7) backed directly by `adblock-rust` without WebExtension popups. */
@@ -51,6 +52,7 @@ fun NativeAdblockSheet(
     onToggleSiteBlocking: (Boolean) -> Unit,
     onStartElementPicker: () -> Unit,
     onOpenRulesManager: () -> Unit,
+    onAllowBlockedHost: ((String) -> Unit)? = null,
 ) {
     MiruBottomSheet(onDismissRequest = onDismiss, maxHeightFraction = 0.7f) { closeWith ->
         Column(
@@ -110,11 +112,21 @@ fun NativeAdblockSheet(
             }
             if (state.totalBlockedCount > 0L) {
                 Text(
-                    stringResource(R.string.native_total_blocked, state.totalBlockedCount),
+                    stringResource(
+                        R.string.native_total_blocked_with_saved,
+                        state.totalBlockedCount,
+                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
+                    ),
                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            AdblockBlockedLogSection(
+                blockedUrls = state.recentBlockedUrls,
+                onAllowBlockedHost = if (onAllowBlockedHost != null) { blockedHost ->
+                    closeWith { onAllowBlockedHost(blockedHost) }
+                } else null,
+            )
         }
     }
 }
@@ -161,6 +173,18 @@ fun NativeAdblockRulesScreen(
                 },
             )
             if (state.updatingLists) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            if (state.totalBlockedCount > 0L) {
+                Text(
+                    text = stringResource(
+                        R.string.native_total_blocked_with_saved,
+                        state.totalBlockedCount,
+                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
+                    ),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeading(stringResource(R.string.native_filter_lists))
             state.filterLists.forEach { list ->

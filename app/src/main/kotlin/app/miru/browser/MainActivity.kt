@@ -62,6 +62,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -395,9 +396,12 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
         version = adblock.version.orEmpty(),
         pageNeedsReload = adblock.pageNeedsReload,
     )
+    var addToHomeTab by remember { mutableStateOf<app.miru.browser.engine.BrowserTab?>(null) }
+    val addToHomeUnsupported = stringResource(R.string.add_to_home_unsupported)
     val menuActions = setOf(MenuAction.NEW_TAB, MenuAction.NEW_PRIVATE_TAB, MenuAction.HISTORY, MenuAction.BOOKMARKS, MenuAction.DOWNLOADS, MenuAction.ADBLOCK, MenuAction.SETTINGS) +
         (if(webPage) {
             setOf(MenuAction.FORWARD, MenuAction.BOOKMARK, MenuAction.DOWNLOAD, MenuAction.PAGE_INFO, MenuAction.RELOAD, MenuAction.SHARE, MenuAction.DESKTOP_SITE) +
+                (if(HomeScreenShortcuts.isPinEligible(pageUrl, tab?.isPrivate == true)) setOf(MenuAction.ADD_TO_HOME) else emptySet()) +
                 if(snapshot.ready) setOf(MenuAction.FIND_IN_PAGE) else emptySet()
         } else emptySet()) +
         if (settings.clearDataOnExit) setOf(MenuAction.QUIT) else emptySet()
@@ -750,6 +754,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                                 MenuAction.ADBLOCK -> if (webPage) { adblockPanel = true } else { route = Route.ADBLOCK }
                                                 MenuAction.SHARE -> tab?.url?.takeIf { it != NEW_TAB_URL }?.let { url -> context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, url) }, null)) }
                                                 MenuAction.DESKTOP_SITE -> controller.setDesktopMode(tab?.desktopMode != true)
+                                                MenuAction.ADD_TO_HOME -> tab?.takeIf { HomeScreenShortcuts.isPinEligible(it.url, it.isPrivate) }?.let { addToHomeTab = it }
                                                 MenuAction.FIND_IN_PAGE -> { finding = true; findQuery = "" }
                                                 MenuAction.SETTINGS -> route = Route.SETTINGS
                                                 MenuAction.QUIT -> scope.launch {
@@ -987,6 +992,21 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                         scope.launch { if(snackbars.showWithAction(downloadStarted, viewLabel)) route = Route.DOWNLOADS }
                     } catch(_: Exception) { cancelOfflinePreparation(); showMessage(offlineFailed) }
                 }) }
+            addToHomeTab?.let { target ->
+                val accentArgb = MaterialTheme.colorScheme.primary.toArgb()
+                AddToHomeScreenDialog(
+                    url = target.url,
+                    initialTitle = target.title,
+                    favicon = target.icon,
+                    onDismiss = { addToHomeTab = null },
+                    onConfirm = { label ->
+                        addToHomeTab = null
+                        if (!HomeScreenShortcuts.requestPin(context, target.url, label, target.icon, accentArgb)) {
+                            showMessage(addToHomeUnsupported)
+                        }
+                    },
+                )
+            }
             if(siteInfo && sitePermissionPrompt == null && pagePrompt == null && externalLink == null) MiruBottomSheet(
                 onDismissRequest = { siteInfo = false },
                 skipPartiallyExpanded = true,

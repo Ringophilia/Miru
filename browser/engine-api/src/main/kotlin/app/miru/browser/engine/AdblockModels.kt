@@ -31,6 +31,7 @@ data class AdblockSnapshot(
     val startupTimedOut: Boolean = false,
     val pageNeedsReload: Boolean = false,
     val badgeTabId: String? = null,
+    val recentBlockedUrls: List<String> = emptyList(),
 )
 
 /** Metadata for a subscription filter list managed by the native adblock-rust backend. */
