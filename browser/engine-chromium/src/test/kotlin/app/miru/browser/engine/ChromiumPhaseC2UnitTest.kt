@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,14 +38,17 @@ class ChromiumPhaseC2UnitTest {
                 assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
                 runtimeSink = sink,
+                ioDispatcher = Dispatchers.Unconfined,
             )
             manager.initializeSync()
 
             assertTrue("Snapshot should be serialized and cached on disk", File(filesDir, "adblock/engine.dat").length() > 0L)
             assertEquals(1, sink.snapshots.size)
             val state = manager.state.value
-            assertEquals(4, state.filterLists.size)
-            assertTrue(state.filterLists.all { it.enabled && it.ruleCount > 0 })
+            assertEquals(7, state.filterLists.size)
+            assertTrue(state.filterLists.all { it.enabled })
+            assertTrue(state.filterLists.filter { it.id in setOf("miru-core", "miru-privacy", "miru-hosts", "miru-cn") }.all { it.ruleCount > 0 })
+            assertTrue(state.filterLists.first { it.id == "miru-core" }.title.contains("通用广告拦截"))
 
             // Verify bundled default lists cover major ad/tracker/Chinese-ad categories.
             RustAdblockEngine.fromSnapshot(sink.snapshots.last()).use { engine ->
@@ -71,16 +75,83 @@ class ChromiumPhaseC2UnitTest {
             val sink2 = RecordingAdblockSink()
             val restarted = ChromiumAdblockManager(
                 filesDir = filesDir,
-                defaultLocaleLanguage = "zh",
+                defaultLocaleLanguage = "en",
                 assetReader = { error("Should reuse cached snapshot on unchanged config!") },
                 scope = scope,
                 runtimeSink = sink2,
+                ioDispatcher = Dispatchers.Unconfined,
             )
             restarted.initializeSync()
             assertEquals(1, sink2.snapshots.size)
             assertTrue(restarted.isSiteAllowed("sub.trusted.example"))
             assertEquals(listOf("example.com###picked-banner"), restarted.state.value.customRules)
             assertEquals(listOf("trusted.example"), sink2.allowedHosts.toList())
+            assertEquals("EasyList (General ads)", restarted.state.value.filterLists.first { it.id == "miru-core" }.title)
+            assertFalse("English titles must not contain Chinese characters", restarted.state.value.filterLists.any { it.title.any { ch -> ch in '\u4e00'..'\u9fff' } })
+
+            // Auto-refresh schedules when enabled lists have never been fetched and obeys retry backoff.
+            val t0 = 1_700_000_000_000L
+            val offlineClient = okhttp3.OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    okhttp3.Response.Builder()
+                        .request(chain.request())
+                        .protocol(okhttp3.Protocol.HTTP_1_1)
+                        .code(503)
+                        .message("Offline test")
+                        .body("".toResponseBody(null))
+                        .build()
+                }
+                .build()
+            val autoMgr = ChromiumAdblockManager(
+                filesDir = tempFolder.newFolder("auto-refresh"),
+                defaultLocaleLanguage = "en",
+                assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
+                scope = scope,
+                runtimeSink = RecordingAdblockSink(),
+                httpClient = offlineClient,
+                ioDispatcher = Dispatchers.Unconfined,
+            )
+            autoMgr.initializeSync()
+            assertTrue("First call should attempt auto-refresh", autoMgr.maybeAutoRefreshLists(t0))
+            assertFalse("Retry backoff must suppress immediate repeat", autoMgr.maybeAutoRefreshLists(t0 + 60_000L))
+            assertTrue("Backoff expires after 30 minutes", autoMgr.maybeAutoRefreshLists(t0 + 31L * 60_000L))
+
+            // Downloaded remote list must remain strictly additive over bundled baseline rules,
+            // and restoreDefaultRulesForTesting must revert to the clean offline baseline.
+            val mergeDir = tempFolder.newFolder("merge-baseline")
+            val mergeSink = RecordingAdblockSink()
+            val remoteClient = okhttp3.OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    okhttp3.Response.Builder()
+                        .request(chain.request())
+                        .protocol(okhttp3.Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body("||remote-tracker.example^\n@@://127.0.0.1\$generichide\n".toResponseBody(null))
+                        .build()
+                }
+                .build()
+            val mergeMgr = ChromiumAdblockManager(
+                filesDir = mergeDir,
+                defaultLocaleLanguage = "en",
+                assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
+                scope = scope,
+                runtimeSink = mergeSink,
+                httpClient = remoteClient,
+                ioDispatcher = Dispatchers.Unconfined,
+            )
+            mergeMgr.initializeSync()
+            mergeMgr.refreshLists()
+            RustAdblockEngine.fromSnapshot(mergeSink.snapshots.last()).use { engine ->
+                assertTrue("Remote rule must be active", engine.checkNetworkRequest("https://remote-tracker.example/t.js", "https://example.com/", "script").blocked)
+                assertTrue("Bundled baseline rule must survive remote update", engine.checkNetworkRequest("http://127.0.0.1:8080/ads/custom_ads.js", "http://127.0.0.1:8080/page", "script").blocked)
+                assertTrue("Upstream EasyList generichide applies on 127.0.0.1", engine.cosmeticResources("http://127.0.0.1:8080/ads").genericHide)
+            }
+            mergeMgr.restoreDefaultRulesForTesting()
+            RustAdblockEngine.fromSnapshot(mergeSink.snapshots.last()).use { engine ->
+                assertFalse("Test reset must clear downloaded lists so 127.0.0.1 cosmetic fixtures stay deterministic", engine.cosmeticResources("http://127.0.0.1:8080/ads").genericHide)
+                assertTrue(engine.cosmeticResources("http://127.0.0.1:8080/ads").hideSelectors.contains("div#ad-slot"))
+            }
         } finally {
             scope.cancel()
         }

@@ -43,4 +43,24 @@ class HookShaderTest {
         assertTrue(File(assets, "LICENSE").readText().contains("bloc97"))
         assertTrue(File(assets, "FSR_LICENSE").readText().contains("Advanced Micro Devices"))
     }
+
+    @Test fun hookShaderPrecisionOptimizesCnnPassesToMediumpWhilePreservingCoordinateHighp() {
+        val assets = File("src/main/assets/anime4k").takeIf { it.isDirectory }
+            ?: File("feature/superres/src/main/assets/anime4k")
+        val cnnL = HookShader.parse(File(assets, "Restore_CNN_L.glsl").readText())
+        assertTrue("Restore_CNN_L passes should run in FP16 mediump", cnnL.all { SuperResShaders.usesMediump(it.body) })
+        val cnnSrc = SuperResShaders.buildHookFragmentSource(cnnL.first(), cnnL.first().binds.toSet())
+        assertTrue(cnnSrc.contains("precision mediump float;"))
+        assertTrue(cnnSrc.contains("in highp vec2 v_pos;"))
+        assertTrue(cnnSrc.contains("uniform highp vec2 MAIN_pt;"))
+
+        val upscaleL = HookShader.parse(File(assets, "Upscale_CNN_x2_L.glsl").readText())
+        assertTrue("Conv passes in Upscale_CNN_x2_L use mediump", upscaleL.dropLast(1).all { SuperResShaders.usesMediump(it.body) })
+        assertFalse("Depth-to-space pass uses _size and must remain highp", SuperResShaders.usesMediump(upscaleL.last().body))
+
+        val fsrEasu = HookShader.parse(File(assets, "FSR_EASU.glsl").readText()).single()
+        assertFalse("FSR_EASU uses HOOKED_size and must remain highp", SuperResShaders.usesMediump(fsrEasu.body))
+        val fsrSrc = SuperResShaders.buildHookFragmentSource(fsrEasu, fsrEasu.binds.toSet())
+        assertTrue(fsrSrc.contains("precision highp float;"))
+    }
 }

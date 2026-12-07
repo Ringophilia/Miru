@@ -135,10 +135,22 @@ internal fun BrowserViewport(
 
     val shownPixels = (activeHeight - motion.hidden).coerceIn(0f, activeHeight.toFloat())
     val shownHeight = with(density) { shownPixels.toDp() }
+    val reserved = remember { IntArray(2) }
+    if (motion.settled || forced || !webContent) {
+        val settledShown = if (activeHeight > 0 && motion.hidden < activeHeight / 2f) activeHeight else 0
+        reserved[0] = if (!toolbarAtBottom) settledShown else 0
+        reserved[1] = if (toolbarAtBottom) settledShown else 0
+    }
+    val reservedTopPx = reserved[0]
+    val reservedBottomPx = reserved[1]
+    val reservedTopDp = with(density) { reservedTopPx.toDp() }
+    val reservedBottomDp = with(density) { reservedBottomPx.toDp() }
     Box(modifier.fillMaxSize().clipToBounds().testTag("browser-viewport")) {
         if (surfaceHost != null) AndroidView(
             factory = { surfaceHost.containerView },
-            modifier = Modifier.fillMaxSize().offset { IntOffset(0, if (toolbarAtBottom) 0 else shownPixels.roundToInt()) },
+            modifier = Modifier.fillMaxSize()
+                .padding(top = reservedTopDp, bottom = reservedBottomDp)
+                .offset { IntOffset(0, if (toolbarAtBottom) 0 else (shownPixels.roundToInt() - reservedTopPx)) },
             update = {
                 surfaceHost.configure(
                     webContent = webContent,

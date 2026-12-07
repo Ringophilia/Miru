@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.miru.design.MiruMotion
 import kotlin.math.abs
@@ -23,6 +24,8 @@ internal class ViewportToolbarMotion(
     private val now: () -> Long = SystemClock::uptimeMillis,
 ) {
     var hidden by mutableFloatStateOf(0f)
+        private set
+    var settled by mutableStateOf(true)
         private set
     private var height = 0f
     private var forced = true
@@ -58,6 +61,7 @@ internal class ViewportToolbarMotion(
         settle?.cancel()
         hidden = 0f
         velocity = 0f
+        settled = true
     }
 
     fun touch(active: Boolean) {
@@ -68,6 +72,7 @@ internal class ViewportToolbarMotion(
             settle?.cancel()
             releasedTouch = false
             velocity = 0f
+            settled = false
         } else {
             releasedTouch = true
             val releaseVelocity = velocity.takeIf { time - previousTime <= QuietMillis } ?: 0f
@@ -104,13 +109,19 @@ internal class ViewportToolbarMotion(
         settle?.cancel()
         val oldHidden = hidden
         hidden = (hidden + delta).coerceIn(0f, height)
+        if (hidden != oldHidden) settled = false
         velocity = ((hidden - oldHidden) * 1000f / elapsed).coerceIn(-6000f, 6000f)
         if (!touching) settleToNearest(delayMillis = QuietMillis, initialVelocity = velocity)
     }
 
     private fun settleToNearest(delayMillis: Long = 0, initialVelocity: Float = 0f) {
         settle?.cancel()
-        if (touching || forced || hidden == 0f || hidden == height) return
+        if (touching) return
+        if (forced || hidden == 0f || hidden == height) {
+            settled = true
+            return
+        }
+        settled = false
         val target = if (hidden >= height / 2f) height else 0f
         settle = scope.launch {
             if (delayMillis > 0) delay(delayMillis)
@@ -118,6 +129,7 @@ internal class ViewportToolbarMotion(
             else Animatable(hidden).animateTo(
                 target, spring(MiruMotion.springDamping, MiruMotion.springStiffness), initialVelocity = initialVelocity,
             ) { hidden = value.coerceIn(0f, height) }
+            settled = true
         }
     }
 

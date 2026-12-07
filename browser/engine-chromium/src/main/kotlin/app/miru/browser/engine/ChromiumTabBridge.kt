@@ -46,6 +46,7 @@ internal class ChromiumTabBridge(
         suspend fun refreshMediaHeaders(tabId: String, mediaId: String): Map<String, String>?
         suspend fun headersForMediaUrl(url: String, isPrivate: Boolean): Map<String, String>
         fun publishState(selectedTabId: String? = null, pageNeedsReload: Boolean? = null)
+        fun saveSession()
     }
 
     val prompts = ChromiumPromptsController(
@@ -643,6 +644,7 @@ internal class ChromiumTabBridge(
         }
         if (!record.isPrivate && !isLoading && record.url.startsWith("http")) {
             recordHistoryVisit(record)
+            host.saveSession()
         }
         host.publishState(pageNeedsReload = if (navigated) false else host.currentPageNeedsReload)
     }

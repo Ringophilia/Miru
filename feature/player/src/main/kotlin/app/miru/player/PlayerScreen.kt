@@ -267,15 +267,12 @@ fun PlayerScreen(
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().background(Color.Black).then(if (embedded) Modifier.safeDrawingPadding() else Modifier)) {
                 val videoModifier = if (embedded) Modifier.fillMaxWidth().aspectRatio(16f / 9f) else Modifier.weight(1f).fillMaxWidth()
-                val entryModifier = if (entryProgress.value < 0.999f) {
-                    Modifier.graphicsLayer {
-                        val s = 0.92f + 0.08f * entryProgress.value
-                        scaleX = s
-                        scaleY = s
-                        alpha = entryProgress.value
-                    }
-                } else {
-                    Modifier
+                val entryModifier = Modifier.graphicsLayer {
+                    val p = entryProgress.value
+                    val s = if (p < 0.999f) 0.92f + 0.08f * p else 1f
+                    scaleX = s
+                    scaleY = s
+                    alpha = if (p < 0.999f) p else 1f
                 }
                 Box(
                     videoModifier.then(entryModifier).onGloballyPositioned { coordinates ->
