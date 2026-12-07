@@ -88,6 +88,7 @@ fun DownloadsScreen(
     var confirmClearCompleted by remember { mutableStateOf(false) }
     val deleted = stringResource(R.string.download_deleted)
     val undo = stringResource(R.string.download_undo)
+    val linkCopied = stringResource(R.string.download_link_copied)
     val filtered = rows.filter { row ->
         val item = row.item
         (category == DownloadCategory.ALL || item.category == category) &&
@@ -252,7 +253,7 @@ fun DownloadsScreen(
                                 },
                                 leadingContent = {
                                     if(selected.isNotEmpty()) Checkbox(row.key in selected, { checked -> selected = if(checked) selected + row.key else selected - row.key })
-                                    else if (hasProgress || completed) DownloadStatusIcon(progress, completed, completion.value, reducedMotion)
+                                    else if (hasProgress || completed) DownloadLeadingThumb(row, completed, progress, completion.value, reducedMotion)
                                     else Icon(when(item.category) {
                                         DownloadCategory.VIDEO -> if(row.offline) Icons.Outlined.OfflinePin else Icons.Outlined.Movie
                                         DownloadCategory.AUDIO -> Icons.Outlined.MusicNote
@@ -273,9 +274,14 @@ fun DownloadsScreen(
                                                     if(!row.offline) DropdownMenuItem(text = { Text(stringResource(R.string.download_share)) }, onClick = { coordinator.share(item); menu = false })
                                                 }
                                                 if(!row.offline) DropdownMenuItem(text = { Text(stringResource(R.string.download_copy_link)) }, onClick = {
-                                                    context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(item.fileName, item.url)); menu = false
+                                                    context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(item.fileName, item.url))
+                                                    menu = false
+                                                    scope.launch { snackbar.showSnackbar(linkCopied, duration = SnackbarDuration.Short) }
                                                 })
                                                 DropdownMenuItem(text = { Text(stringResource(R.string.download_rename)) }, onClick = { rename = row; menu = false })
+                                                if(item.status == "completed" && !row.offline && item.destUri != null) {
+                                                    DropdownMenuItem(text = { Text(stringResource(R.string.download_show_in_files)) }, onClick = { menu = false; coordinator.showInFileManager(item) })
+                                                }
                                                 if(item.status in setOf("running", "queued", "paused", "waiting_network", "failed")) DropdownMenuItem(text = { Text(stringResource(R.string.download_cancel)) }, onClick = { cancel(row); menu = false })
                                                 DropdownMenuItem(text = { Text(stringResource(R.string.download_delete)) }, onClick = { menu = false; requestDelete(listOf(row)) })
                                             }

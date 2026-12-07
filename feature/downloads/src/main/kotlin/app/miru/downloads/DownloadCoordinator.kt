@@ -205,6 +205,37 @@ class DownloadCoordinator private constructor(private val context: Context) {
     fun share(item: DownloadItem) { item.destUri?.let { uri ->
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type=item.mimeType; putExtra(Intent.EXTRA_STREAM,Uri.parse(uri)); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) },null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } }
+    fun showInFileManager(item: DownloadItem): Boolean {
+        val candidates = buildList {
+            item.directoryUri?.takeIf { it.isNotBlank() }?.let { dir ->
+                add(
+                    Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(Uri.parse(dir), android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                )
+            }
+            add(Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            add(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(
+                        Uri.parse("content://com.android.externalstorage.documents/root/primary"),
+                        android.provider.DocumentsContract.Document.MIME_TYPE_DIR,
+                    )
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+            )
+        }
+        for (intent in candidates) {
+            val launched = runCatching {
+                context.startActivity(intent)
+                true
+            }.getOrDefault(false)
+            if (launched) return true
+        }
+        android.widget.Toast.makeText(context, R.string.download_no_file_manager, android.widget.Toast.LENGTH_LONG).show()
+        return false
+    }
     fun share(items:List<DownloadItem>) {
         val uris=ArrayList(items.mapNotNull { it.destUri?.let(Uri::parse) })
         if(uris.isEmpty())return

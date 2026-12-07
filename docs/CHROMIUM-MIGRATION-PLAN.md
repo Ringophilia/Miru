@@ -264,6 +264,10 @@
   - `BrowserEngineController` / `ChromiumSessionActions` 新增 `closeTabs(ids)`（单次原子撤销批次 + 普通会话保存 + 全清无痕即毁 OTRProfile）与 `moveTab(fromId, toId)`（严格限同组内重排并持久化普通标签顺序）。
   - 新增 `TabReorderLogic.kt`（33 行）并在 `TabsTray.kt` 接入多选顶栏（选择计数、全选/取消全选、批量关闭、多选态仅已勾选卡片亮红描边）、两列网格 `detectDragGesturesAfterLongPress` 长按抬起拖拽排序（与横滑关闭互斥、带长按/换位触感）及 TalkBack「向前/向后移动」自定义语义操作。
   - 验证：`:feature:tabs:testDebugUnitTest`、`:browser:engine-chromium:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:lintDebug` 全绿；Pixel 6 Pro 真机通过 `TabsMultiSelectReorderIntegrationTest`（`1/1`）、`TabCardDismissIntegrationTest`（`1/1`）、`TabTrayMotionIntegrationTest`（`3/3`）合计 **`5/5`（`20.863 s`）**，核对真机多选对比截图并顺手修正多选态未勾选当前页红边细节。
+- **Batch C4.9 · 下载页图片/视频缩略图与「在文件管理器中显示」（D1 / UX-08）（2026-12-07 达成）**：
+  - 新增 `DownloadThumbnail.kt`（145 行）：为已完成的 `IMAGE` / `VIDEO` 下载项提供有界 32 项内存 `LruCache` 异步缩略图解码（API 29+ `ContentResolver.loadThumbnail(96×96)` + `IMAGE` 采样 `BitmapFactory` 回退，40×40 dp 圆角显示并给视频叠加播放小标），解码失败自动回退类型图标。
+  - `DownloadCoordinator.kt`（332 行）与 `DownloadsScreen.kt`（364 行）补齐 `showInFileManager(item)`（SAF 目录 URI → `DownloadManager.ACTION_VIEW_DOWNLOADS` → 外置主目录回退与无可用应用 Toast 提示）、每项更多菜单「在文件管理器中显示」及复制下载链接确认 Snackbar。
+  - 验证：`:feature:downloads:testDebugUnitTest`（含新增 `DownloadThumbnailPolicyTest`）、`:app:lintDebug`（0 错误）全绿；Pixel 6 Pro 真机通过 `DownloadsUiTest`（`1/1`）、`DownloadIntegrationTest`（`3/3`）、`DownloadMotionIntegrationTest`（`4/4`）合计 **`8/8`（`25.988 s`）**，并实机下载 `miru-sample.png` 核对 2 合 1 截图网格（`artifacts/pixel6pro-c4-validation/batch-c4-9/c4-9-downloads-grid.png`），确认 40 dp 图片缩略图与菜单项渲染正常。
 - **Phase C4 剩余正式签名门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
   - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 

@@ -72,4 +72,7 @@
     <string name="download_package">安装包</string>
     <string name="download_other">其他</string>
     <string name="download_progress_speed">%1$s · %2$s/s · 剩余 %3$d 秒</string>
+    <string name="download_show_in_files">在文件管理器中显示</string>
+    <string name="download_no_file_manager">没有可打开下载目录的应用。</string>
+    <string name="download_link_copied">已复制下载链接</string>
 </resources>
