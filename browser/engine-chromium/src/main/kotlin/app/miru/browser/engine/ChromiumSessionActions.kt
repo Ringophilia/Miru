@@ -88,6 +88,46 @@ internal class ChromiumSessionActions(
         removeTabsAndSelectFallback(toRemove, destroyOtr = isPrivate)
     }
 
+    fun closeTabs(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val matching = host.tabsById.entries.mapIndexedNotNull { index, (id, rec) ->
+            if (id in ids) index to rec else null
+        }
+        if (matching.isEmpty()) return
+        val prevSelected = host.selectedTabId
+        val undoEntries = matching.mapNotNull { (index, rec) ->
+            rec.takeIf { !it.url.equals(NEW_TAB_URL, ignoreCase = true) || it.isPrivate }
+                ?.let { ChromiumSessionStore.SavedTabEntry(it.toSavedState(), index) }
+        }
+        if (undoEntries.isNotEmpty()) {
+            host.sessionStore.recordClosedNormalTabs(
+                undoEntries,
+                selectedTabId = prevSelected?.takeIf { it in ids },
+            )
+        }
+        val removedIds = matching.map { it.second.id }
+        val removedAnyPrivate = matching.any { it.second.isPrivate }
+        val remainingPrivate = host.tabsById.values.any { it.isPrivate && it.id !in ids }
+        removeTabsAndSelectFallback(removedIds, destroyOtr = removedAnyPrivate && !remainingPrivate)
+        if (matching.any { !it.second.isPrivate }) host.saveSession()
+    }
+
+    fun moveTab(fromId: String, toId: String) {
+        if (fromId == toId) return
+        val ordered = host.tabsById.values.toMutableList()
+        val fromIndex = ordered.indexOfFirst { it.id == fromId }
+        val toIndex = ordered.indexOfFirst { it.id == toId }
+        if (fromIndex < 0 || toIndex < 0) return
+        val moving = ordered[fromIndex]
+        if (moving.isPrivate != ordered[toIndex].isPrivate) return
+        ordered.removeAt(fromIndex)
+        ordered.add(toIndex, moving)
+        host.tabsById.clear()
+        ordered.forEach { host.tabsById[it.id] = it }
+        host.publishState()
+        if (!moving.isPrivate) host.saveSession()
+    }
+
     fun closePrivateTabsPermanently() {
         host.sessionStore.removePrivateUndoBatches()
         val toRemove = host.tabsById.values.filter { it.isPrivate }.map { it.id }

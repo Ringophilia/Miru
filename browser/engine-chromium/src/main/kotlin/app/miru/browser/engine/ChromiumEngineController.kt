@@ -363,6 +363,10 @@ class ChromiumEngineController internal constructor(
 
     override fun closeTab(id: String) = sessionActions.closeTab(id)
 
+    override fun closeTabs(ids: Set<String>) = sessionActions.closeTabs(ids)
+
+    override fun moveTab(fromId: String, toId: String) = sessionActions.moveTab(fromId, toId)
+
     override fun closeAllTabs(isPrivate: Boolean) = sessionActions.closeAllTabs(isPrivate)
 
     override fun closePrivateTabsPermanently() = sessionActions.closePrivateTabsPermanently()

@@ -260,6 +260,10 @@
   - 新增 `CrashLogSanitizer.kt`（28 行）与 `LocalCrashLogs.kt`（116 行），仅在主进程安装本机未捕获异常记录器，写入 `noBackupFilesDir/crash-logs/`（滚动上限 5 份，写入与导出均自动脱敏 URL/Cookie/Bearer Token）；从 `SettingsScreen.kt` 拆出独立 `AboutScreen.kt`（245 行），新增 Chromium `159.0.8154.33` + Rust 核心版本展示、SAF `CreateDocument` 本机日志导出/清除，以及 100% 离线的 5 份内置开源许可全文阅读器。
   - `SettingsRepository.kt` / `SettingsScreen.kt` 新增 `ntpShowContinueWatching` 即时开关；`MiruMenu.kt` 补齐活动下载进度圆环（尊重 `reducedMotion`）与「本页 · 累计」广告拦截统计。
   - 验证：`:core:common:test`、`:core:data:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:lintDebug`（0 错误）全绿；Pixel 6 Pro 真机通过 `AboutDiagnosticsIntegrationTest`（`1/1`）、`SettingsCompletionIntegrationTest`（`2/2`）、`OverflowMenuMotionTest`（`2/2`）、`ContinueWatchingIntegrationTest`（`1/1`）合计 **`6/6`（`20.911 s`）**，核对关于页与离线 `NOTICE.txt` 阅读器 2 合 1 截图。
+- **Batch C4.8 · 标签页切换器多选批量关闭（含撤销）与长按拖拽排序（B5 / UX-05）（2026-12-07 达成）**：
+  - `BrowserEngineController` / `ChromiumSessionActions` 新增 `closeTabs(ids)`（单次原子撤销批次 + 普通会话保存 + 全清无痕即毁 OTRProfile）与 `moveTab(fromId, toId)`（严格限同组内重排并持久化普通标签顺序）。
+  - 新增 `TabReorderLogic.kt`（33 行）并在 `TabsTray.kt` 接入多选顶栏（选择计数、全选/取消全选、批量关闭、多选态仅已勾选卡片亮红描边）、两列网格 `detectDragGesturesAfterLongPress` 长按抬起拖拽排序（与横滑关闭互斥、带长按/换位触感）及 TalkBack「向前/向后移动」自定义语义操作。
+  - 验证：`:feature:tabs:testDebugUnitTest`、`:browser:engine-chromium:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:lintDebug` 全绿；Pixel 6 Pro 真机通过 `TabsMultiSelectReorderIntegrationTest`（`1/1`）、`TabCardDismissIntegrationTest`（`1/1`）、`TabTrayMotionIntegrationTest`（`3/3`）合计 **`5/5`（`20.863 s`）**，核对真机多选对比截图并顺手修正多选态未勾选当前页红边细节。
 - **Phase C4 剩余正式签名门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
   - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 

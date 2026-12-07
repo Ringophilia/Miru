@@ -28,6 +28,7 @@
     <string name="next_match">下一个匹配</string>
     <string name="close_find">关闭页内查找</string>
     <string name="closed_tab_named">已关闭「%1$s」</string>
+    <string name="closed_tabs_count">已关闭 %1$d 个标签页</string>
     <string name="bookmark_added">已添加书签</string>
     <string name="bookmark_removed">已移除书签</string>
     <string name="edit">编辑</string>

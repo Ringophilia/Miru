@@ -355,6 +355,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     val closedMessage = stringResource(R.string.closed_tab)
     val closedNamedMessage = stringResource(R.string.closed_tab_named)
     val closedAllMessage = stringResource(R.string.closed_all_tabs)
+    val closedTabsCountMessage = stringResource(R.string.closed_tabs_count)
     val bookmarkAdded = stringResource(R.string.bookmark_added)
     val bookmarkRemoved = stringResource(R.string.bookmark_removed)
     val editLabel = stringResource(R.string.edit)
@@ -982,7 +983,13 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     }, onCloseAll = {
                         controller.closeAllTabs(privateGroup)
                         scope.launch { if (snackbars.showUndo(closedAllMessage, undoLabel)) controller.undoClose() }
-                    }, onDismiss = { tabsVisible = false },
+                    }, onCloseTabs = { ids ->
+                        if (ids.isNotEmpty()) {
+                            controller.closeTabs(ids)
+                            val message = if (ids.size == 1) closedMessage else closedTabsCountMessage.format(ids.size)
+                            scope.launch { if (snackbars.showUndo(message, undoLabel)) controller.undoClose() }
+                        }
+                    }, onMoveTab = controller::moveTab, onDismiss = { tabsVisible = false },
                 )
                 // Spec 6.6: floating 8 dp above a bottom toolbar, otherwise 8 dp above the screen edge.
                 val overToolbar = route == Route.BROWSER && !tabsVisible && toolbarAtBottom
