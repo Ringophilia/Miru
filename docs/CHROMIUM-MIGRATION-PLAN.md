@@ -272,7 +272,14 @@
   - 模块化拆分新增 `PlayerNotice.kt`（18 行）、`PlayerBufferingSpeed.kt`（78 行）、`PlayerPortraitDetails.kt`（165 行）与 `BrowserMediaLauncher.kt`（94 行），保持 `PlayerScreen.kt`（714 行）与 `PlayerController.kt`（701 行）严格 `<= 800` 行：补齐网络流缓冲 > 300 ms 后的 500 ms `TrafficStats` 实时网速显示（等宽 `tnum`）、150 ms 播放/暂停图标 `AnimatedContent` 交叉缩放淡变（尊重 `reducedMotion`）、2.2 s 避让控制栏的 `PlayerGlassToast`（覆盖解码器切换/软解回退/倍速回退/跳过片头片尾），以及竖屏模式同页多视频纯内存原位切换（零 Activity 闪烁、不落盘）。
   - 同步补齐 `MediaSnifferClassifier.kt` 与 `native/miru-media/src/classifier.rs` 的 `application/vast+xml` 与 `<VMAP>` 过滤测试，重编双架构 16 KB 页对齐 `libmiru_core.so`（`arm64-v8a` `3,205,056 B` / `x86_64` `3,330,584 B`）。
   - 验证：Rust `cargo test --release`（**17/17**）、`:feature:player:testDebugUnitTest`（含 `PlayerBufferingSpeedTest`）、`:feature:media-detect:testDebugUnitTest`、`:app:testDebugUnitTest`、`:app:lintDebug`（0 错误）全绿；Pixel 6 Pro 真机通过 `PlayerLayoutIntegrationTest`（`2/2`，含新增多视频原位切换与软解 Toast 用例）、`PlayerMotionIntegrationTest`（`1/1`）、`MediaIntegrationTest`（`6/6`）、`PlayerHoldSpeedIntegrationTest`（`2/2`）、`MiruNativeCoreAndroidTest`（`1/1`）合计 **`12/12`（`42.916 s`）**，核对真机 2 合 1 截图（`artifacts/pixel6pro-c4-validation/batch-c4-10/c4-10-player-grid.png`）并复验提示条避让底栏时间戳细节（`2/2` / `9.62 s`）。
-- **Phase C4 剩余正式签名门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
+- **Batch C4.11 · 最终 ARM64 正式包全量审计、Pixel 6 Pro `VIS01` 四组合视觉矩阵、减少动画与无障碍复测及 `DEMO01` 实机演示（2026-12-07 达成，版本保持 `2.0.0-beta.1`）**：
+  - **全量构建与静态审计**：Rust `17/17`、全部活跃模块 JVM 单测 **`284/284`（0 失败 / 0 跳过）**、`test_verify_release_apk.py` `6/6`、`:app:lintDebug` 与 `:app:lintVitalRelease` **0 错误**；最终单 ABI ARM64 Release APK 实测 **`91,542,869 B`（`87.30 MiB` < `150 MB`）**、SHA-256 `15de0450430277dfcdd69707763b8143320b030526f370bae996945bfdb8e170`、`debuggable = false`、`isDebugCertificate = true`、4 份 `.so` 16 KB `LOAD` 对齐并剥离 `.debug_info`、`0` 条禁用项（审计报告见 `artifacts/pixel6pro-c4-validation/batch-c4-11/release-apk-audit.json`）；依赖坐标集保持 `159` Gradle + `82` Cargo 零新增；`artifacts/` 总占用 `2.34 GB < 3 GB`。
+  - **Pixel 6 Pro 真机最终验收**：
+    - Debug 无障碍与动效/减少动画：`AccessibilityAuditIntegrationTest`（`font_scale = 1.3`）**`1/1`（`9.198 s`）**；`BottomSheetMotionTest`（`6/6`）+ `OverflowMenuMotionTest`（`2/2`）+ `TabTrayMotionIntegrationTest`（`3/3`）+ `PlayerMotionIntegrationTest`（`1/1`）合计 **`12/12`（`26.465 s`）** 全绿。
+    - 非可调试 ARM64 Release APK 实装验证：`ReleaseRuntimeProbe` **`3/3`（`19.42 s`，4 帧校验通过）** + 冷启动 `ACTION_VIEW` 原生广告与零遥测烟测（`blockedAdScriptRequests = 0`、`allowedBeaconRequests = 1`、`telemetryLogMarkers = []`，证据见 `artifacts/r8-device-smoke/pixel6pro-arm64-r8-05/`）。
+    - `VIS01` 四组合视觉矩阵（`Light+Top` / `Dark+Top` / `Dark+Bottom` / `Light+Bottom` @ `font_scale = 1.3`）拼图核对通过（`artifacts/pixel6pro-c4-validation/batch-c4-11/c4-11-vis01-matrix-grid.png`，零重叠零裁切，盾牌与视频徽章实时生效）。
+    - `DEMO01` 实机交互演示录屏产出并经关键帧人工核对（`artifacts/pixel6pro-c4-validation/miru-v2-pixel6pro-demo.mp4`，`4,168,600 B`，关键帧网格见 `batch-c4-11/c4-11-demo-frames-grid.png`）。
+- **Phase C4 剩余外部正式发布门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
   - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 
 ---
