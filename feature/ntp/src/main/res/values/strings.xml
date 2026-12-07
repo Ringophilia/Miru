@@ -25,4 +25,9 @@
     <string name="ntp_cancel">取消</string>
     <string name="ntp_save">保存</string>
     <string name="ntp_shortcut_save_failed">无法保存快捷方式，请重试</string>
+    <string name="ntp_voice_search">语音搜索</string>
+    <string name="ntp_continue_watching">继续观看</string>
+    <string name="ntp_continue_watching_offline">离线视频</string>
+    <string name="ntp_continue_watching_remove">从继续观看移除</string>
+    <string name="ntp_continue_watching_removed">已从继续观看移除</string>
 </resources>

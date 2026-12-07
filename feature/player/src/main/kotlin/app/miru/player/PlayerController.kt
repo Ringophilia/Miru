@@ -11,6 +11,8 @@ import android.net.Network
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.view.Surface
+import android.view.SurfaceView
+import java.lang.ref.WeakReference
 import app.miru.offline.OfflineCoordinator
 import androidx.media3.common.*
 import androidx.media3.datasource.*
@@ -128,6 +130,12 @@ class PlayerController(
     private var previewAuthenticationRetried = false
     val seekPreview = SeekPreviewController<android.graphics.Bitmap>(scope, ::onPreviewFailure)
     private var speedRevision = 0
+    private var previewCaptureView: WeakReference<SurfaceView>? = null
+    private var lastThumbnailCaptureMs = 0L
+
+    internal fun setPreviewCaptureView(view: SurfaceView?) {
+        previewCaptureView = view?.let(::WeakReference)
+    }
     private var currentSpeed = 1f
     private var speedOverridden = false
     private val mutableTracks = MutableStateFlow(PlayerTrackOptions())
@@ -625,23 +633,41 @@ class PlayerController(
     }
     fun decoder(value: String) { val position = player?.currentPosition ?: state.value.position; save(); open(position, value) }
     fun retry() { returnedToWeb = false; authenticationRetried = false; open(player?.currentPosition ?: 0, state.value.decoder) }
-    fun pause() { player?.pause(); save() }
-    fun save() {
+    fun pause() { player?.pause(); save(captureThumbnail = true) }
+    fun save(captureThumbnail: Boolean = false) {
         if(request.isPrivate || !preferences.value.rememberProgress) return
         val snapshot = state.value
         if(snapshot.duration <= 0 || !snapshot.ready) return
-        lastSave = System.currentTimeMillis()
-        scope.launch(Dispatchers.IO) { runCatching {
-            val progress = PlaybackHistory.get(context).progress()
-            progress.put(PlaybackProgress(progressKey, snapshot.position, snapshot.duration, System.currentTimeMillis()))
-            progress.prune()
-        } }
+        val now = System.currentTimeMillis()
+        lastSave = now
+        val safePageUrl = PlaybackPolicy.sanitizedContinuePageUrl(request.pageUrl)
+        val safeTitle = PlaybackPolicy.sanitizedContinueTitle(request.title)
+        val safeOfflineId = request.offlineId.orEmpty().trim()
+        val eligible = PlaybackPolicy.isContinueWatchingEligible(snapshot.position, snapshot.duration, safePageUrl, safeOfflineId)
+        if (eligible && !snapshot.format.protectedContent && (captureThumbnail || now - lastThumbnailCaptureMs >= 15_000L)) {
+            lastThumbnailCaptureMs = now
+            ContinueWatchingThumbnails.capture(context, progressKey, previewCaptureView?.get())
+        }
+        val appContext = context.applicationContext
+        val key = progressKey
+        val position = snapshot.position
+        val duration = snapshot.duration
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching {
+                val progress = PlaybackHistory.get(appContext).progress()
+                progress.put(PlaybackProgress(key, position, duration, now, safeTitle, safePageUrl, safeOfflineId))
+                progress.prune()
+                if (!eligible) ContinueWatchingThumbnails.delete(appContext, key)
+                else ContinueWatchingThumbnails.pruneExcept(appContext, progress.allKeys().toSet())
+            }
+        }
     }
     fun release() {
         if(released) return
-        save()
+        save(captureThumbnail = true)
         released = true; sourceRevision++; previewRevision++; speedRevision++; subtitleImportRevision++
         videoSurface = null
+        previewCaptureView = null
         cachedTimeline?.close(); cachedTimeline = null; mutableDiskRanges.value = emptyList()
         mainSourceSession?.close(); mainSourceSession = null
         previewSource = null

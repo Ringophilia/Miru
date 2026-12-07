@@ -18,6 +18,7 @@ internal fun PlayerVideoOutput(controller: PlayerController, state: PlayerSnapsh
     AndroidView(factory = { context -> RoutedVideoView(context).apply {
         keepScreenOn = true
         setDecoderSurfaceListener(controller::setVideoSurface)
+        controller.setPreviewCaptureView(surfaceView)
         onStatusChanged = { statusCallback.value(it) }
         onError = { message -> Toast.makeText(context, context.getString(R.string.player_superres_failed, message), Toast.LENGTH_LONG).show() }
         onProtection = { action ->
@@ -42,5 +43,5 @@ internal fun PlayerVideoOutput(controller: PlayerController, state: PlayerSnapsh
         val layout = controller.videoLayoutSize
         view.setVideoLayoutSize(layout.width, layout.height, layout.pixelWidthHeightRatio)
         view.setVideoZoom(zoom)
-    }, onRelease = { it.dispose() })
+    }, onRelease = { controller.setPreviewCaptureView(null); it.dispose() })
 }

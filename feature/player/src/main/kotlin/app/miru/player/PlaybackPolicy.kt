@@ -25,6 +25,26 @@ object PlaybackPolicy {
     fun digest(value: String): String = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it.toInt() and 255) }
     fun resume(position: Long, duration: Long): Long = if(position > 5_000 && duration > position + 15_000) position else 0
     fun progressKey(page: String, media: String): String = digest("$page|${media.substringBefore('?')}")
+
+    fun sanitizedContinuePageUrl(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty() || trimmed.any(Char::isWhitespace)) return ""
+        val uri = runCatching { URI(trimmed) }.getOrNull() ?: return ""
+        val scheme = uri.scheme?.lowercase() ?: return ""
+        if (scheme != "http" && scheme != "https") return ""
+        if (uri.host.isNullOrBlank() || uri.rawUserInfo != null) return ""
+        return trimmed
+    }
+
+    fun sanitizedContinueTitle(raw: String): String =
+        raw.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(120)
+
+    fun isContinueWatchingEligible(
+        positionMs: Long,
+        durationMs: Long,
+        pageUrl: String,
+        offlineId: String,
+    ): Boolean = resume(positionMs, durationMs) > 0L && (pageUrl.isNotBlank() || offlineId.isNotBlank())
 }
 
 object PlayerGestures {

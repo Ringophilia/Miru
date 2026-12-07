@@ -399,6 +399,8 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     )
     var addToHomeTab by remember { mutableStateOf<app.miru.browser.engine.BrowserTab?>(null) }
     val addToHomeUnsupported = stringResource(R.string.add_to_home_unsupported)
+    val continueWatchingItems by rememberContinueWatchingItems()
+    val continueWatchingRemoved = stringResource(app.miru.ntp.R.string.ntp_continue_watching_removed)
     val menuActions = setOf(MenuAction.NEW_TAB, MenuAction.NEW_PRIVATE_TAB, MenuAction.HISTORY, MenuAction.BOOKMARKS, MenuAction.DOWNLOADS, MenuAction.ADBLOCK, MenuAction.SETTINGS) +
         (if(webPage) {
             setOf(MenuAction.FORWARD, MenuAction.BOOKMARK, MenuAction.DOWNLOAD, MenuAction.PAGE_INFO, MenuAction.RELOAD, MenuAction.SHARE, MenuAction.DESKTOP_SITE) +
@@ -514,6 +516,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             AddressTarget.Unsupported -> showMessage(unsupported)
         }
     }
+    val voiceSearchAction = rememberVoiceSearchAction { spoken -> navigate(spoken) }
     fun openInNewTab(url: String, private: Boolean) {
         controller.newTab(url, private)
         route = Route.BROWSER; tabsVisible = false
@@ -822,6 +825,22 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                     incognito = tab?.isPrivate == true, onSearch = { editAddress(fromHome = true) },
                                     onOpenUrl = { navigate(it) }, snackbar = snackbars, editing = editing,
                                     showShortcuts = settings.ntpShowShortcuts,
+                                    continueWatching = if (tab?.isPrivate == true) emptyList() else continueWatchingItems,
+                                    onContinueWatchingClick = { item ->
+                                        if (item.offlineId.isNotBlank()) openOffline(item.offlineId)
+                                        else if (item.pageUrl.isNotBlank()) navigate(item.pageUrl)
+                                    },
+                                    onContinueWatchingRemove = { item ->
+                                        ContinueWatchingBridge.removeWithUndo(
+                                            context = context,
+                                            scope = scope,
+                                            snackbars = snackbars,
+                                            item = item,
+                                            removedMessage = continueWatchingRemoved,
+                                            undoLabel = undoLabel,
+                                        )
+                                    },
+                                    onVoiceSearch = if (tab?.isPrivate == true) null else voiceSearchAction,
                                     onOpenInNewTab = { openInNewTab(it, false) },
                                     onOpenInIncognito = { openInNewTab(it, true) },
                                     reducedMotion = reducedMotion, motionProgress = focusProgress, onSearchBounds = { homeSearchBounds = it },

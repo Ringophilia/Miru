@@ -102,7 +102,7 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
                     dialog = null; busy = true
                     scope.launch {
                         try {
-                            withContext(Dispatchers.IO) { if(cache) PlaybackCache.clear(context) else PlaybackHistory.get(context).progress().clear() }
+                            withContext(Dispatchers.IO) { if(cache) PlaybackCache.clear(context) else PlaybackData.clearProgress(context) }
                             snackbar.showSnackbar(cleared)
                         } catch(_: Exception) { snackbar.showSnackbar(failed) }
                         finally { busy = false }

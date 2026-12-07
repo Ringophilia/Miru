@@ -145,6 +145,7 @@ class PlayerActivity : ComponentActivity() {
         finish()
     }
     private fun handleBack() {
+        playback.save(captureThumbnail = true)
         if(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             orientationSet = true
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
