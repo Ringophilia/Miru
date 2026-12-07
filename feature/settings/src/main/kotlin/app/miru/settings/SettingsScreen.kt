@@ -62,6 +62,7 @@ fun SettingsScreen(
     onCustomSearchUrl: (String) -> Unit = {},
     onWebZoomPercent: (Int) -> Unit = {},
     onNtpShowShortcuts: (Boolean) -> Unit = {},
+    onNtpShowContinueWatching: (Boolean) -> Unit = {},
     onClearDataOnExit: (Boolean) -> Unit = {},
     onClearOnExitTypes: (Set<BrowsingDataType>) -> Unit = {},
     onSiteSettings: () -> Unit = {},
@@ -71,6 +72,7 @@ fun SettingsScreen(
     val suggestionsLabel = stringResource(R.string.search_suggestions)
     val dynamicLabel = stringResource(R.string.dynamic_color)
     val shortcutsLabel = stringResource(R.string.ntp_show_shortcuts)
+    val continueWatchingLabel = stringResource(R.string.ntp_show_continue_watching)
     val clearOnExitLabel = stringResource(R.string.clear_on_exit)
     val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val usesDynamicColor = dynamicAvailable && settings.dynamicColor
@@ -132,6 +134,19 @@ fun SettingsScreen(
                         checked = settings.ntpShowShortcuts,
                         onCheckedChange = onNtpShowShortcuts,
                         modifier = Modifier.semantics { contentDescription = shortcutsLabel },
+                    )
+                },
+            )
+            ListItem(
+                headlineContent = { Text(continueWatchingLabel) },
+                supportingContent = { Text(stringResource(R.string.ntp_show_continue_watching_detail)) },
+                trailingContent = {
+                    Switch(
+                        checked = settings.ntpShowContinueWatching,
+                        onCheckedChange = onNtpShowContinueWatching,
+                        modifier = Modifier
+                            .testTag("settings-ntp-continue-watching")
+                            .semantics { contentDescription = continueWatchingLabel },
                     )
                 },
             )
@@ -324,34 +339,3 @@ private fun ClearOnExitTypesDialog(
     SearchEngine.CUSTOM -> R.string.search_custom
 })
 @Composable private fun themeName(value: ThemeMode): String = stringResource(when(value) { ThemeMode.SYSTEM -> R.string.theme_system; ThemeMode.LIGHT -> R.string.theme_light; ThemeMode.DARK -> R.string.theme_dark })
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AboutScreen(
-    versionName: String,
-    onBack: () -> Unit,
-    onOpenUrl: (String) -> Unit,
-    adblockVersion: String? = null,
-    @Suppress("UNUSED_PARAMETER") nativeAdblock: Boolean = true,
-) {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.about)) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } }) }) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.miru), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.version, versionName))
-            Text(stringResource(R.string.author), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.native_preview_detail), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.privacy_detail), style = MaterialTheme.typography.bodyMedium)
-            if (adblockVersion != null) {
-                Text(stringResource(R.string.native_adblock_version, adblockVersion), style = MaterialTheme.typography.bodyMedium)
-            }
-            HorizontalDivider()
-            Text(stringResource(R.string.open_source), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { onOpenUrl("https://github.com/Ringophilia/Miru") }) { Text(stringResource(R.string.project_source)) }
-            TextButton(onClick = { onOpenUrl("https://github.com/Ringophilia/Miru/blob/main/LICENSE") }) { Text(stringResource(R.string.project_license)) }
-            TextButton(onClick = { onOpenUrl("https://github.com/Ringophilia/Miru/blob/main/third_party/README.md") }) { Text(stringResource(R.string.third_party_notices)) }
-            TextButton(onClick = { onOpenUrl("https://chromium.googlesource.com/chromium/src/+/HEAD/LICENSE") }) { Text(stringResource(R.string.chromium_license)) }
-            TextButton(onClick = { onOpenUrl("https://github.com/brave/adblock-rust") }) { Text(stringResource(R.string.adblock_rust_license)) }
-            TextButton(onClick = { onOpenUrl("https://source.android.com/docs/setup/about/licenses") }) { Text(stringResource(R.string.android_license)) }
-        }
-    }
-}

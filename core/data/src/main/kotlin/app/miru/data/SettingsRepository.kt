@@ -42,6 +42,7 @@ data class BrowserSettings(
     val clearDataOnExit: Boolean = false,
     val clearOnExitTypes: Set<BrowsingDataType> = defaultClearOnExitTypes,
     val ntpShowShortcuts: Boolean = true,
+    val ntpShowContinueWatching: Boolean = true,
     val privateNotificationPrompted: Boolean = false,
     val introCompleted: Boolean = false,
     val security: BrowserSecuritySettings = BrowserSecuritySettings(),
@@ -82,6 +83,7 @@ class SettingsRepository(context: Context) {
             clearDataOnExit = values[clearOnExitKey] ?: false,
             clearOnExitTypes = exitTypes,
             ntpShowShortcuts = values[ntpShortcutsKey] ?: true,
+            ntpShowContinueWatching = values[ntpContinueWatchingKey] ?: true,
             privateNotificationPrompted = values[privateNotificationKey] ?: false,
             introCompleted = values.hasCompletedIntro(),
             security = BrowserSecuritySettings(
@@ -114,6 +116,7 @@ class SettingsRepository(context: Context) {
         }
     }
     suspend fun setNtpShowShortcuts(show: Boolean) { store.edit { it[ntpShortcutsKey] = show } }
+    suspend fun setNtpShowContinueWatching(show: Boolean) { store.edit { it[ntpContinueWatchingKey] = show } }
     suspend fun setPrivateNotificationPrompted(value: Boolean) { store.edit { it[privateNotificationKey] = value } }
     suspend fun setIntroCompleted(value: Boolean) { store.edit { it[introCompletedKey] = value } }
     suspend fun setBlockThirdPartyCookies(value: Boolean) { store.edit { it[thirdPartyKey] = value } }
@@ -137,6 +140,7 @@ class SettingsRepository(context: Context) {
         internal val clearOnExitKey = booleanPreferencesKey("privacy.clearOnExit")
         internal val clearOnExitTypesKey = stringPreferencesKey("privacy.clearOnExitTypes")
         internal val ntpShortcutsKey = booleanPreferencesKey("appearance.ntpShowShortcuts")
+        internal val ntpContinueWatchingKey = booleanPreferencesKey("appearance.ntpShowContinueWatching")
 
         internal fun decodeClearTypes(raw: String?): Set<BrowsingDataType> {
             if (raw == null) return defaultClearOnExitTypes
