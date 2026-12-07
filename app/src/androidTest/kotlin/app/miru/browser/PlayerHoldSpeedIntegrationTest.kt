@@ -123,11 +123,17 @@ class PlayerHoldSpeedIntegrationTest {
                 compose.waitUntil(30_000) {
                     var ready = false
                     scenario.onActivity {
+                        val decor = it.window.decorView
                         ready = it.playback.state.value.let { state -> state.playing && state.width > 0 } &&
-                            it.hasWindowFocus() && it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                            it.hasWindowFocus() &&
+                            it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+                            decor.isLaidOut && decor.width > decor.height && decor.width > 0
                     }
                     ready
                 }
+                compose.waitForIdle()
+                runCatching { instrumentation.uiAutomation.waitForIdle(300, 2_500) }
+                instrumentation.waitForIdleSync()
                 scenario.onActivity { it.playback.speed(1.25f) }
                 waitForSpeed(activity, 1.25f)
                 test(activity)

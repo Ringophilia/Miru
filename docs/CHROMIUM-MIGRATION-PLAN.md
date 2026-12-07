@@ -207,7 +207,7 @@
 - **阶段门（C3 Exit Gate）**：
   - 单一 Chromium 主线架构、去 Gecko/uBO/GMS 清理、`< 150 MB` ARM64 Release 体积门（`87.24 MB`）及核心能力在模拟器已达成；最终包全量一次性重跑与实体 ARM64 真机日常/性能/合规收口转入 **Phase C4** 一并闭合。
 
-### Phase C4 · 真机验收、体积收敛、安全基线与正式发布（工程与模拟器门 `Batch C4.1` 已达成，外部硬件/签名余项待接管）
+### Phase C4 · 真机验收、体积收敛、安全基线与正式发布（`Batch C4.1` 与实体 ARM64 真机 `Batch C4.2` 已达成，仅余正式签名与素材签收）
 
 **目标**：交付可在真手机日常主力使用的 Miru v2.0 正式发布版。
 
@@ -228,8 +228,19 @@
     - Rust `17/17`、Python 打包审计单测 `12/12`、`generate-license-inventory.py --verify` 通过、全活跃 13 模块 JVM 单测 **`258/258`（`0` 失败/`0` 跳过）**、`:app:lintDebug` 与 `:app:lintVitalRelease` **0 错误**。
     - `emulator-5554` 全新重装后（仅借 `AdblockIntegrationTest` 跳过首次引导，4 项 OS 运行时权限均先确认 `granted=false`）独立复测 `RuntimeSitePermissionIntegrationTest` **`3/3` 全数通过（`86.812 s`）**。
     - 最终 Debug APK 在无代理 `emulator-5554` 上连续单次执行完整常规回归（预设 `POST_NOTIFICATIONS`，排除 4 个前置独立类与 `capability` 包）：**`251/263` 通过（`5,143.063 s`）**，全过程 `logcat` 零 `SIGSEGV` / 零原生崩溃；`12` 项失败如实记录如下（不拼接也不掩盖）：需本机代理网络/Widevine 签发的 **5 项**（`CertificateIntegrationTest` 2、`ChromiumPhaseC3Batch1IntegrationTest` 1、`ProtectedMediaPermissionIntegrationTest` 2）随后在开启宿主代理同包复跑时 **`8/8` 全数通过（`200.474 s`）**；另 `MediaIntegrationTest`（`6/6`）、`PlayerHoldSpeedIntegrationTest` 与 `WebMediaInteractionTest`（`2/2`）在独立复跑中全数通过；余 `OfflinePlaybackIntegrationTest`（`5/7`，2 项在 `-no-audio` 模拟器 `AudioTrack` 堵帧下超过 `25 s` `ended()` 时限，单测复跑已核对 `logcat` 为 `AudioTrack` 设备停顿）、`SeekPreviewIntegrationTest#playingDrag...`（12 秒短片在软渲染下提前触及 EOF，与 `0.5.24` 一致）与 `BottomSheetMotionTest#systemAnimationScaleZero...`（`early=229, final=229`）均如实保留。另补齐 **`.aab` 发布归档构建**（`:app:bundleRelease`：`168,824,135 B`，SHA-256 `d28d0fa4508cb2115ca43dd2d6b9ea931a305cbc3afd74157b7266b239aed197`，仅含 `arm64-v8a` 4 `.so` 与 `0` 禁用项）、**`font_scale = 1.3` 大字号无障碍复测**（`AccessibilityAuditIntegrationTest` **`1/1` 通过，`63.915 s`**）、`OfflineRestartTest#prepareCompleted` **`1/1` 通过（`38.028 s`）**，而 `OfflineRestartTest#verifyAfterForceStop` 与新建临时用户上的 `PlaybackSkipsIntegrationTest` 因 `-no-audio` `AudioTrack` 超时与多用户初始化期间系统 CPU 拥塞 ANR 未通，如实保留未通过状态。`artifacts/` 总占用 **`2.26 GiB`（`2.43 GB` < `3 GB`）**。
-- **Phase C4 剩余外部硬件与正式签名门（需维护者提供物理条件后签收发布 `2.0.0`）**：
-  - **真机日常与性能验收**：连接实体 ARM64 手机，完成国内/国际常用网站浏览与登录（Google、YouTube、Bilibili、知乎、GitHub、淘宝移动版）、冷启动 < 800 ms 实测、90/120 Hz 滚动、内存/发热/续航、Anime4K / FSR 实机超分帧率、TalkBack 与 1.3x 大字号及操作录屏核对。
+- **Batch C4.2 · Google Pixel 6 Pro 实体 ARM64 真机验收与关键性能/体验修复（2026-12-07 达成，版本保持 `2.0.0-beta.1`）**：
+  - **测试真机**：Google Pixel 6 Pro（`raven`，`arm64-v8a`，Android 13 / API 33，`1440×3120` @ 560 dpi，120 Hz，Mali-G78 MP20）。
+  - **真机发现并完成的代码修复**：
+    - **Mali-G78 GPU 超分优化（`SuperResShaders.kt` + `SuperResRenderer.kt`）**：CNN 卷积 pass 切换至原生 FP16 `mediump`（保留 `highp` UV 与 CPU 预计算 `_pt`），消除每帧双次 `eglMakeCurrent` 上下文来回切换，为离屏 FBO 补齐 `glInvalidateFramebuffer` 避免 Mali TBDR 回读脏 tile，新增 1:1 渲染直通分支。实测 ARM64 R8 Release 包在 Mali-G78 MP20 硬件 GPU 计时器下：**Fast `36.1 → 18.4 ms/frame`（1.96×）、Balanced `60.7 → 27.4 ms/frame`（2.22×）、Quality `1,237.7 ms TIMEOUT → 43.3 ms/frame`（28.6×–33.2×）**。
+    - **原生广告拦截自动后台更新与移动端规则扩展（`ChromiumAdblockManager.kt`）**：新增首启静默 24h 周期自动更新（含 30 分钟失败退避、序列化 `rebuildLock` 与即时 `Call.cancel()`）、纳入 AdGuard Mobile / HaGeZi Multi Light / AdGuard Annoyances 规则并支持中英文本地化标题，离线基线与远程列表严格叠加合并。实测全新安装无手动刷新下自动同步 **280,877 条** 规则，`adblock.turtlecute.org` 拦截率由 **56% 提升至 97%（126/130）**。
+    - **视口底部手势安全区防裁切（`BrowserViewport.kt` + `ViewportToolbarMotion.kt`）**：静止状态下保留停靠工具栏与 `safeDrawing` 底部边距，滑动跟手动画期间保持零 resize；哔哩哔哩/知乎/横屏全屏按钮底部零遮挡。
+    - **会话恢复后台标签按需激活（`ChromiumEngineController.kt` + `ChromiumTabBridge.kt`）**：切换到冷重启恢复的后台标签时自动创建原生 `WebContents` 并加载原 URL 与桌面模式，新建/切换/加载完成及时落盘，消除切回恢复后台标签白屏。
+    - **播放器 120 Hz 动效与收尾清理（`PlayerScreen.kt` + `PlayerActivity.kt`）**：入场动画改为纯 draw 阶段 `graphicsLayer` 减少重组，关闭期 `updatePip()` 增加 `!isFinishing && !isDestroyed` 保护消除退出期系统警告。
+  - **真机实测与验证结果（诚实边界）**：
+    - 全活跃模块 JVM 单测、`:app:lintDebug` 与 `:app:lintVitalRelease` **0 错误**；更新后的单 ABI ARM64 Release APK **`91,483,789 B`（`87.25 MiB` < `150 MB`）**、SHA-256 `8b0e9687b8ed4aafc49ba274662c5890857c075cd8199747de590a6f5c06070b`、`debuggable = false`、16 KB 页对齐与 0 禁用项核验通过；`artifacts/` 占用 `2.3 GB < 3 GB`。
+    - Pixel 6 Pro 实装更新后 ARM64 R8 Release APK：`ReleaseRuntimeProbe` **`3/3` 通过（`19.48 s`，4 帧 SHA-256 校验通过）** + 实机广告/零遥测烟测通过；冷启动实测空白页中位数 **`102 ms`**、恢复会话 + 28 万条完整规则 FlatBuffers 快照中位数 **`111 ms`**（`[111, 117, 111, 106, 114]` ms，`<< 800 ms`）；哔哩哔哩 120 Hz 滑动 `0` missed Vsync / 50th `5 ms` / 90th `9 ms`；哔哩哔哩外链拦截确认 + 720P 视频嗅探接管横屏流畅播放；YouTube 无贴片广告；5 MB 四分段下载字节精确；11 标签总内存 `317 MB`、电池 `26.1 °C → 28.5 °C`、零崩溃零遥测。
+    - Pixel 6 Pro 实机 Debug 专项复测：此前在 `-no-audio` / 软渲染模拟器失败的 `OfflinePlaybackIntegrationTest`（`7/7`）、`SeekPreviewIntegrationTest`（`5/5`）、`BottomSheetMotionTest`（`6/6`）、`SuperResIntegrationTest`（`3/3`）、`SuperResBenchmarkUiIntegrationTest`（`2/2`）及修复后的 `ChromiumEngineIntegrationTest`（`2/2`）、`ChromiumPhaseC2IntegrationTest`（`2/2`）、`ChromiumPhaseC3Batch1IntegrationTest`（`2/2`）、`ChromiumPhaseC3Batch2IntegrationTest`（`1/1`）、`AdblockIntegrationTest`（`1/1`）、`PlayerHoldSpeedIntegrationTest`（连续 3 轮 `6/6`）、`PlayerMotionIntegrationTest`（`1/1`）、`BrowserCoreIntegrationTest`（`7/7`）、`ViewportToolbarGestureIntegrationTest`（`1/1`）、`PullRefreshFeedbackTest`（`1/1`）、`WebMediaInteractionTest`（`2/2`）、`MediaIntegrationTest`（`6/6`）、`PlayerZoomIntegrationTest`（`2/2`）、`DownloadIntegrationTest`（`3/3`）、`DownloadStorageIntegrationTest`（`2/2`）、`DownloadMotionIntegrationTest`（`4/4`）、`AccessibilityAuditIntegrationTest`（`font_scale=1.3`，`1/1`）均在 Pixel 6 Pro 实机全绿通过。未在真机全量重跑所有 263 项旧模拟器矩阵用例（如预置 KeyChain 个人证书双向认证），保持诚实边界不记为已全量覆盖。
+- **Phase C4 剩余正式签名门（需维护者提供正式发布条件后签收发布 `2.0.0`）**：
   - **正式签名与品牌素材最终确认**：提供正式 `keystore.properties` 重新签名验证并核对 [design/PROVENANCE.md](../design/PROVENANCE.md) 中的图形素材权利确认。
 
 ---

@@ -119,6 +119,7 @@ class ChromiumEngineController internal constructor(
                     selectedTabId = selectedTabId ?: mutableState.value.selectedTabId,
                     pageNeedsReload = pageNeedsReload ?: adblockState.value.pageNeedsReload,
                 )
+            override fun saveSession() = this@ChromiumEngineController.saveSession()
         },
     )
 
@@ -258,6 +259,7 @@ class ChromiumEngineController internal constructor(
             launch {
                 adblockManager.state.collect { syncAdblockSnapshot(pageNeedsReload = adblockState.value.pageNeedsReload) }
             }
+            adblockManager.maybeAutoRefreshLists()
             val selected = mutableState.value.selectedTabId?.let(tabsById::get)
             selected?.let { rec ->
                 if (rec.nativeTab == null && !rec.url.equals(NEW_TAB_URL, ignoreCase = true)) {
@@ -293,6 +295,7 @@ class ChromiumEngineController internal constructor(
         publishState(selectedTabId = id, pageNeedsReload = false)
         permissionsController.syncState()
         activeNativeTabFlow.value = record.nativeTab
+        if (!isPrivate) saveSession()
         return id
     }
 
@@ -339,9 +342,16 @@ class ChromiumEngineController internal constructor(
 
     override fun selectTab(id: String) {
         val record = tabsById[id] ?: return
+        if (initialized && record.nativeTab == null && !record.url.equals(NEW_TAB_URL, ignoreCase = true)) {
+            ensureNativeTab(record).apply {
+                if (record.desktopMode) setDesktopMode(true)
+                loadUrl(record.url)
+            }
+        }
         publishState(selectedTabId = id, pageNeedsReload = false)
         permissionsController.syncState()
         activeNativeTabFlow.value = if (record.url == NEW_TAB_URL) null else record.nativeTab
+        if (!record.isPrivate) saveSession()
     }
 
     override fun closeTab(id: String) = sessionActions.closeTab(id)

@@ -5,13 +5,15 @@ package app.miru.browser.engine
 import android.content.Context
 import app.miru.adblock.rust.RustAdblockEngine
 import app.miru.chromium.engine.MiruChromiumRuntime
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -20,6 +22,8 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 /** Abstraction over native Chromium runtime adblock calls so unit tests run cleanly on JVM. */
@@ -48,6 +52,7 @@ internal class ChromiumAdblockManager(
     private val scope: CoroutineScope,
     private val runtimeSink: RuntimeAdblockSink = ChromiumRuntimeAdblockSink,
     private val httpClient: OkHttpClient = defaultHttpClient(),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     constructor(context: Context, scope: CoroutineScope) : this(
         filesDir = context.applicationContext.filesDir,
@@ -58,17 +63,68 @@ internal class ChromiumAdblockManager(
 
     private data class CatalogEntry(
         val id: String,
-        val title: String,
+        val titleZh: String,
+        val titleEn: String,
         val assetPath: String,
         val url: String,
         val chineseOnly: Boolean = false,
-    )
+    ) {
+        fun localizedTitle(zh: Boolean): String = if (zh) titleZh else titleEn
+    }
+
+    private val isZhLocale = defaultLocaleLanguage.startsWith("zh", ignoreCase = true)
 
     private val catalog = listOf(
-        CatalogEntry("miru-core", "EasyList（通用广告拦截）", "adblock/default-core.txt", "https://easylist.to/easylist/easylist.txt"),
-        CatalogEntry("miru-privacy", "EasyPrivacy（隐私跟踪拦截）", "adblock/default-privacy.txt", "https://easylist.to/easylist/easyprivacy.txt"),
-        CatalogEntry("miru-hosts", "Peter Lowe 广告与追踪列表", "adblock/default-hosts.txt", "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0"),
-        CatalogEntry("miru-cn", "中文区域规则（EasyList China）", "adblock/default-china.txt", "https://easylist-downloads.adblockplus.org/easylistchina.txt", chineseOnly = true),
+        CatalogEntry(
+            id = "miru-core",
+            titleZh = "EasyList（通用广告拦截）",
+            titleEn = "EasyList (General ads)",
+            assetPath = "adblock/default-core.txt",
+            url = "https://easylist.to/easylist/easylist.txt",
+        ),
+        CatalogEntry(
+            id = "miru-privacy",
+            titleZh = "EasyPrivacy（隐私跟踪拦截）",
+            titleEn = "EasyPrivacy (Privacy & trackers)",
+            assetPath = "adblock/default-privacy.txt",
+            url = "https://easylist.to/easylist/easyprivacy.txt",
+        ),
+        CatalogEntry(
+            id = "miru-hosts",
+            titleZh = "Peter Lowe 广告与追踪列表",
+            titleEn = "Peter Lowe's Ad & Tracking List",
+            assetPath = "adblock/default-hosts.txt",
+            url = "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0",
+        ),
+        CatalogEntry(
+            id = "miru-mobile",
+            titleZh = "AdGuard 移动端广告规则",
+            titleEn = "AdGuard Mobile Ads",
+            assetPath = "",
+            url = "https://filters.adtidy.org/android/filters/11_optimized.txt",
+        ),
+        CatalogEntry(
+            id = "miru-trackers",
+            titleZh = "HaGeZi 综合追踪与广告规则",
+            titleEn = "HaGeZi Multi Light (Trackers & SDKs)",
+            assetPath = "",
+            url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt",
+        ),
+        CatalogEntry(
+            id = "miru-annoyances",
+            titleZh = "AdGuard 弹窗与 Cookie 提示拦截",
+            titleEn = "AdGuard Annoyances (Cookies & popups)",
+            assetPath = "",
+            url = "https://filters.adtidy.org/android/filters/14_optimized.txt",
+        ),
+        CatalogEntry(
+            id = "miru-cn",
+            titleZh = "中文区域规则（EasyList China）",
+            titleEn = "EasyList China (Chinese sites)",
+            assetPath = "adblock/default-china.txt",
+            url = "https://easylist-downloads.adblockplus.org/easylistchina.txt",
+            chineseOnly = true,
+        ),
     )
 
     private val adblockDir = File(filesDir, "adblock")
@@ -77,6 +133,7 @@ internal class ChromiumAdblockManager(
     private val snapshotFile = File(adblockDir, "engine.dat")
     private val hashFile = File(adblockDir, "engine.sha256")
     private val lock = Any()
+    private val rebuildLock = Any()
 
     private var enabled = true
     private var enabledListIds = linkedSetOf<String>()
@@ -85,8 +142,14 @@ internal class ChromiumAdblockManager(
     private val listRuleCounts = linkedMapOf<String, Int>()
     private val listUpdatedAt = linkedMapOf<String, Long>()
     private val totalBlockedCounter = AtomicLong(0L)
+    private val refreshingNetwork = AtomicBoolean(false)
+    private val activeRebuilds = AtomicInteger(0)
+    private val refreshGeneration = AtomicLong(0L)
+    @Volatile private var refreshJob: Job? = null
+    @Volatile private var activeFetchCall: okhttp3.Call? = null
     private var initialized = false
     private var customRulesOverride: String? = null
+    private var lastAutoRefreshAttemptMs = 0L
 
     private val mutableState = MutableStateFlow(NativeAdblockState())
     val state: StateFlow<NativeAdblockState> = mutableState.asStateFlow()
@@ -143,8 +206,7 @@ internal class ChromiumAdblockManager(
             customRulesOverride = null
             saveConfigLocked()
         }
-        publishState()
-        scope.launch(Dispatchers.IO) { rebuildAndPushLocked(preferCachedSnapshot = false) }
+        launchRebuild(preferCachedSnapshot = false)
     }
 
     fun addCustomRule(rule: String): Boolean {
@@ -157,8 +219,7 @@ internal class ChromiumAdblockManager(
                 saveConfigLocked()
             }
         }
-        publishState()
-        rebuildAndPushLocked(preferCachedSnapshot = false)
+        launchRebuild(preferCachedSnapshot = false)
         return true
     }
 
@@ -173,8 +234,7 @@ internal class ChromiumAdblockManager(
             changed
         }
         if (!removed) return false
-        publishState()
-        scope.launch(Dispatchers.IO) { rebuildAndPushLocked(preferCachedSnapshot = false) }
+        launchRebuild(preferCachedSnapshot = false)
         return true
     }
 
@@ -186,17 +246,29 @@ internal class ChromiumAdblockManager(
     }
 
     fun restoreDefaultRulesForTesting() {
-        val clearedHosts = synchronized(lock) {
-            val prevHosts = allowedHosts.toList()
-            customRulesOverride = null
-            allowedHosts.clear()
-            customRules.clear()
-            enabled = true
-            saveConfigLocked()
-            prevHosts
+        refreshGeneration.incrementAndGet()
+        activeFetchCall?.cancel()
+        activeFetchCall = null
+        refreshJob?.cancel()
+        refreshJob = null
+        refreshingNetwork.set(false)
+        synchronized(rebuildLock) {
+            val clearedHosts = synchronized(lock) {
+                val prevHosts = allowedHosts.toList()
+                customRulesOverride = null
+                allowedHosts.clear()
+                customRules.clear()
+                enabled = true
+                enabledListIds = defaultEnabledListIds()
+                listsDir.listFiles()?.forEach { it.delete() }
+                listUpdatedAt.clear()
+                lastAutoRefreshAttemptMs = System.currentTimeMillis()
+                saveConfigLocked()
+                prevHosts
+            }
+            clearedHosts.forEach { runtimeSink.setSiteAllowed(it, false) }
+            rebuildAndPushLocked(preferCachedSnapshot = true)
         }
-        clearedHosts.forEach { runtimeSink.setSiteAllowed(it, false) }
-        rebuildAndPushLocked(preferCachedSnapshot = true)
     }
 
     fun setPickerActive(active: Boolean) {
@@ -211,37 +283,90 @@ internal class ChromiumAdblockManager(
         return next
     }
 
+    /**
+     * Schedules a silent background filter-list update when any enabled list has never been fetched
+     * or is older than 24 hours, so users get full EasyList/EasyPrivacy/AdGuard/HaGeZi coverage
+     * automatically without blocking cold startup.
+     */
+    fun maybeAutoRefreshLists(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val shouldRefresh = synchronized(lock) {
+            if (!initialized || !enabled || customRulesOverride != null || mutableState.value.updatingLists) {
+                false
+            } else if (lastAutoRefreshAttemptMs > 0L && nowMs - lastAutoRefreshAttemptMs < AUTO_REFRESH_RETRY_BACKOFF_MS) {
+                false
+            } else {
+                val needsFetch = enabledListIds.any { id ->
+                    val updated = listUpdatedAt[id] ?: 0L
+                    updated <= 0L || (nowMs - updated) >= AUTO_REFRESH_INTERVAL_MS
+                }
+                if (needsFetch) lastAutoRefreshAttemptMs = nowMs
+                needsFetch
+            }
+        }
+        if (shouldRefresh) refreshLists()
+        return shouldRefresh
+    }
+
     fun refreshLists() {
-        if (mutableState.value.updatingLists) return
-        mutableState.value = mutableState.value.copy(updatingLists = true)
-        scope.launch(Dispatchers.IO) {
+        if (!refreshingNetwork.compareAndSet(false, true)) return
+        val generation = refreshGeneration.incrementAndGet()
+        publishState()
+        refreshJob = scope.launch(ioDispatcher) {
+            var anyUpdated = false
             try {
                 val activeIds = synchronized(lock) { enabledListIds.toSet() }
                 val now = System.currentTimeMillis()
                 for (entry in catalog) {
+                    coroutineContext.ensureActive()
+                    if (refreshGeneration.get() != generation) return@launch
                     if (entry.id !in activeIds) continue
                     val downloaded = fetchListText(entry.url) ?: continue
+                    coroutineContext.ensureActive()
+                    if (refreshGeneration.get() != generation) return@launch
                     val count = countRules(downloaded)
                     if (count <= 0) continue
-                    File(listsDir, "${entry.id}.txt").writeText(downloaded, Charsets.UTF_8)
-                    synchronized(lock) {
-                        listRuleCounts[entry.id] = count
-                        listUpdatedAt[entry.id] = now
+                    synchronized(rebuildLock) {
+                        coroutineContext.ensureActive()
+                        if (refreshGeneration.get() != generation) return@synchronized
+                        File(listsDir, "${entry.id}.txt").writeText(downloaded, Charsets.UTF_8)
+                        synchronized(lock) {
+                            listRuleCounts[entry.id] = count
+                            listUpdatedAt[entry.id] = now
+                        }
                     }
+                    anyUpdated = true
                 }
-                synchronized(lock) {
-                    customRulesOverride = null
-                    saveConfigLocked()
+                if (anyUpdated && refreshGeneration.get() == generation) {
+                    coroutineContext.ensureActive()
+                    synchronized(lock) {
+                        customRulesOverride = null
+                        saveConfigLocked()
+                    }
+                    rebuildAndPushLocked(preferCachedSnapshot = false)
                 }
-                rebuildAndPushLocked(preferCachedSnapshot = false)
             } finally {
-                mutableState.value = mutableState.value.copy(updatingLists = false)
+                if (refreshGeneration.get() == generation) {
+                    refreshingNetwork.set(false)
+                    publishState()
+                }
+            }
+        }
+    }
+
+    private fun launchRebuild(preferCachedSnapshot: Boolean) {
+        activeRebuilds.incrementAndGet()
+        publishState()
+        scope.launch(ioDispatcher) {
+            try {
+                rebuildAndPushLocked(preferCachedSnapshot)
+            } finally {
+                activeRebuilds.decrementAndGet()
                 publishState()
             }
         }
     }
 
-    private fun rebuildAndPushLocked(preferCachedSnapshot: Boolean) {
+    private fun rebuildAndPushLocked(preferCachedSnapshot: Boolean) = synchronized(rebuildLock) {
         val (rulesBundle, signature) = synchronized(lock) {
             val override = customRulesOverride
             if (override != null) {
@@ -297,28 +422,41 @@ internal class ChromiumAdblockManager(
     }.getOrNull()
 
     private fun readListText(entry: CatalogEntry): String {
+        val baseline = if (entry.assetPath.isEmpty()) "" else runCatching { assetReader(entry.assetPath) }.getOrDefault("")
         val cached = File(listsDir, "${entry.id}.txt")
         if (cached.isFile && cached.length() in 1L..(12L * 1024L * 1024L)) {
-            return runCatching { cached.readText(Charsets.UTF_8) }.getOrNull().orEmpty()
+            val downloaded = runCatching { cached.readText(Charsets.UTF_8) }.getOrNull().orEmpty()
+            return when {
+                downloaded.isBlank() -> baseline
+                baseline.isBlank() -> downloaded
+                else -> "$baseline\n$downloaded"
+            }
         }
-        return runCatching { assetReader(entry.assetPath) }.getOrDefault("")
+        return baseline
     }
 
     private fun fetchListText(url: String): String? = runCatching {
-        httpClient.newCall(Request.Builder().url(url).build()).execute().use { resp ->
-            if (!resp.isSuccessful) return@runCatching null
-            val body = resp.body ?: return@runCatching null
-            if (body.contentLength() > 12L * 1024L * 1024L) return@runCatching null
-            val text = body.string()
-            if (text.length > 12 * 1024 * 1024) null else text
+        val call = httpClient.newCall(Request.Builder().url(url).build())
+        activeFetchCall = call
+        try {
+            call.execute().use { resp ->
+                if (!resp.isSuccessful) return@runCatching null
+                val body = resp.body ?: return@runCatching null
+                if (body.contentLength() > 12L * 1024L * 1024L) return@runCatching null
+                val text = body.string()
+                if (text.length > 12 * 1024 * 1024) null else text
+            }
+        } finally {
+            if (activeFetchCall === call) activeFetchCall = null
         }
     }.getOrNull()
 
+    private fun defaultEnabledListIds(): LinkedHashSet<String> = catalog
+        .filter { !it.chineseOnly || defaultLocaleLanguage.startsWith("zh", ignoreCase = true) }
+        .mapTo(linkedSetOf()) { it.id }
+
     private fun loadConfigLocked() {
-        val defaultLists = catalog
-            .filter { !it.chineseOnly || defaultLocaleLanguage.startsWith("zh", ignoreCase = true) }
-            .mapTo(linkedSetOf()) { it.id }
-        enabledListIds = defaultLists
+        enabledListIds = defaultEnabledListIds()
         allowedHosts.clear()
         customRules.clear()
         listRuleCounts.clear()
@@ -336,6 +474,12 @@ internal class ChromiumAdblockManager(
                 enabledListIds.clear()
                 for (i in 0 until arr.length()) enabledListIds.add(arr.getString(i))
             }
+            // Migrate configs created before mobile/tracker/annoyances lists were added so existing installs gain them once.
+            if (json.optInt("catalogVersion", 1) < CATALOG_VERSION) {
+                for (id in listOf("miru-mobile", "miru-trackers", "miru-annoyances")) {
+                    enabledListIds.add(id)
+                }
+            }
             json.optJSONArray("allowedHosts")?.let { arr ->
                 for (i in 0 until arr.length()) normalizeHost(arr.getString(i))?.let(allowedHosts::add)
             }
@@ -352,6 +496,7 @@ internal class ChromiumAdblockManager(
     private fun saveConfigLocked() {
         runCatching {
             val obj = JSONObject()
+                .put("catalogVersion", CATALOG_VERSION)
                 .put("enabled", enabled)
                 .put("totalBlocked", totalBlockedCounter.get())
                 .put("enabledLists", JSONArray(enabledListIds.toList()))
@@ -369,7 +514,7 @@ internal class ChromiumAdblockManager(
             val lists = catalog.map { entry ->
                 AdblockFilterList(
                     id = entry.id,
-                    title = entry.title,
+                    title = entry.localizedTitle(isZhLocale),
                     url = entry.url,
                     enabled = entry.id in enabledListIds,
                     ruleCount = listRuleCounts[entry.id] ?: 0,
@@ -380,7 +525,7 @@ internal class ChromiumAdblockManager(
             NativeAdblockState(
                 enabled = enabled,
                 engineVersion = "adblock-rust",
-                updatingLists = mutableState.value.updatingLists,
+                updatingLists = refreshingNetwork.get() || activeRebuilds.get() > 0,
                 filterLists = lists,
                 allowedHosts = allowedHosts.toList(),
                 customRules = customRules.toList(),
@@ -391,6 +536,10 @@ internal class ChromiumAdblockManager(
     }
 
     companion object {
+        private const val CATALOG_VERSION = 2
+        private const val AUTO_REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L
+        private const val AUTO_REFRESH_RETRY_BACKOFF_MS = 30L * 60L * 1000L
+
         internal fun normalizeHost(raw: String): String? {
             val trimmed = raw.trim().trimEnd('.').lowercase(Locale.ROOT)
             if (trimmed.isEmpty()) return null

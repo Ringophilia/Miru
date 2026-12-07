@@ -79,7 +79,7 @@ class ChromiumPhaseC2IntegrationTest {
             assertTrue(chromium.adblock.value.nativeControlsAvailable)
             assertEquals(AdblockBackendKind.NATIVE_RUST, chromium.adblock.value.backend)
             assertEquals("adblock-rust", chromium.adblock.value.version)
-            assertTrue(chromium.nativeAdblock.value.filterLists.size == 4)
+            assertEquals(7, chromium.nativeAdblock.value.filterLists.size)
             assertEquals(0, server.pageAdHits.get())
             assertEquals("false", evalJsSync("String(!!window.__pageAdLoaded)").trim('"'))
             waitForStyleDisplay("#ad-slot", "none")
@@ -115,8 +115,12 @@ class ChromiumPhaseC2IntegrationTest {
             assertTrue(chromium.nativeAdblock.value.pickerActive)
             compose.runOnIdle {
                 assertTrue(chromium.addAdblockCustomRule("127.0.0.1###custom-banner"))
-                chromium.reload()
             }
+            compose.waitUntil(10_000) {
+                chromium.nativeAdblock.value.customRules.contains("127.0.0.1###custom-banner") &&
+                    !chromium.nativeAdblock.value.updatingLists
+            }
+            compose.runOnIdle { chromium.reload() }
             compose.waitUntil(25_000) {
                 val tab = chromium.state.value.selectedTab
                 tab != null && !tab.loading && tab.title == "Miru C2 Ads"

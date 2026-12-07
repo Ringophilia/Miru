@@ -187,7 +187,7 @@ class PlayerActivity : ComponentActivity() {
             .setSourceRectHint(videoBounds?.takeIf { it.width() > 0 && it.height() > 0 } ?: Rect().also { window.decorView.getGlobalVisibleRect(it) })
             .apply { if(Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(canAutoEnterPip()) }.build()
     }
-    private fun updatePip() { if(::playback.isInitialized && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { setPictureInPictureParams(pipParams()) } }
+    private fun updatePip() { if(::playback.isInitialized && !isFinishing && !isDestroyed && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { setPictureInPictureParams(pipParams()) } }
     fun enterPip() { if(::playback.isInitialized && playback.state.value.ready && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { enterPictureInPictureMode(pipParams()) } }
     private fun canAutoEnterPip(): Boolean = playback.state.value.playing && playback.preferences.value.autoPip &&
         !failed && !subtitlePickerOpen && !backgroundEnabled()
