@@ -40,6 +40,14 @@
     <string name="player_decoder_auto">自动</string>
     <string name="player_decoder_hardware">硬件</string>
     <string name="player_decoder_software">软件</string>
+    <string name="player_decoder_switched_auto">已切换至自动解码</string>
+    <string name="player_decoder_switched_hardware">已切换至硬件解码</string>
+    <string name="player_decoder_switched_software">已切换至软件解码</string>
+    <string name="player_decoder_fallback_software">硬件解码失败，已切换到软件解码</string>
+    <string name="player_speed_unsupported">当前视频不支持该倍速，已恢复</string>
+    <string name="player_other_videos">本页其他视频</string>
+    <string name="player_now_playing">正在播放</string>
+    <string name="player_switch_video_failed">暂时无法切换到该视频</string>
     <string name="player_timeout">加载超时</string>
     <string name="player_error">视频暂时无法播放</string>
     <string name="player_retry">重试</string>

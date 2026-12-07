@@ -91,7 +91,7 @@ pub fn classify_media(
         .unwrap_or("")
         .trim()
         .to_ascii_lowercase();
-    if mime == "application/xml" || mime == "text/xml" {
+    if mime == "application/xml" || mime == "text/xml" || mime == "application/vast+xml" {
         return None;
     }
 
@@ -138,7 +138,7 @@ pub fn is_vast_payload(content_type: Option<&str>, body_preview: &str) -> bool {
         return false;
     }
     let upper = body_preview.to_ascii_uppercase();
-    upper.contains("<VAST") || upper.contains("<VMAP:VMAP")
+    upper.contains("<VAST") || upper.contains("<VMAP:VMAP") || upper.contains("<VMAP")
 }
 
 fn has_any_suffix(path: &str, suffixes: &[&str]) -> bool {
@@ -173,8 +173,13 @@ mod tests {
         assert_eq!(classify_media("https://cdn.example.com/preview.mp4", Some("video/mp4"), Some(120_000)), None);
         assert_eq!(classify_media("https://cdn.example.com/click.mp3", Some("audio/mpeg"), Some(50_000)), None);
         assert_eq!(classify_media("https://pubads.doubleclick.net/ad.mp4", Some("video/mp4"), Some(4_000_000)), None);
+        assert_eq!(classify_media("https://imasdk.googleapis.com/ad.mp4", Some("video/mp4"), Some(4_000_000)), None);
+        assert_eq!(classify_media("https://cdn.example.com/ad.mp4", Some("application/xml; charset=utf-8"), Some(4_000_000)), None);
+        assert_eq!(classify_media("https://cdn.example.com/ad.mp4", Some("application/vast+xml"), Some(4_000_000)), None);
         assert_eq!(classify_media("blob:https://example.com/123", Some("video/mp4"), Some(4_000_000)), None);
         assert!(is_vast_payload(Some("application/xml"), "<VAST version=\"4.0\">"));
+        assert!(is_vast_payload(Some("text/xml; charset=utf-8"), "<vmap:VMAP version=\"1.0\">"));
+        assert!(is_vast_payload(Some("application/vast+xml"), "<VMAP version=\"1.0\">"));
         assert!(!is_vast_payload(Some("video/mp4"), "<VAST"));
         assert_eq!(dedup_key("https://CDN.Example.com:443/v/index.m3u8?token=abc").as_deref(), Some("https://cdn.example.com/v/index.m3u8"));
     }

@@ -40,6 +40,14 @@
     <string name="player_decoder_auto">Automatic</string>
     <string name="player_decoder_hardware">Hardware</string>
     <string name="player_decoder_software">Software</string>
+    <string name="player_decoder_switched_auto">Switched to automatic decoding</string>
+    <string name="player_decoder_switched_hardware">Switched to hardware decoding</string>
+    <string name="player_decoder_switched_software">Switched to software decoding</string>
+    <string name="player_decoder_fallback_software">Hardware decoding failed. Switched to software decoding.</string>
+    <string name="player_speed_unsupported">This playback speed is not supported. Reverted.</string>
+    <string name="player_other_videos">Other videos on this page</string>
+    <string name="player_now_playing">Playing</string>
+    <string name="player_switch_video_failed">Could not switch to that video</string>
     <string name="player_timeout">Loading timed out</string>
     <string name="player_error">This video could not be played</string>
     <string name="player_retry">Retry</string>

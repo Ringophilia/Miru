@@ -16,14 +16,17 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.miru.player.PageMediaChoice
 import app.miru.player.PlaybackRequest
 import app.miru.player.PlaybackRequests
 import app.miru.player.PlayerActivity
@@ -116,6 +119,83 @@ class PlayerLayoutIntegrationTest {
                 assertTrue("Fullscreen native video must fill the window height", fullscreenBounds.height() >= activity.window.decorView.height * 0.9f)
                 assertFalse(activity.isFinishing)
             }
+        } finally {
+            scenario?.close()
+            fixture.delete()
+        }
+    }
+
+    @Test fun portraitOtherVideosSwitchInPlaceAndDecoderShowsToast() {
+        val fixture = File(context.cacheDir, "miru-other-${System.nanoTime()}.mp4")
+        instrumentation.context.assets.open("media/fixture.mp4").use { input -> fixture.outputStream().use { output -> input.copyTo(output) } }
+        val firstTitle = "Miru first page video"
+        val secondTitle = "Miru second page video"
+        lateinit var buildRequest: (String) -> PlaybackRequest
+        buildRequest = { activeId ->
+            val choices = listOf(
+                PageMediaChoice("video-a", firstTitle, "VIDEO · 320 × 180", activeId == "video-a"),
+                PageMediaChoice("video-b", secondTitle, "VIDEO · 320 × 180", activeId == "video-b"),
+            )
+            PlaybackRequest(
+                url = fixture.toURI().toString(),
+                title = if (activeId == "video-a") firstTitle else secondTitle,
+                pageUrl = "https://layout-fixture.invalid/multi",
+                mimeType = "video/mp4",
+                isPrivate = false,
+                pageVideos = choices,
+                resolvePageVideo = { targetId -> buildRequest(targetId) },
+            )
+        }
+        var scenario: ActivityScenario<PlayerActivity>? = null
+        try {
+            val active = ActivityScenario.launch<PlayerActivity>(PlaybackRequests.intent(context, buildRequest("video-a")))
+            scenario = active
+            waitFor {
+                var ready = false
+                active.onActivity { activity ->
+                    ready = activity.playback.state.value.let { it.ready && it.width == 320 } &&
+                        activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+                        activity.window.decorView.hasWindowFocus()
+                }
+                ready
+            }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor {
+                var portrait = false
+                active.onActivity { activity ->
+                    portrait = activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
+                        activity.window.decorView.width < activity.window.decorView.height
+                }
+                portrait
+            }
+            compose.waitForIdle()
+
+            compose.onNodeWithText(context.getString(app.miru.player.R.string.player_other_videos)).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("player_other_video_video-b").performScrollTo().assertIsDisplayed()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-c4-10-portrait-others.png"),
+            ).use { it.readBytes() }
+
+            compose.onNodeWithTag("player_other_video_video-b").performClick()
+            waitFor {
+                var switched = false
+                active.onActivity { activity ->
+                    switched = !activity.isFinishing &&
+                        activity.playback.request.title == secondTitle &&
+                        activity.playback.state.value.ready
+                }
+                switched
+            }
+            compose.waitForIdle()
+            compose.onNodeWithText(context.getString(app.miru.player.R.string.player_playback_options)).performScrollTo().performClick()
+            compose.onNodeWithText(context.getString(app.miru.player.R.string.player_decoder_software)).performClick()
+            compose.waitUntil(3_000) {
+                compose.onAllNodesWithTag("player_glass_toast").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(context.getString(app.miru.player.R.string.player_decoder_switched_software)).assertIsDisplayed()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-c4-10-decoder-toast.png"),
+            ).use { it.readBytes() }
         } finally {
             scenario?.close()
             fixture.delete()

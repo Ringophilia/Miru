@@ -7,6 +7,14 @@ import android.content.Intent
 import android.os.SystemClock
 import java.util.UUID
 
+/** Display-only sibling video entry shown in portrait player details; never persisted to disk. */
+data class PageMediaChoice(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val isCurrent: Boolean,
+)
+
 class PlaybackRequest(
     val url: String,
     val title: String,
@@ -20,6 +28,8 @@ class PlaybackRequest(
     val onReturn: ((failed: Boolean) -> Unit)? = null,
     val onVideoSize: ((width: Int, height: Int) -> Unit)? = null,
     val offlineId: String? = null,
+    val pageVideos: List<PageMediaChoice> = emptyList(),
+    val resolvePageVideo: (suspend (String) -> PlaybackRequest?)? = null,
 )
 
 /** Intents contain an opaque, one-use token, never cookies, signed URLs or private titles. */

@@ -28,9 +28,13 @@ import kotlinx.coroutines.*
 
 class PlayerActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    lateinit var playback: PlayerController; private set
+    private var activePlayback by mutableStateOf<PlayerController?>(null)
+    val playback: PlayerController get() = checkNotNull(activePlayback) { "PlayerController not initialized" }
     private lateinit var request: PlaybackRequest
     private var pip by mutableStateOf(false)
+    private var switchingVideo by mutableStateOf(false)
+    private var stateObserverJob: Job? = null
+    private var preferencesObserverJob: Job? = null
     private var failed = false
     private var orientationSet = false
     private var videoBounds: Rect? = null
@@ -73,7 +77,7 @@ class PlayerActivity : ComponentActivity() {
         options.backgroundPlayback && !request.isPrivate
     private val subtitlePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         subtitlePickerOpen = false
-        if(::playback.isInitialized && !isFinishing) {
+        if(activePlayback != null && !isFinishing) {
             if(uri != null) playback.loadLocalSubtitle(uri)
             if(resumeAfterSubtitlePicker) playback.resume()
             updatePip()
@@ -101,32 +105,82 @@ class PlayerActivity : ComponentActivity() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars()); systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        playback = PlayerController(this, request, scope) { returnToWeb() }
+        attachController(PlayerController(this, request, scope) { returnToWeb() })
         if(Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, IntentFilter(actionName), Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(receiver, IntentFilter(actionName))
         receiverRegistered = true
-        scope.launch { playback.state.collect { state ->
-            if(!orientationSet && !orientationLocked && state.width > 0 && state.height > 0) {
-                orientationSet = true
-                requestedOrientation = if(state.width >= state.height) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        setContent {
+            activePlayback?.let { current ->
+                PlayerScreen(
+                    controller = current,
+                    pip = pip,
+                    onBack = ::handleBack,
+                    onReturnToWeb = ::returnToWeb,
+                    onPip = ::enterPip,
+                    onOrientation = ::toggleOrientation,
+                    onImportSubtitle = ::openSubtitlePicker,
+                    onVideoBounds = { bounds -> if(!pip) videoBounds = Rect(bounds) },
+                    onEmbeddedModeChanged = ::updateSystemBars,
+                    onLockChanged = ::lockOrientation,
+                    switchingVideo = switchingVideo,
+                    onSelectPageVideo = ::selectPageVideo,
+                )
             }
-            updatePip()
-        } }
-        scope.launch {
-            playback.preferences.collect { options ->
+        }
+    }
+
+    private fun attachController(controller: PlayerController) {
+        activePlayback = controller
+        if (backgroundServiceBound && backgroundEnabled(controller.preferences.value)) {
+            controller.setSessionService(backgroundService)
+        }
+        stateObserverJob?.cancel()
+        stateObserverJob = scope.launch {
+            controller.state.collect { state ->
+                if (!orientationSet && !orientationLocked && state.width > 0 && state.height > 0) {
+                    orientationSet = true
+                    requestedOrientation = if (state.width >= state.height) {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    } else {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                    }
+                }
+                updatePip()
+            }
+        }
+        preferencesObserverJob?.cancel()
+        preferencesObserverJob = scope.launch {
+            controller.preferences.collect { options ->
                 val enabled = backgroundEnabled(options)
-                if (!enabled && audioOnlyInBackground) playback.setPausedForStop(true)
+                if (!enabled && audioOnlyInBackground) controller.setPausedForStop(true)
                 syncBackgroundService(enabled)
                 updatePip()
             }
         }
-        setContent {
-            PlayerScreen(playback, pip, onBack = ::handleBack, onReturnToWeb = ::returnToWeb, onPip = ::enterPip,
-                onOrientation = ::toggleOrientation,
-                onImportSubtitle = ::openSubtitlePicker,
-                onVideoBounds = { bounds -> if(!pip) videoBounds = Rect(bounds) },
-                onEmbeddedModeChanged = ::updateSystemBars,
-                onLockChanged = ::lockOrientation)
+    }
+
+    private fun selectPageVideo(videoId: String) {
+        if (switchingVideo || activePlayback == null) return
+        val resolver = request.resolvePageVideo ?: return
+        switchingVideo = true
+        scope.launch {
+            try {
+                val next = runCatching { resolver(videoId) }.getOrNull()
+                if (next == null || isFinishing || isDestroyed) {
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this@PlayerActivity, R.string.player_switch_video_failed, Toast.LENGTH_SHORT).show()
+                    }
+                    return@launch
+                }
+                val previous = activePlayback
+                previous?.save(captureThumbnail = true)
+                previous?.setSessionService(null)
+                previous?.release()
+                request = next
+                attachController(PlayerController(this@PlayerActivity, next, scope) { returnToWeb() })
+            } finally {
+                switchingVideo = false
+            }
         }
     }
 
@@ -188,22 +242,22 @@ class PlayerActivity : ComponentActivity() {
             .setSourceRectHint(videoBounds?.takeIf { it.width() > 0 && it.height() > 0 } ?: Rect().also { window.decorView.getGlobalVisibleRect(it) })
             .apply { if(Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(canAutoEnterPip()) }.build()
     }
-    private fun updatePip() { if(::playback.isInitialized && !isFinishing && !isDestroyed && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { setPictureInPictureParams(pipParams()) } }
-    fun enterPip() { if(::playback.isInitialized && playback.state.value.ready && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { enterPictureInPictureMode(pipParams()) } }
+    private fun updatePip() { if(activePlayback != null && !isFinishing && !isDestroyed && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { setPictureInPictureParams(pipParams()) } }
+    fun enterPip() { if(activePlayback != null && playback.state.value.ready && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) runCatching { enterPictureInPictureMode(pipParams()) } }
     private fun canAutoEnterPip(): Boolean = playback.state.value.playing && playback.preferences.value.autoPip &&
         !failed && !subtitlePickerOpen && !backgroundEnabled()
-    override fun onUserLeaveHint() { super.onUserLeaveHint(); if(::playback.isInitialized && canAutoEnterPip()) enterPip() }
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); if(activePlayback != null && canAutoEnterPip()) enterPip() }
     override fun onPictureInPictureModeChanged(inPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(inPictureInPictureMode, newConfig); pip = inPictureInPictureMode }
     override fun onStart() {
         super.onStart()
-        if (!::playback.isInitialized) return
+        if (activePlayback == null) return
         audioOnlyInBackground = false
         playback.setPausedForStop(false)
         playback.setAudioOnly(false)
     }
 
     override fun onStop() {
-        if (::playback.isInitialized && !isInPictureInPictureMode) {
+        if (activePlayback != null && !isInPictureInPictureMode) {
             audioOnlyInBackground = backgroundEnabled() && backgroundService != null && !isFinishing && !subtitlePickerOpen
             playback.setPausedForStop(!audioOnlyInBackground)
             if (audioOnlyInBackground) playback.setAudioOnly(true)
@@ -212,10 +266,13 @@ class PlayerActivity : ComponentActivity() {
     }
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState) /* No media URL, title or headers in saved state. */ }
     override fun onDestroy() {
+        stateObserverJob?.cancel()
+        preferencesObserverJob?.cancel()
         if(receiverRegistered) unregisterReceiver(receiver)
-        if(::playback.isInitialized) {
+        if(activePlayback != null) {
             syncBackgroundService(false)
             playback.release()
+            activePlayback = null
         }
         if(::request.isInitialized && isFinishing) request.onReturn?.invoke(failed)
         // Let the final bounded progress write finish; no player survives this Activity.

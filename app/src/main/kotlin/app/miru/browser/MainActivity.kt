@@ -441,18 +441,24 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     return@launch
                 }
                 controller.exitWebFullScreen()
-                val request = PlaybackRequest(item.url, item.title, item.pageUrl,
-                    mimeType = when(item.kind) { "HLS" -> "application/x-mpegURL"; "DASH" -> "application/dash+xml"; else -> item.mimeType },
-                    headers = prepared.headers, positionMs = prepared.positionMs, fromWeb = true, isPrivate = item.isPrivate,
-                    refreshHeaders = { controller.refreshMediaHeaders(item.tabId, item.id) },
+                val request = BrowserMediaLauncher.buildPlaybackRequest(
+                    context = context,
+                    controller = controller,
+                    container = container,
+                    item = item,
+                    prepared = prepared,
                     onReturn = { failed ->
                         val key = "${item.pageUrl}|${item.id}"
-                        if(failed) {
-                            if(controller.state.value.tabs.any { it.id == item.tabId && it.url == item.pageUrl }) automaticPages[item.tabId] = key
+                        if (failed) {
+                            if (controller.state.value.tabs.any { it.id == item.tabId && it.url == item.pageUrl }) {
+                                automaticPages[item.tabId] = key
+                            }
                             controller.restoreWebMedia(item.tabId)
-                        } else automaticPages.remove(item.tabId, key)
+                        } else {
+                            automaticPages.remove(item.tabId, key)
+                        }
                     },
-                    onVideoSize = { width, height -> container.recordMediaSize(item, width, height) })
+                )
                 mediaPanel = false; mediaHint = false
                 context.startActivity(PlaybackRequests.intent(context, request))
             } catch(cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
