@@ -25,4 +25,9 @@
     <string name="ntp_cancel">Cancel</string>
     <string name="ntp_save">Save</string>
     <string name="ntp_shortcut_save_failed">Could not save shortcut. Try again.</string>
+    <string name="ntp_voice_search">Voice search</string>
+    <string name="ntp_continue_watching">Continue watching</string>
+    <string name="ntp_continue_watching_offline">Offline video</string>
+    <string name="ntp_continue_watching_remove">Remove from Continue watching</string>
+    <string name="ntp_continue_watching_removed">Removed from Continue watching</string>
 </resources>

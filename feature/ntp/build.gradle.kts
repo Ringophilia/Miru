@@ -20,4 +20,5 @@ kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:design"))
     implementation(libs.androidx.datastore.preferences)
+    testImplementation(libs.junit)
 }

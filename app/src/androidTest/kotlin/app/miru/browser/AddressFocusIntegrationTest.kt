@@ -68,7 +68,7 @@ class AddressFocusIntegrationTest {
             compose.waitUntil(20_000) { container.browser.state.value.selectedTab?.let { it.title == "Miru One" && !it.loading } == true }
             val collapsed = compose.onNodeWithTag("address-rest-capsule").fetchSemanticsNode().boundsInRoot
             compose.mainClock.autoAdvance = false
-            compose.onNodeWithText("127.0.0.1").performClick()
+            compose.onNodeWithText("127.0.0.1", substring = true).performClick()
             val early = firstEditorBounds()
             compose.mainClock.advanceTimeBy(450)
             val settled = editor().fetchSemanticsNode().boundsInRoot

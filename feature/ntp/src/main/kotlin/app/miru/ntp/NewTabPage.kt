@@ -51,6 +51,10 @@ fun NewTabPage(
     modifier: Modifier = Modifier,
     editing: Boolean = false,
     showShortcuts: Boolean = true,
+    continueWatching: List<ContinueWatchingItem> = emptyList(),
+    onContinueWatchingClick: (ContinueWatchingItem) -> Unit = {},
+    onContinueWatchingRemove: (ContinueWatchingItem) -> Unit = {},
+    onVoiceSearch: (() -> Unit)? = null,
     onOpenInNewTab: (String) -> Unit = {},
     onOpenInIncognito: (String) -> Unit = {},
     reducedMotion: Boolean = false,
@@ -133,10 +137,33 @@ fun NewTabPage(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = RoundedCornerShape(50),
                 ) {
-                    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxSize().padding(start = 16.dp, end = if (!incognito && onVoiceSearch != null) 4.dp else 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.ntp_search_hint), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.ntp_search_hint),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (!incognito && onVoiceSearch != null) {
+                            IconButton(
+                                onClick = onVoiceSearch,
+                                enabled = !editing,
+                                modifier = Modifier.testTag("new-tab-voice-search"),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Mic,
+                                    stringResource(R.string.ntp_voice_search),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
                 if (!incognito && showShortcuts) {
@@ -181,6 +208,15 @@ fun NewTabPage(
                             }
                         }
                     }
+                }
+                if (!incognito && continueWatching.isNotEmpty()) {
+                    Spacer(Modifier.height(24.dp))
+                    ContinueWatchingSection(
+                        items = continueWatching,
+                        onClick = onContinueWatchingClick,
+                        onRemove = onContinueWatchingRemove,
+                        modifier = outgoing.widthIn(max = 560.dp),
+                    )
                 }
                 Spacer(Modifier.height(40.dp))
             }
