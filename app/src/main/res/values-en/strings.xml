@@ -83,4 +83,8 @@
     <string name="page_prompt_maximum">Latest: %1$s</string>
     <string name="page_prompt_step">Step: %1$s</string>
     <string name="page_prompt_invalid_date">Enter a valid value within the allowed range and step.</string>
+    <string name="add_to_home_title">Add to home screen</string>
+    <string name="add_to_home_label">Shortcut name</string>
+    <string name="add_to_home_confirm">Add</string>
+    <string name="add_to_home_unsupported">Your home screen launcher does not support pinned shortcuts.</string>
 </resources>

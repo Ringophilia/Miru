@@ -33,4 +33,9 @@
     <string name="native_custom_rule_hint">e.g. ||ads.example.com^ or example.com##.banner</string>
     <string name="native_add_rule">Add</string>
     <string name="native_remove_rule">Remove</string>
+    <string name="native_total_blocked_with_saved">%1$d blocked in total · est. ~%2$s saved</string>
+    <string name="native_blocked_log_title">Blocked domains on this page (%1$d)</string>
+    <string name="native_blocked_log_expand">Expand blocked requests</string>
+    <string name="native_blocked_log_collapse">Collapse blocked requests</string>
+    <string name="native_allow_blocked_host">Allow</string>
 </resources>

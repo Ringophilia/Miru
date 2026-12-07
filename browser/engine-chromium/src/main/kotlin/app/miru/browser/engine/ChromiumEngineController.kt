@@ -65,6 +65,7 @@ class ChromiumEngineController internal constructor(
     private val sessionStore = ChromiumSessionStore(File(applicationContext.filesDir, "chromium_session.json"))
     private val tabsById = linkedMapOf<String, ChromiumTabRecord>()
     private val tabBlockedCounts = ConcurrentHashMap<String, Int>()
+    private val tabBlockedLog = TabBlockedLog()
     private val scrollFlow = MutableSharedFlow<Float>(replay = 1, extraBufferCapacity = 32)
     private val downloadChannel = Channel<BrowserDownloadRequest>(Channel.UNLIMITED)
     @Volatile
@@ -106,9 +107,11 @@ class ChromiumEngineController internal constructor(
             override fun emitScroll(offsetY: Float) {
                 scrollFlow.tryEmit(offsetY)
             }
-            override fun recordTabAdBlocked(tabId: String) = this@ChromiumEngineController.handleAdBlocked(tabId)
+            override fun recordTabAdBlocked(tabId: String, blockedUrl: String) =
+                this@ChromiumEngineController.handleAdBlocked(tabId, blockedUrl)
             override fun resetTabBlockedCount(tabId: String) {
                 tabBlockedCounts[tabId] = 0
+                tabBlockedLog.clearTab(tabId)
             }
             override suspend fun refreshMediaHeaders(tabId: String, mediaId: String) =
                 this@ChromiumEngineController.refreshMediaHeaders(tabId, mediaId)
@@ -135,6 +138,7 @@ class ChromiumEngineController internal constructor(
             override val tabsById get() = this@ChromiumEngineController.tabsById
             override val selectedTabId get() = mutableState.value.selectedTabId
             override val tabBlockedCounts get() = this@ChromiumEngineController.tabBlockedCounts
+            override val tabBlockedLog get() = this@ChromiumEngineController.tabBlockedLog
             override val sessionStore get() = this@ChromiumEngineController.sessionStore
             override val mediaManager get() = this@ChromiumEngineController.mediaManager
             override val prompts get() = promptsController
@@ -315,6 +319,7 @@ class ChromiumEngineController internal constructor(
         selected.showToolbarAsExpanded = false
         if (selected.id == automaticNewTabId && normalized != NEW_TAB_URL) automaticNewTabId = null
         tabBlockedCounts[selected.id] = 0
+        tabBlockedLog.clearTab(selected.id)
         mediaManager.onNavigation(selected.id)
         if (normalized == NEW_TAB_URL) {
             selected.hardGeneration++
@@ -622,16 +627,18 @@ class ChromiumEngineController internal constructor(
         return nativeTab
     }
 
-    private fun handleAdBlocked(tabId: String) {
+    private fun handleAdBlocked(tabId: String, blockedUrl: String) {
         val total = adblockManager.recordBlocked()
         val count = (tabBlockedCounts[tabId] ?: 0) + 1
         tabBlockedCounts[tabId] = count
+        val recent = tabBlockedLog.record(tabId, blockedUrl)
         if (mutableState.value.selectedTabId == tabId) {
             adblockState.value = adblockState.value.copy(
                 blockedCount = count,
                 totalBlockedCount = total,
                 badgeText = count.toString(),
                 badgeTabId = tabId,
+                recentBlockedUrls = recent,
             )
         }
     }
@@ -676,6 +683,7 @@ class ChromiumEngineController internal constructor(
             siteBlockingEnabled = siteBlocking,
             backend = AdblockBackendKind.NATIVE_RUST,
             pageNeedsReload = pageNeedsReload,
+            recentBlockedUrls = selectedTabId?.let(tabBlockedLog::recentFor).orEmpty(),
         )
     }
 

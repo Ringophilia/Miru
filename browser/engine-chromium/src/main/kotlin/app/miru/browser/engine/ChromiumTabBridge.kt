@@ -41,7 +41,7 @@ internal class ChromiumTabBridge(
         fun selectOrOpenSite(origin: String, isPrivate: Boolean)
         fun setActiveNativeTab(tab: MiruChromiumTab?)
         fun emitScroll(offsetY: Float)
-        fun recordTabAdBlocked(tabId: String)
+        fun recordTabAdBlocked(tabId: String, blockedUrl: String)
         fun resetTabBlockedCount(tabId: String)
         suspend fun refreshMediaHeaders(tabId: String, mediaId: String): Map<String, String>?
         suspend fun headersForMediaUrl(url: String, isPrivate: Boolean): Map<String, String>
@@ -397,7 +397,7 @@ internal class ChromiumTabBridge(
                 host.publishState()
             }
 
-            override fun onAdBlocked(blockedUrl: String) = host.recordTabAdBlocked(tabId)
+            override fun onAdBlocked(blockedUrl: String) = host.recordTabAdBlocked(tabId, blockedUrl)
 
             override fun onMediaDetected(
                 url: String,

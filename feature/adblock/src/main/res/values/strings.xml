@@ -33,4 +33,9 @@
     <string name="native_custom_rule_hint">例如 ||ads.example.com^ 或 example.com##.banner</string>
     <string name="native_add_rule">添加</string>
     <string name="native_remove_rule">移除</string>
+    <string name="native_total_blocked_with_saved">累计已拦截 %1$d 项 · 估算节省约 %2$s 流量</string>
+    <string name="native_blocked_log_title">本页已拦截域名（%1$d）</string>
+    <string name="native_blocked_log_expand">展开拦截记录</string>
+    <string name="native_blocked_log_collapse">收起拦截记录</string>
+    <string name="native_allow_blocked_host">放行</string>
 </resources>

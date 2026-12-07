@@ -255,6 +255,24 @@ class ChromiumPhaseC2UnitTest {
         assertEquals(12.0, merged.position, 0.01)
     }
 
+    @Test
+    fun tabBlockedLogCapsEntriesNewestFirstAndClearsPerTab() {
+        val log = TabBlockedLog(maxPerTab = 3)
+        log.record("t1", "https://a.example/1.js")
+        log.record("t1", "https://b.example/2.js")
+        log.record("t1", "https://c.example/3.js")
+        log.record("t1", "https://d.example/4.js")
+        log.record("t2", "https://priv.example/ad.js")
+
+        assertEquals(
+            listOf("https://d.example/4.js", "https://c.example/3.js", "https://b.example/2.js"),
+            log.recentFor("t1"),
+        )
+        log.clearTab("t2")
+        assertTrue(log.recentFor("t2").isEmpty())
+        assertEquals(3, log.recentFor("t1").size)
+    }
+
     private class RecordingAdblockSink : RuntimeAdblockSink {
         val snapshots = mutableListOf<ByteArray>()
         val allowedHosts = linkedSetOf<String>()

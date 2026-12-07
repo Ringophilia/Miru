@@ -23,6 +23,7 @@ internal class ChromiumSessionActions(
         val tabsById: LinkedHashMap<String, ChromiumTabRecord>
         val selectedTabId: String?
         val tabBlockedCounts: MutableMap<String, Int>
+        val tabBlockedLog: TabBlockedLog
         val sessionStore: ChromiumSessionStore
         val mediaManager: ChromiumMediaManager
         val prompts: ChromiumPromptsController
@@ -54,6 +55,7 @@ internal class ChromiumSessionActions(
         removed.nativeTab?.destroy()
         removed.nativeTab = null
         host.tabBlockedCounts.remove(id)
+        host.tabBlockedLog.clearTab(id)
         if (host.tabsById.isEmpty()) {
             val replacementId = UUID.randomUUID().toString()
             host.tabsById[replacementId] = ChromiumTabRecord(id = replacementId, isPrivate = false, url = NEW_TAB_URL)
@@ -102,6 +104,7 @@ internal class ChromiumSessionActions(
                 rec.nativeTab?.destroy()
                 rec.nativeTab = null
                 host.tabBlockedCounts.remove(id)
+                host.tabBlockedLog.clearTab(id)
             }
         }
         if (host.tabsById.isEmpty() || host.tabsById.values.all { it.isPrivate }) {
