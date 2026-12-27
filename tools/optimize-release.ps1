@@ -16,6 +16,7 @@ param(
     [Parameter(Mandatory)][string]$StorePasswordEnvName,
     [Parameter(Mandatory)][string]$KeyPasswordEnvName,
     [Parameter(Mandatory)][string]$OutputApk,
+    [switch]$NativeOnly,
     [switch]$ValidateOnly,
     [switch]$KeepScratch
 )
@@ -110,6 +111,7 @@ $miruState = [ordered]@{
     currentSha256 = $CurrentSha256.ToLowerInvariant()
     cacheApk = $miruCache
     cacheSha256 = $CacheSha256.ToLowerInvariant()
+    nativeOnly = $NativeOnly.IsPresent
     outputApk = $miruOutput
     strictMaximumBytes = $miruStrictMaximum
     zipflingerVersion = '9.1.1'
@@ -149,8 +151,10 @@ try {
     $miruCurrentCertificates = @(Get-MiruSignerDigests $miruCurrentSignature)
     $null = Invoke-MiruTool '02-compile-helper' $miruJavac @('--release', '21', '-encoding', 'UTF-8', '-cp', $miruJar, '-d', $miruClasses, $miruSource)
     Assert-MiruDigest $miruSource $miruState.helperSourceSha256 'Compiled helper source'
-    $null = Invoke-MiruTool '03-reuse-compressed-entries' $miruJava @('-cp', ($miruClasses + [IO.Path]::PathSeparator + $miruJar),
+    $reuseArgs = @('-cp', ($miruClasses + [IO.Path]::PathSeparator + $miruJar),
         'app.miru.release.ApkCompressionReuse', $miruCurrent, $CurrentSha256, $miruCache, $CacheSha256, $miruRaw, $miruReuseReport)
+    if ($NativeOnly) { $reuseArgs += '--native-only' }
+    $null = Invoke-MiruTool '03-reuse-compressed-entries' $miruJava $reuseArgs
     $null = Invoke-MiruTool '04-align-unsigned' $miruZipalign @('-P', '16', '4', $miruRaw, $miruAligned)
     $null = Invoke-MiruTool '05-sign' $miruJava @('-jar', $miruApksigner, 'sign', '--ks', $miruKeyStore,
         '--ks-key-alias', $KeyAlias, '--ks-pass', ('env:' + $StorePasswordEnvName), '--key-pass', ('env:' + $KeyPasswordEnvName),
@@ -169,6 +173,9 @@ try {
     $miruPayload = Get-Content -LiteralPath $miruPayloadReport -Raw | ConvertFrom-Json -AsHashtable
     $miruFinalHash = Get-MiruHash $miruSigned
     $miruFinalBytes = (Get-Item -LiteralPath $miruSigned).Length
+    if ($NativeOnly -and $miruFinalBytes -ge (Get-Item -LiteralPath $miruCurrent).Length) {
+        throw 'Native-only optimization did not reduce the signed APK. Keep the original APK.'
+    }
     if ($miruPayload.status -cne 'PASSED' -or $miruPayload.originalSha256 -cne $CurrentSha256.ToLowerInvariant() -or
         $miruPayload.candidateSha256 -cne $miruFinalHash -or $miruPayload.candidateBytes -ne $miruFinalBytes -or
         $miruPayload.strictMaximumBytes -ne $miruStrictMaximum -or $miruFinalBytes -ge $miruStrictMaximum -or

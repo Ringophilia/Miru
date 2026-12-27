@@ -3,12 +3,11 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 android {
     namespace = "app.miru.menu"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
     compileOptions {
@@ -16,5 +15,5 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-kotlin { jvmToolchain(17) }
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(17)) }
 dependencies { implementation(project(":core:design")) }

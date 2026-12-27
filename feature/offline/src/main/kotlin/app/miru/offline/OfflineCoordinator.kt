@@ -3,6 +3,8 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 package app.miru.offline
 
+import androidx.core.content.edit
+import android.app.Application
 import android.content.Context
 import android.os.Looper
 import android.os.SystemClock
@@ -22,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 
 /** Process-wide owner of Media3's index, manager and separate non-evicting offline cache. */
-class OfflineCoordinator private constructor(private val context: Context) {
+class OfflineCoordinator private constructor(private val context: Application) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val preferences = context.getSharedPreferences("miru_offline_metadata", Context.MODE_PRIVATE)
     private val mutableItems = MutableStateFlow<List<OfflineItem>>(emptyList())
@@ -171,7 +173,7 @@ class OfflineCoordinator private constructor(private val context: Context) {
     } }
     fun rename(id: String, title: String) {
         if(title.isBlank()) return
-        preferences.edit().putString("title.$id", title.trim().take(500)).apply(); refresh()
+        preferences.edit { putString("title.$id", title.trim().take(500)) }; refresh()
     }
 
     /** Delayed deletion belongs to the application, so leaving the download page keeps the deadline. */
@@ -290,7 +292,7 @@ class OfflineCoordinator private constructor(private val context: Context) {
             override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
                 credentials.remove(download.request.id); errors.remove(download.request.id)
                 permanentlyCancelled.remove(download.request.id)
-                preferences.edit().remove("title.${download.request.id}").remove("error.${download.request.id}").remove("cancelled.${download.request.id}").apply()
+                preferences.edit { remove("title.${download.request.id}").remove("error.${download.request.id}").remove("cancelled.${download.request.id}") }
                 OfflineNotifications.cancel(context, download.request.id); refresh()
             }
             override fun onRequirementsStateChanged(downloadManager: DownloadManager, requirements: Requirements, notMetRequirements: Int) { refresh() }
@@ -338,10 +340,10 @@ class OfflineCoordinator private constructor(private val context: Context) {
         permanentlyCancelled.add(id)
         // Do not infer terminal cancellation from stopReason alone: Media3's "cancel all"
         // command also sets that field on historical completed downloads.
-        preferences.edit().putBoolean("cancelled.$id", true).apply()
+        preferences.edit { putBoolean("cancelled.$id", true) }
     }
-    private fun error(id: String, code: String) { errors[id] = code; preferences.edit().putString("error.$id", code).apply() }
-    private fun clearError(id: String) { errors.remove(id); preferences.edit().remove("error.$id").apply() }
+    private fun error(id: String, code: String) { errors[id] = code; preferences.edit { putString("error.$id", code) } }
+    private fun clearError(id: String) { errors.remove(id); preferences.edit { remove("error.$id") } }
     private fun stopNetwork(id: String) { activeTransfers[id]?.toList()?.forEach(OfflineHttpCalls::cancel) }
 
     private inner class ContextDownloader(private val request: DownloadRequest, private val storage: OfflineStorage) : Downloader {
@@ -376,7 +378,7 @@ class OfflineCoordinator private constructor(private val context: Context) {
             var headers = credentials[request.id]
             fun resolved(): Map<String, String>? {
                 if(metadata.isPrivate) return null
-                val row = item(Download(request, Download.STATE_QUEUED, 0, 0, -1, 0, 0))
+                val row = item(Download(request, Download.STATE_QUEUED, 0, 0, -1, Download.STOP_REASON_NONE, Download.FAILURE_REASON_NONE))
                 return try { runBlocking { withTimeoutOrNull(10_000) { headerResolver?.invoke(row)?.let(OfflineHttp::clean) } } }
                     catch(interrupted: InterruptedException) { throw interrupted }
                     catch(_: Exception) { null }
@@ -398,7 +400,7 @@ class OfflineCoordinator private constructor(private val context: Context) {
                 catch(error: IOException) {
                     var cause: Throwable? = error
                     var response = 0
-                    repeat(8) { if(cause is HttpDataSource.InvalidResponseCodeException) response = (cause as HttpDataSource.InvalidResponseCodeException).responseCode; cause = cause?.cause }
+                    repeat(8) { if(cause is HttpDataSource.InvalidResponseCodeException) response = cause.responseCode; cause = cause?.cause }
                     if(response in setOf(401, 403)) {
                         credentials.remove(request.id)
                         val fresh = if(attempt == 0) resolved() else null
@@ -418,7 +420,8 @@ class OfflineCoordinator private constructor(private val context: Context) {
         private const val STOP_AUTH = 3
         private const val STOP_FOREGROUND = 4
         @Volatile private var instance: OfflineCoordinator? = null
-        @Synchronized fun get(context: Context): OfflineCoordinator = instance ?: OfflineCoordinator(context.applicationContext).also { instance = it }
+        @Synchronized fun get(context: Context): OfflineCoordinator =
+            instance ?: OfflineCoordinator(context.applicationContext as Application).also { instance = it }
     }
 }
 

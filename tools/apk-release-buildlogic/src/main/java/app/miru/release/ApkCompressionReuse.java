@@ -103,6 +103,12 @@ public final class ApkCompressionReuse {
     public static Result build(
             Path current, String expectedCurrentSha256, Path cache, String expectedCacheSha256,
             Path output) throws IOException {
+        return build(current, expectedCurrentSha256, cache, expectedCacheSha256, output, false);
+    }
+
+    static Result build(
+            Path current, String expectedCurrentSha256, Path cache, String expectedCacheSha256,
+            Path output, boolean nativeOnly) throws IOException {
         verifyDependency();
         current = inputPath(current);
         cache = inputPath(cache);
@@ -123,7 +129,10 @@ public final class ApkCompressionReuse {
                 continue;
             }
             AuditedEntry cached = cacheEntries.get(entry.name());
-            boolean reuse = cached != null
+            // In native-only mode change only compressed JNI libraries extracted on install.
+            boolean eligible = !nativeOnly || (entry.payload().method() == ZipEntry.DEFLATED
+                    && entry.name().matches("lib/[^/]+/[^/]+[.]so"));
+            boolean reuse = eligible && cached != null
                     && entry.payload().equals(cached.payload())
                     && entry.versionMadeBy() == cached.versionMadeBy()
                     && entry.externalAttributes() == cached.externalAttributes()
@@ -402,8 +411,9 @@ public final class ApkCompressionReuse {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 6) {
-            throw new IllegalArgumentException("Usage: ApkCompressionReuse current.apk current-sha256 cache.apk cache-sha256 output-unsigned.apk report.json");
+        boolean nativeOnly = args.length == 7 && args[6].equals("--native-only");
+        if (args.length != 6 && !nativeOnly) {
+            throw new IllegalArgumentException("Usage: ApkCompressionReuse current.apk current-sha256 cache.apk cache-sha256 output-unsigned.apk report.json [--native-only]");
         }
         Path current = Path.of(args[0]);
         Path cache = Path.of(args[2]);
@@ -415,7 +425,7 @@ public final class ApkCompressionReuse {
         if (Files.isSymbolicLink(report) || !Files.isDirectory(report.getParent())) {
             throw new IOException("Report needs an existing parent and cannot be a symbolic link");
         }
-        Result result = build(current, args[1], cache, args[3], output);
+        Result result = build(current, args[1], cache, args[3], output, nativeOnly);
         Path temporary = Files.createTempFile(report.getParent(), ".miru-apk-report-", ".json");
         try {
             Files.writeString(temporary, result.toJson());

@@ -37,7 +37,13 @@ internal object ResolutionParsers {
             isNamespaceAware = true
             isExpandEntityReferences = false
             listOf("http://xml.org/sax/features/external-general-entities", "http://xml.org/sax/features/external-parameter-entities", "http://apache.org/xml/features/nonvalidating/load-external-dtd")
-                .forEach { feature -> runCatching { setFeature(feature, false) } }
+                .forEach { feature ->
+                    try {
+                        setFeature(feature, false)
+                    } catch (_: javax.xml.parsers.ParserConfigurationException) {
+                        // The declaration check and empty entity resolver still apply on older Android parsers.
+                    }
+                }
         }
         val root = factory.newDocumentBuilder().apply {
             setEntityResolver { _, _ -> org.xml.sax.InputSource(java.io.StringReader("")) }

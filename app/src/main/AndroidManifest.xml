@@ -15,11 +15,6 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="*" />
-        </intent>
-        <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
         <intent>
@@ -40,7 +35,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${miruAppLabel}"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Miru">
@@ -51,6 +46,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/upload_capture_paths" />
         </provider>
         <activity android:name=".UploadPickerActivity" android:exported="false" />
+        <activity android:name=".ClosePrivateTabsActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <receiver android:name=".ClosePrivateTabsReceiver" android:exported="false" />
         <receiver android:name=".DismissSiteNotificationReceiver" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">

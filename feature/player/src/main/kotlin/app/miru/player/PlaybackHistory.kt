@@ -6,10 +6,15 @@ import android.content.Context
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 @Entity(tableName = "playback_progress")
@@ -36,7 +41,13 @@ interface PlaybackProgressDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(progress: PlaybackProgress)
     @Query("DELETE FROM playback_progress WHERE `key` = :key") suspend fun delete(key: String)
     @Query("SELECT `key` FROM playback_progress") suspend fun allKeys(): List<String>
-    @Query("DELETE FROM playback_progress WHERE `key` NOT IN (SELECT `key` FROM playback_progress ORDER BY updatedAt DESC LIMIT 1000)") suspend fun prune()
+    @Query("DELETE FROM playback_progress WHERE `key` NOT IN (SELECT `key` FROM playback_progress ORDER BY updatedAt DESC LIMIT 1000)") suspend fun prune(): Int
+    @Query("SELECT COUNT(*) FROM playback_progress") suspend fun count(): Int
+    @Transaction
+    suspend fun record(progress: PlaybackProgress): Boolean {
+        put(progress)
+        return count() > 1000 && prune() > 0
+    }
     @Query("DELETE FROM playback_progress") suspend fun clear()
     @Query("DELETE FROM playback_progress WHERE updatedAt >= :since") suspend fun clearSince(since: Long)
 }
@@ -76,6 +87,29 @@ data class ContinueWatchingRecord(
 
 /** App-level clearing and Continue Watching bridge; keeps Room's database type internal to :feature:player. */
 object PlaybackData {
+    // An Activity can finish immediately after a seek. Serialize its final save
+    // with later saves, explicit clears and removals without retaining the Activity.
+    private val writer = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mutations = Mutex()
+
+    private suspend fun <T> mutate(block: suspend () -> T): T = mutations.withLock {
+        withContext(Dispatchers.IO) { block() }
+    }
+
+    internal fun saveProgress(context: Context, row: PlaybackProgress, eligible: Boolean) {
+        val app = context.applicationContext
+        writer.launch {
+            runCatching {
+                mutate {
+                    val dao = PlaybackHistory.get(app).progress()
+                    val pruned = dao.record(row)
+                    if (!eligible) ContinueWatchingThumbnails.delete(app, row.key)
+                    if (pruned) ContinueWatchingThumbnails.pruneExcept(app, dao.allKeys().toSet())
+                }
+            }
+        }
+    }
+
     fun observeContinueWatching(context: Context, limit: Int = 12): Flow<List<ContinueWatchingRecord>> {
         val app = context.applicationContext
         return PlaybackHistory.get(app).progress().observeContinueWatching(limit).map { rows ->
@@ -94,22 +128,23 @@ object PlaybackData {
         }.flowOn(Dispatchers.IO)
     }
 
-    suspend fun removeContinueWatching(context: Context, key: String): PlaybackProgress? = withContext(Dispatchers.IO) {
+    suspend fun removeContinueWatching(context: Context, key: String): PlaybackProgress? = mutate {
         val dao = PlaybackHistory.get(context).progress()
         val existing = dao.get(key)
         dao.delete(key)
         existing
     }
 
-    suspend fun restoreContinueWatching(context: Context, snapshot: PlaybackProgress) = withContext(Dispatchers.IO) {
-        PlaybackHistory.get(context).progress().put(snapshot)
+    suspend fun restoreContinueWatching(context: Context, snapshot: PlaybackProgress) = mutate {
+        val dao = PlaybackHistory.get(context).progress()
+        if (dao.get(snapshot.key) == null) dao.put(snapshot)
     }
 
-    suspend fun purgeContinueWatchingThumbnail(context: Context, key: String) = withContext(Dispatchers.IO) {
-        ContinueWatchingThumbnails.delete(context, key)
+    suspend fun purgeContinueWatchingThumbnail(context: Context, key: String) = mutate {
+        if (PlaybackHistory.get(context).progress().get(key) == null) ContinueWatchingThumbnails.delete(context, key)
     }
 
-    suspend fun clearProgress(context: Context, since: Long = 0L) = withContext(Dispatchers.IO) {
+    suspend fun clearProgress(context: Context, since: Long = 0L) = mutate {
         val dao = PlaybackHistory.get(context).progress()
         if (since <= 0L) {
             dao.clear()

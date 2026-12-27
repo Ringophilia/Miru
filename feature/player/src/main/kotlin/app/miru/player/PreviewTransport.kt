@@ -56,7 +56,11 @@ class PreviewTransport(client: OkHttpClient?) : Call.Factory, Closeable {
         // Do not use dispatcher.cancelAll/connectionPool.evictAll: playback may share them.
         pending.first.forEach { it.cancel() }
         // Cache/content/file source cleanup may block, so never close them on main.
-        pending.second.forEach { source -> sourceCloser.execute { runCatching { source.close() } } }
+        pending.second.forEach { source ->
+            sourceCloser.execute {
+                try { source.close() } catch (_: IOException) { /* The underlying call was cancelled. */ }
+            }
+        }
     }
 
     override fun close() = cancel()
@@ -70,9 +74,9 @@ class PreviewTransport(client: OkHttpClient?) : Call.Factory, Closeable {
 
         override fun enqueue(responseCallback: Callback) {
             actual.enqueue(object : Callback {
-                override fun onFailure(call: Call, error: IOException) {
+                override fun onFailure(call: Call, e: IOException) {
                     released(actual)
-                    responseCallback.onFailure(this@OwnedCall, error)
+                    responseCallback.onFailure(this@OwnedCall, e)
                 }
                 override fun onResponse(call: Call, response: Response) {
                     responseCallback.onResponse(this@OwnedCall, wrapResponse(response))
@@ -81,7 +85,7 @@ class PreviewTransport(client: OkHttpClient?) : Call.Factory, Closeable {
         }
 
         private fun wrapResponse(response: Response): Response {
-            val body = response.body ?: return response.also { released(actual) }
+            val body = response.body
             val tracked = object : ResponseBody() {
                 private val input: BufferedSource = object : ForwardingSource(body.source()) {
                     override fun read(sink: Buffer, byteCount: Long): Long = try {
@@ -126,7 +130,7 @@ class PreviewTransport(client: OkHttpClient?) : Call.Factory, Closeable {
             } catch(error: Exception) {
                 // open() can allocate a file/response before failing; clean on this IO
                 // loader thread even if cancellation happened while it was opening.
-                runCatching { actual.close() }
+                try { actual.close() } catch (cleanup: Exception) { error.addSuppressed(cleanup) }
                 synchronized(monitor) { sources -= this }
                 throw error
             }

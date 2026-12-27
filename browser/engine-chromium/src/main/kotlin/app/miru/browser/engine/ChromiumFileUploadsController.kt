@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import app.miru.common.closeOnDiscard
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
@@ -11,6 +12,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.CancellationSignal
 import android.os.Process
+import android.os.StatFs
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -377,6 +380,20 @@ internal class ChromiumFileUploadsController(
         }
     }
 
+    /** Called once per selection on IO. Do not evict other cached files to stage an upload. */
+    private fun stagingBudget(): Long {
+        val root = context.cacheDir
+        val free = (StatFs(root.absolutePath).availableBytes - DISK_RESERVE).coerceAtLeast(0L)
+        val storage = context.getSystemService(StorageManager::class.java) ?: return free
+        return try {
+            minOf(free, storage.getAllocatableBytes(storage.getUuidForPath(root)))
+        } catch (_: IOException) {
+            free
+        } catch (_: SecurityException) {
+            free
+        }
+    }
+
     private fun prepareFiles(op: Operation, uris: List<Uri>) {
         val ticket = (op.ticket as ActiveTicket.FileTicket).selection
         op.phase = BrowserUploadPhase.PREPARING
@@ -391,7 +408,7 @@ internal class ChromiumFileUploadsController(
                     if (captureFile?.let { it.length() == 0L } == true || uris.any { !readableResultUri(captureUri, it) }) {
                         throw IOException("Unavailable upload")
                     }
-                    val lease = staging.createLease((stagingRoot.usableSpace - DISK_RESERVE).coerceAtLeast(0))
+                    val lease = staging.createLease(stagingBudget())
                     op.selectionLease = lease
                     uris.map { uri ->
                         coroutineContext.ensureActive()
@@ -452,7 +469,7 @@ internal class ChromiumFileUploadsController(
                     try {
                         coroutineContext.ensureActive()
                         if (op.abandoned) throw CancellationException("Folder owner ended")
-                        val lease = folders.createLease((folderRoot.usableSpace - DISK_RESERVE).coerceAtLeast(0), MAX_FILES)
+                        val lease = folders.createLease(stagingBudget(), MAX_FILES)
                         op.selectionLease = lease
                         val staged = lease.copy(AndroidUploadTreeSource(context, tree, signal))
                         staged.validateFor(folderRoot.toPath())
@@ -550,7 +567,11 @@ internal class ChromiumFileUploadsController(
         cleanup(op)
         publish()
         if (job != null) scope.launch(Dispatchers.IO) { job.cancel() }
-        if (signal != null) scope.launch(Dispatchers.IO) { runCatching { signal.cancel() } }
+        if (signal != null) scope.launch(Dispatchers.IO) {
+            try { signal.cancel() } catch (_: RuntimeException) {
+                // The provider may have died after accepting the cancellation signal.
+            }
+        }
     }
 
     private fun cancel(op: Operation) {
@@ -576,8 +597,10 @@ internal class ChromiumFileUploadsController(
         op.systemIntent = null
         op.captureUri?.let { uri ->
             scope.launch(Dispatchers.IO) {
-                runCatching {
+                try {
                     context.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                } catch (_: SecurityException) {
+                    // Only the still-held temporary grant can be revoked.
                 }
             }
         }
@@ -594,7 +617,7 @@ internal class ChromiumFileUploadsController(
     }
 
     private fun dispose(lease: Closeable) {
-        scope.launch(Dispatchers.IO) { runCatching { lease.close() } }
+        scope.launch(Dispatchers.IO) { lease.closeOnDiscard() }
     }
 
     private fun watchCancellation(op: Operation, job: Job) {

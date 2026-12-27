@@ -4,6 +4,7 @@ import java.io.File
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -63,6 +64,28 @@ class DownloadLogicTest {
             }finally{file.delete()}
         }
     }
+    @Test fun interruptedSmallReadOnlyCheckpointsTheWrittenTail() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(
+                MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-9/10")
+                    .setBody("abcdefghij").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY),
+            )
+            server.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 5-9/10").setBody("fghij"))
+            val file = File.createTempFile("miru-tail", ".tmp")
+            try {
+                DownloadTransfer().segment(
+                    "tail", server.url("/file").toString(), emptyMap(), DownloadSegment("tail", 0, 0, 9),
+                    file, ranged = true, validator = "\"v1\"", totalSize = 10,
+                ) { offset -> assertEquals(file.length(), offset) }
+                assertEquals("bytes=0-9", server.takeRequest().getHeader("Range"))
+                assertEquals("bytes=5-9", server.takeRequest().getHeader("Range"))
+                assertEquals("abcdefghij", file.readText())
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
     @Test fun redirectNeverForwardsAuthenticationToAnotherOrigin()=runBlocking {
         MockWebServer().use { source -> MockWebServer().use { target ->
             source.enqueue(MockResponse().setResponseCode(302).setHeader("Location",target.url("/file")))

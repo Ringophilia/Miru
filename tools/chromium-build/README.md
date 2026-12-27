@@ -18,10 +18,16 @@
    ```
    - `sync-miru-engine.sh` 将 `tools/chromium-build/miru_engine/`、`native/miru-core/include/miru_core.h` 与 `libmiru_core.so` 同步至 `$CHROMIUM_SRC/miru_engine` 并挂载 `//:miru_all`。
    - `autoninja` 编出 `arm64-v8a` / `x86_64` 的 `miru_chromium_engine_<abi>.aar`、`miru_chromium.pak`、`icudtl.dat` 与 `snapshot_blob.bin`。
-   - `package-aar.py` 合并双 ABI `.so`、合入 `org/jni_zero/GEN_JNI.class`、修复合并后的 `R.txt` 与 XML `attr` 重复定义、剔除冗余依赖类与 `play-services-*.properties` 元数据、以零压缩方式写入 Chromium 启动必需资产，并发布带 `SHA256SUMS` 的 `tools/local-chromium-repo/app/miru/miru-chromium-engine/159.0.8154.33/`。
+   - `package-aar.py` 合并双 ABI `.so`、合入 `org/jni_zero/GEN_JNI.class`、修复合并后的 `R.txt` 与 XML `attr` 重复定义、剔除冗余依赖类与 `play-services-*.properties` 元数据、以零压缩方式写入 Chromium 启动必需资产，并发布带 `SHA256SUMS` 的 `tools/local-chromium-repo/app/miru/miru-chromium-engine/159.0.8154.33-miru.1/`。
 3. **Windows 日常 Gradle 构建**：
    - 默认开发/发布验证目标：`:app:assembleDebug` / `:app:assembleRelease`（单 ABI `arm64-v8a`）
    - 日常改动 Compose UI、下载、播放器、超分或 `:browser:engine-chromium` 时无需在 Windows 重编 Chromium C++。
+
+## 从本地旧包升级
+
+已有原版双架构 `159.0.8154.33` 时，在仓库根目录运行 `python tools/chromium-build/package-aar.py --repackage-local`。脚本先核对输入文件的固定 SHA-256，再向新版本目录写入 AAR、POM 和摘要。只替换 Android 清单、公开资源表和消费端 R8 规则，保留原包。两个 `org.chromium.*.R` 桥接类引用的资源必须存在于内核资源表。应用负责设置全局 R8 优化，库保留逐类规则。运行 `python -m unittest discover -s tools/chromium-build` 检查资源边界、R8 规则和服务声明。
+
+Android 17 默认会尝试直接启动原生渲染服务。旧二进制只在 Java 加载库时注册 Miru 初始化函数，因此当前应用通过 Chromium 的 Java 服务启动隔离进程。重打包不会更新 C++ 代码。重新编译 C++ 后，需要在验证包中移除 `MiruChromiumBootstrap` 的 `javaless-renderers` 兼容设置，在 Android 17 及以上真机上复测首次开页、多标签和无痕进程，再决定是否切换默认入口。
 
 ## 文件说明
 

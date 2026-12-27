@@ -88,7 +88,7 @@ class PlayerLayoutIntegrationTest {
             val detailTitle = compose.onAllNodesWithText(title).fetchSemanticsNodes().firstOrNull { it.boundsInRoot.top >= portraitBounds.bottom - 2 }
             assertNotNull("The portrait title must be placed below the native video view", detailTitle)
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_source_site, "layout-fixture.invalid")).assertIsDisplayed()
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-m2-031-portrait.png")).use { it.readBytes() }
+            active.captureValidationWindow("miru-m2-031-portrait.png")
 
             // The equivalent controls are explicit, named sliders, including when gestures are unavailable.
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_playback_options)).performClick()
@@ -99,7 +99,14 @@ class PlayerLayoutIntegrationTest {
             volume.performScrollTo().assertIsDisplayed()
             assertNotNull(volume.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ProgressBarRangeInfo))
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_options_done)).performClick()
-            compose.waitForIdle()
+            try {
+                compose.waitUntil(3_000) { compose.onAllNodesWithTag("player_side_panel").fetchSemanticsNodes().isEmpty() }
+            } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
+                if (context.packageName == "app.miru.browser.validation") {
+                    active.captureValidationWindow("miru-panel-close-failure.png")
+                }
+                throw AssertionError("Playback options still cover the video after tapping Done", failure)
+            }
 
             val enterFullscreen = context.getString(app.miru.player.R.string.player_enter_fullscreen)
             if(compose.onAllNodesWithContentDescription(enterFullscreen).fetchSemanticsNodes().isEmpty()) {
@@ -172,9 +179,7 @@ class PlayerLayoutIntegrationTest {
 
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_other_videos)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("player_other_video_video-b").performScrollTo().assertIsDisplayed()
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-c4-10-portrait-others.png"),
-            ).use { it.readBytes() }
+            active.captureValidationWindow("miru-c4-10-portrait-others.png")
 
             compose.onNodeWithTag("player_other_video_video-b").performClick()
             waitFor {
@@ -189,13 +194,18 @@ class PlayerLayoutIntegrationTest {
             compose.waitForIdle()
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_playback_options)).performScrollTo().performClick()
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_decoder_software)).performClick()
-            compose.waitUntil(3_000) {
-                compose.onAllNodesWithTag("player_glass_toast").fetchSemanticsNodes().isNotEmpty()
+            try {
+                compose.waitUntil(3_000) {
+                    compose.onAllNodesWithTag("player_glass_toast").fetchSemanticsNodes().isNotEmpty()
+                }
+            } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
+                if (context.packageName == "app.miru.browser.validation") {
+                    active.captureValidationWindow("miru-decoder-failure.png")
+                }
+                throw failure
             }
             compose.onNodeWithText(context.getString(app.miru.player.R.string.player_decoder_switched_software)).assertIsDisplayed()
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                instrumentation.uiAutomation.executeShellCommand("screencap -p /sdcard/Download/miru-c4-10-decoder-toast.png"),
-            ).use { it.readBytes() }
+            active.captureValidationWindow("miru-c4-10-decoder-toast.png")
         } finally {
             scenario?.close()
             fixture.delete()

@@ -58,10 +58,14 @@ internal data class SwipeTabs(val source: String, val previous: String?, val nex
 
 internal fun BrowserSnapshot.swipeTabs(): SwipeTabs? {
     val source = selectedTab ?: return null
-    val group = tabs.filter { it.isPrivate == source.isPrivate }
-    if (group.size < 2) return null
-    val current = group.indexOf(source)
-    return SwipeTabs(source.id, group.getOrNull(current - 1)?.id, group.getOrNull(current + 1)?.id)
+    var previous: String? = null
+    var found = false
+    for (tab in tabs) {
+        if (tab.isPrivate != source.isPrivate) continue
+        if (found) return SwipeTabs(source.id, previous, tab.id)
+        if (tab.id == source.id) found = true else previous = tab.id
+    }
+    return previous?.let { SwipeTabs(source.id, it, null) }
 }
 
 @Stable

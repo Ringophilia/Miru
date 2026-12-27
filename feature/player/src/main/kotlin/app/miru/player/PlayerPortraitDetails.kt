@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.player
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,7 +59,7 @@ internal fun PlayerPortraitDetails(
             style = MaterialTheme.typography.titleLarge,
         )
         val source = remember(request.pageUrl, request.url) {
-            runCatching { Uri.parse(request.pageUrl.ifBlank { request.url }).host }.getOrNull().orEmpty()
+            runCatching { request.pageUrl.ifBlank { request.url }.toUri().host }.getOrNull().orEmpty()
         }
         if (source.isNotBlank()) {
             Text(

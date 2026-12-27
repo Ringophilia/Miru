@@ -7,9 +7,9 @@
 #include "content/public/app/content_main.h"
 #include "miru_engine/native/miru_main_delegate.h"
 
-namespace {
-
-bool MiruNativeInitHook(
+// Chromium's Java-less Android renderer calls this global hook directly.
+// Java child processes and the browser register the same hook in JNI_OnLoad.
+bool NativeInitializationHook(
     base::android::LibraryProcessType library_process_type) {
   if (!content::android::OnJNIOnLoadInit()) {
     return false;
@@ -18,10 +18,8 @@ bool MiruNativeInitHook(
   return true;
 }
 
-}  // namespace
-
 JNI_EXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
   base::android::InitVM(vm);
-  base::android::SetNativeInitializationHook(MiruNativeInitHook);
+  base::android::SetNativeInitializationHook(NativeInitializationHook);
   return JNI_VERSION_1_4;
 }

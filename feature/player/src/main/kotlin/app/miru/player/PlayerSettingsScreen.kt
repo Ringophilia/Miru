@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -54,19 +55,19 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
             PlayerSetting(stringResource(R.string.player_superres_benchmark), "720P → 1080P") { dialog = "superres-benchmark" }
             PlayerGroup(R.string.player_cache_group)
             PlayerSetting(stringResource(R.string.player_cache_limit), cacheSizeLabel(options.cacheMb)) { dialog = "cache" }
-            PlayerSetting(stringResource(R.string.player_prebuffer), stringResource(R.string.player_seconds, options.bufferSeconds)) { dialog = "buffer" }
+            PlayerSetting(stringResource(R.string.player_prebuffer), pluralStringResource(R.plurals.player_seconds, options.bufferSeconds, options.bufferSeconds)) { dialog = "buffer" }
             Text(stringResource(R.string.player_buffer_detail), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ListItem(headlineContent = { Text(stringResource(R.string.player_cache_used)) }, supportingContent = { Text(Formatter.formatFileSize(context, used)) }, trailingContent = {
+            ListItem(content = { Text(stringResource(R.string.player_cache_used)) }, supportingContent = { Text(Formatter.formatFileSize(context, used)) }, trailingContent = {
                 TextButton(onClick = { dialog = "clear-cache" }, enabled = !busy) { Text(stringResource(R.string.player_clear)) }
             })
-            ListItem(headlineContent = { Text(stringResource(R.string.player_clear_progress)) }, trailingContent = {
+            ListItem(content = { Text(stringResource(R.string.player_clear_progress)) }, trailingContent = {
                 TextButton(onClick = { dialog = "clear-progress" }, enabled = !busy) { Text(stringResource(R.string.player_clear)) }
             })
             Text(stringResource(R.string.player_private_cache_detail), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PlayerGroup(R.string.player_gestures)
-            PlayerSetting(stringResource(R.string.player_double_tap), stringResource(R.string.player_seconds, options.doubleTapSeconds)) { dialog = "seek" }
+            PlayerSetting(stringResource(R.string.player_double_tap), pluralStringResource(R.plurals.player_seconds, options.doubleTapSeconds, options.doubleTapSeconds)) { dialog = "seek" }
             PlayerSetting(stringResource(R.string.player_hold), "${options.holdSpeed}x") { dialog = "hold" }
-            PlayerSetting(stringResource(R.string.player_drag_range), stringResource(R.string.player_seconds, options.dragRangeSeconds)) { dialog = "drag" }
+            PlayerSetting(stringResource(R.string.player_drag_range), pluralStringResource(R.plurals.player_seconds, options.dragRangeSeconds, options.dragRangeSeconds)) { dialog = "drag" }
             PlayerSwitch(R.string.player_center_double_tap, options.centerDoubleTap) { value -> change { it.copy(centerDoubleTap = value) } }
             PlayerSwitch(R.string.player_brightness_gesture, options.brightnessGesture) { value -> change { it.copy(brightnessGesture = value) } }
             PlayerSwitch(R.string.player_volume_gesture, options.volumeGesture) { value -> change { it.copy(volumeGesture = value) } }
@@ -87,10 +88,10 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
         "superres-tier" -> PlayerChoice(stringResource(R.string.player_superres_tier), SuperResTier.entries.toList(), options.superResTier, { stringResource(superResTierLabel(it)) }, { value -> change { it.copy(superResTier = value) }; dialog = null }, { dialog = null })
         "superres-benchmark" -> SuperResBenchmarkDialog(onDismiss = { dialog = null }, onApply = { tier -> change { it.copy(superResTier = tier, superResDeviceCeiling = null) }; dialog = null })
         "cache" -> PlayerChoice(stringResource(R.string.player_cache_limit), listOf(128, 256, 512, 1024, 2048, 4096, 8192), options.cacheMb, { cacheSizeLabel(it) }, { value -> change { it.copy(cacheMb = value) }; dialog = null }, { dialog = null })
-        "buffer" -> PlayerChoice(stringResource(R.string.player_prebuffer), listOf(15, 30, 60, 120, 180, 300), options.bufferSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(bufferSeconds = value) }; dialog = null }, { dialog = null })
-        "seek" -> PlayerChoice(stringResource(R.string.player_double_tap), listOf(5, 10, 15, 30), options.doubleTapSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(doubleTapSeconds = value) }; dialog = null }, { dialog = null })
+        "buffer" -> PlayerChoice(stringResource(R.string.player_prebuffer), listOf(15, 30, 60, 120, 180, 300), options.bufferSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(bufferSeconds = value) }; dialog = null }, { dialog = null })
+        "seek" -> PlayerChoice(stringResource(R.string.player_double_tap), listOf(5, 10, 15, 30), options.doubleTapSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(doubleTapSeconds = value) }; dialog = null }, { dialog = null })
         "hold" -> PlayerChoice(stringResource(R.string.player_hold), listOf(1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 2.75f, 3f), options.holdSpeed, { "${it}x" }, { value -> change { it.copy(holdSpeed = value) }; dialog = null }, { dialog = null })
-        "drag" -> PlayerChoice(stringResource(R.string.player_drag_range), listOf(60, 90, 120, 180, 300), options.dragRangeSeconds, { stringResource(R.string.player_seconds, it) }, { value -> change { it.copy(dragRangeSeconds = value) }; dialog = null }, { dialog = null })
+        "drag" -> PlayerChoice(stringResource(R.string.player_drag_range), listOf(60, 90, 120, 180, 300), options.dragRangeSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(dragRangeSeconds = value) }; dialog = null }, { dialog = null })
         "default-speed" -> PlayerChoice(stringResource(R.string.player_default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 2f), options.defaultSpeed, { "${it}x" }, { value -> change { it.copy(defaultSpeed = value) }; dialog = null }, { dialog = null })
         "default-fit" -> PlayerChoice(stringResource(R.string.player_default_aspect), SuperResFit.entries.toList(), options.defaultVideoFit, { stringResource(fitLabel(it)) }, { value -> change { it.copy(defaultVideoFit = value) }; dialog = null }, { dialog = null })
         "default-decoder" -> PlayerChoice(stringResource(R.string.player_default_decoder), listOf("auto", "hardware", "software"), options.defaultDecoder, { stringResource(decoderLabel(it)) }, { value -> change { it.copy(defaultDecoder = value) }; dialog = null }, { dialog = null })
@@ -114,10 +115,10 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
 }
 
 @Composable private fun PlayerGroup(label: Int) { Text(stringResource(label), Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
-@Composable private fun PlayerSetting(title: String, value: String, onClick: () -> Unit) { ListItem(headlineContent = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Outlined.ChevronRight, null) }, modifier = Modifier.clickable(onClick = onClick)) }
+@Composable private fun PlayerSetting(title: String, value: String, onClick: () -> Unit) { ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Outlined.ChevronRight, null) }, modifier = Modifier.clickable(onClick = onClick)) }
 @Composable private fun PlayerSwitch(label: Int, value: Boolean, onChange: (Boolean) -> Unit) {
     val title = stringResource(label)
-    ListItem(headlineContent = { Text(title) }, trailingContent = { Switch(value, onChange, Modifier.semantics { contentDescription = title }) })
+    ListItem(content = { Text(title) }, trailingContent = { Switch(value, onChange, Modifier.semantics { contentDescription = title }) })
 }
 @Composable private fun <T> PlayerChoice(title: String, choices: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
     MiruChoiceDialog(title, choices, selected, stringResource(R.string.player_cancel), label, onSelect, onDismiss)

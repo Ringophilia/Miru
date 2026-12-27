@@ -3,6 +3,7 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 package app.miru.player
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -107,7 +108,7 @@ class SeekPreviewExtractor(
         val scale = min(1f, min(maxWidth.toFloat() / borrowed.width, maxHeight.toFloat() / borrowed.height))
         val width = (borrowed.width * scale).roundToInt().coerceAtLeast(1)
         val height = (borrowed.height * scale).roundToInt().coerceAtLeast(1)
-        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { owned ->
+        return createBitmap(width, height).also { owned ->
             Canvas(owned).drawBitmap(borrowed, null, Rect(0, 0, width, height), Paint(Paint.FILTER_BITMAP_FLAG))
         }
     }

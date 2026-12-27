@@ -5,7 +5,6 @@ import org.gradle.api.tasks.OutputDirectory
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
@@ -22,13 +21,14 @@ val trackTestAssets = tasks.register<PlayerTrackTestAssetsTask>("preparePlayerTr
 }
 android {
     namespace = "app.miru.player"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
-    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("app/src/androidTest/assets/media/seek-preview"))
+    sourceSets.getByName("androidTest").assets.directories +=
+        rootProject.file("app/src/androidTest/assets/media/seek-preview").absolutePath
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     testOptions {
         unitTests.all { it.systemProperty("miru.core.native.dir", rootProject.file("native/target/release").absolutePath) }
@@ -39,7 +39,6 @@ androidComponents {
         variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(trackTestAssets, PlayerTrackTestAssetsTask::outputDirectory)
     }
 }
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(project(":core:design"))
@@ -57,10 +56,10 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.ui)
     implementation(libs.media3.inspector.frame)
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("androidx.room:room-runtime:2.8.5")
-    implementation("androidx.room:room-ktx:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
+    implementation(libs.okhttp)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.runner)

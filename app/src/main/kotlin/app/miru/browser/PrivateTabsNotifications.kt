@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser
 
+import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import app.miru.browser.engine.BrowserEngineController
 import kotlinx.coroutines.CoroutineScope
@@ -31,14 +33,17 @@ class PrivateTabsNotifications(private val context: Context, private val browser
             manager.cancel(TAG, ID)
             return
         }
-        val close = PendingIntent.getBroadcast(context, 0,
+        val closeFromBody = PendingIntent.getActivity(context, 0,
+            Intent(context, ClosePrivateTabsActivity::class.java).setAction(ACTION_CLOSE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val closeFromAction = PendingIntent.getBroadcast(context, 0,
             Intent(context, ClosePrivateTabsReceiver::class.java).setAction(ACTION_CLOSE),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val title = context.getString(R.string.private_close_all)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_private_notification)
             .setContentTitle(title).setContentText(context.getString(R.string.private_notification_detail))
-            .setContentIntent(close).addAction(0, title, close)
+            .setContentIntent(closeFromBody).addAction(0, title, closeFromAction)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
             .setLocalOnly(true).setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setCategory(NotificationCompat.CATEGORY_STATUS).build()
@@ -54,12 +59,25 @@ class PrivateTabsNotifications(private val context: Context, private val browser
     }
 }
 
-/** Explicit immutable PendingIntent only; external apps cannot invoke this receiver. */
+private fun Context.closePrivateTabs(intent: Intent) {
+    if (intent.action != PrivateTabsNotifications.ACTION_CLOSE) return
+    val container = (applicationContext as MiruApplication).container
+    container.browser.closePrivateTabsPermanently()
+    container.privateTabsNotifications.refresh()
+}
+
+/** Finish without displaying a private page or bringing the browser task to the foreground. */
+class ClosePrivateTabsActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) closePrivateTabs(intent)
+        finish()
+    }
+}
+
+/** The action button can close private tabs directly in the background. */
 class ClosePrivateTabsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != PrivateTabsNotifications.ACTION_CLOSE) return
-        val container = (context.applicationContext as MiruApplication).container
-        container.browser.closePrivateTabsPermanently()
-        container.privateTabsNotifications.refresh()
+        context.closePrivateTabs(intent)
     }
 }

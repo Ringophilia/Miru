@@ -3,8 +3,8 @@
 
 package app.miru.tabs
 
+import androidx.core.net.toUri
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
@@ -13,15 +13,19 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -35,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
@@ -45,10 +50,14 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -93,33 +102,23 @@ fun TabsTray(
     var addBounds by remember { mutableStateOf<Rect?>(null) }
     var selecting by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
-    var draggingId by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
+    val drag = remember(incognito) { TabGridDrag() }
     var gridOrigin by remember { mutableStateOf(Offset.Zero) }
-    val slotBounds = remember { mutableStateMapOf<String, TabSlotBounds>() }
     val view = LocalView.current
-    val visibleTabs = tabs.filter { it.incognito == incognito }
+    val visibleTabs = remember(tabs, incognito) { tabs.filter { it.incognito == incognito } }
+    val activeIds = remember(visibleTabs) { visibleTabs.mapTo(mutableSetOf()) { it.id } }
     val currentVisibleTabs by rememberUpdatedState(visibleTabs)
     val currentMoveTab by rememberUpdatedState(onMoveTab)
-    val moveEarlierLabel = stringResource(R.string.tabs_move_earlier)
-    val moveLaterLabel = stringResource(R.string.tabs_move_later)
 
     LaunchedEffect(incognito) {
         selecting = false
         selectedIds = emptySet()
-        draggingId = null
-        dragOffset = Offset.Zero
-        slotBounds.clear()
     }
-    LaunchedEffect(visibleTabs.map { it.id }) {
-        val activeIds = visibleTabs.map { it.id }.toSet()
+    LaunchedEffect(activeIds) {
         selectedIds = selectedIds.intersect(activeIds)
-        slotBounds.keys.retainAll(activeIds)
+        drag.slots.keys.retainAll(activeIds)
         if (visibleTabs.isEmpty()) selecting = false
-        if (draggingId != null && draggingId !in activeIds) {
-            draggingId = null
-            dragOffset = Offset.Zero
-        }
+        if (drag.id !in activeIds) drag.end()
     }
     BackHandler(enabled = selecting) {
         selecting = false
@@ -133,7 +132,7 @@ fun TabsTray(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
+                        .heightIn(min = 64.dp)
                         .padding(horizontal = 4.dp)
                         .testTag("tabs-selection-bar"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -141,18 +140,8 @@ fun TabsTray(
                     IconButton(onClick = { selecting = false; selectedIds = emptySet() }) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.tabs_exit_selection))
                     }
-                    Text(
-                        stringResource(R.string.tabs_selected_count, selectedIds.size),
-                        Modifier.weight(1f).padding(horizontal = 8.dp),
-                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                    )
-                    TextButton(
-                        onClick = {
-                            selectedIds = if (allSelected) emptySet() else visibleTabs.map { it.id }.toSet()
-                        },
-                        modifier = Modifier.testTag("tabs-select-all"),
-                    ) {
-                        Text(stringResource(if (allSelected) R.string.tabs_deselect_all else R.string.tabs_select_all))
+                    SelectionSummary(selectedIds.size, allSelected, Modifier.weight(1f)) {
+                        selectedIds = if (allSelected) emptySet() else activeIds
                     }
                     IconButton(
                         enabled = selectedIds.isNotEmpty(),
@@ -168,29 +157,14 @@ fun TabsTray(
                     }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = { onNewTab(addBounds) },
                         modifier = Modifier.testTag("tabs-add-button").onGloballyPositioned { coordinates ->
                             addBounds = coordinates.boundsInRoot().takeUnless { it.isEmpty }
                         },
                     ) { Icon(Icons.Outlined.Add, stringResource(R.string.tabs_new)) }
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
-                        MiruFilterChip(
-                            selected = !incognito,
-                            onClick = { onIncognitoChanged(false) },
-                            label = { Text(stringResource(R.string.tabs_regular)) },
-                            reducedMotion = reducedMotion,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        MiruFilterChip(
-                            selected = incognito,
-                            onClick = { onIncognitoChanged(true) },
-                            label = { Text(stringResource(R.string.tabs_incognito)) },
-                            reducedMotion = reducedMotion,
-                            unselectedLeadingIcon = { Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(18.dp)) },
-                        )
-                    }
+                    TabGroups(incognito, onIncognitoChanged, reducedMotion, Modifier.weight(1f))
                     Box(Modifier.testTag("tabs-overflow-anchor")) {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.tabs_menu)) }
                         AnchoredMenu(menuOpen, onDismissRequest = { menuOpen = false }, reducedMotion = reducedMotion, modifier = Modifier.testTag("tabs-overflow-menu")) {
@@ -230,60 +204,52 @@ fun TabsTray(
                 }
             } else key(incognito) {
                 val selectedIndex = visibleTabs.indexOfFirst { it.id == selectedTabId }.coerceAtLeast(0)
+                val grid = rememberLazyGridState(initialFirstVisibleItemIndex = selectedIndex / 2 * 2)
+                val move: (String, String) -> Unit = { from, to ->
+                    currentMoveTab(from, to)
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                }
+                ScrollWhileDragging(drag, grid, move)
                 val gridModifier = Modifier
                     .fillMaxSize()
                     .onGloballyPositioned { gridOrigin = it.positionInRoot() }
-                    .pointerInput(selecting, incognito) {
+                    .pointerInput(selecting, drag, grid) {
                         if (selecting) return@pointerInput
-                        var pointerInGrid = Offset.Zero
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { startOffset ->
-                                if (currentVisibleTabs.size < 2) return@detectDragGesturesAfterLongPress
-                                val hitId = TabReorderLogic.findTabAt(startOffset.x, startOffset.y, slotBounds.values)
-                                if (hitId != null) {
-                                    draggingId = hitId
-                                    dragOffset = Offset.Zero
-                                    pointerInGrid = startOffset
-                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (currentVisibleTabs.size < 2) return@awaitEachGesture
+                            val held = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+                            if (!drag.begin(held.position)) return@awaitEachGesture
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            try {
+                                // Before a long press the grid and horizontal dismiss
+                                // gesture have priority. Once lifted, claim movement
+                                // before the grid's scrollable modifier consumes it.
+                                while (drag.id != null) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.singleOrNull { it.id == held.id } ?: break
+                                    if (change.isConsumed) break
+                                    change.consume()
+                                    if (!change.pressed) break
+                                    drag.move(change.position)
+                                    drag.moveIfNeeded(size.height, move)
                                 }
-                            },
-                            onDrag = { change, dragAmount ->
-                                val activeId = draggingId ?: return@detectDragGesturesAfterLongPress
-                                change.consume()
-                                dragOffset += dragAmount
-                                pointerInGrid += dragAmount
-                                val targetId = TabReorderLogic.findDropTarget(
-                                    activeId,
-                                    pointerInGrid.x,
-                                    pointerInGrid.y,
-                                    slotBounds.values,
-                                )
-                                if (targetId != null) {
-                                    currentMoveTab(activeId, targetId)
-                                    dragOffset = Offset.Zero
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                }
-                            },
-                            onDragEnd = {
-                                draggingId = null
-                                dragOffset = Offset.Zero
-                            },
-                            onDragCancel = {
-                                draggingId = null
-                                dragOffset = Offset.Zero
-                            },
-                        )
+                            } finally {
+                                drag.end()
+                            }
+                        }
                     }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    state = rememberLazyGridState(initialFirstVisibleItemIndex = selectedIndex / 2 * 2),
+                    state = grid,
+                    userScrollEnabled = drag.id == null,
                     modifier = gridModifier,
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     itemsIndexed(visibleTabs, key = { _, tab -> tab.id }) { index, tab ->
-                        val isDragging = draggingId == tab.id
+                        val isDragging = drag.id == tab.id
                         val isChecked = tab.id in selectedIds
                         TabCard(
                             tab = tab,
@@ -291,8 +257,8 @@ fun TabsTray(
                             selecting = selecting,
                             checked = isChecked,
                             dragging = isDragging,
-                            reorderActive = draggingId != null,
-                            dragOffset = if (isDragging) dragOffset else Offset.Zero,
+                            reorderActive = drag.id != null,
+                            dragOffset = drag::translation,
                             onSelect = {
                                 if (selecting) {
                                     selectedIds = if (isChecked) selectedIds - tab.id else selectedIds + tab.id
@@ -304,9 +270,9 @@ fun TabsTray(
                             onBounds = { rect ->
                                 onCardBounds(tab.id, rect)
                                 if (rect == null) {
-                                    slotBounds.remove(tab.id)
+                                    drag.slots.remove(tab.id)
                                 } else {
-                                    slotBounds[tab.id] = TabSlotBounds(
+                                    drag.slots[tab.id] = TabSlotBounds(
                                         id = tab.id,
                                         left = rect.left - gridOrigin.x,
                                         top = rect.top - gridOrigin.y,
@@ -325,7 +291,7 @@ fun TabsTray(
                                 .zIndex(if (isDragging) 10f else 0f)
                                 .animateItem(
                                     fadeInSpec = if (reducedMotion) null else tween(MiruMotion.short2),
-                                    placementSpec = if (reducedMotion) null else spring(MiruMotion.springDamping, MiruMotion.springStiffness),
+                                    placementSpec = if (reducedMotion || isDragging) null else spring(MiruMotion.springDamping, MiruMotion.springStiffness),
                                     fadeOutSpec = if (reducedMotion) null else tween(MiruMotion.short2),
                                 )
                                 .graphicsLayer {
@@ -349,6 +315,93 @@ fun TabsTray(
 }
 
 @Composable
+private fun SelectionSummary(count: Int, allSelected: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+    val title = pluralStringResource(R.plurals.tabs_selected_count, count, count)
+    val select = stringResource(R.string.tabs_select_all)
+    val clear = stringResource(R.string.tabs_deselect_all)
+    val action = if (allSelected) clear else select
+    val titleStyle = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+    val actionStyle = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val textWidth = remember(measurer, title, select, clear, titleStyle, actionStyle) {
+        measurer.measure(title, titleStyle, maxLines = 1).size.width + maxOf(
+            measurer.measure(select, actionStyle, maxLines = 1).size.width,
+            measurer.measure(clear, actionStyle, maxLines = 1).size.width,
+        )
+    }
+    BoxWithConstraints(modifier) {
+        val compact = with(LocalDensity.current) { textWidth.toDp() + 48.dp > maxWidth }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title, Modifier.weight(1f).padding(horizontal = 8.dp), style = titleStyle,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (compact) {
+                IconButton(onClick = onToggle, modifier = Modifier.testTag("tabs-select-all")) {
+                    Icon(if (allSelected) Icons.Outlined.Deselect else Icons.Outlined.SelectAll, action)
+                }
+            } else {
+                TextButton(onClick = onToggle, modifier = Modifier.testTag("tabs-select-all")) {
+                    Text(action, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabGroups(incognito: Boolean, onChange: (Boolean) -> Unit, reduced: Boolean, modifier: Modifier) {
+    val regular = stringResource(R.string.tabs_regular)
+    val privateLabel = stringResource(R.string.tabs_incognito)
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val textWidth = remember(measurer, regular, privateLabel, style) {
+        measurer.measure(regular, style, maxLines = 1).size.width +
+            measurer.measure(privateLabel, style, maxLines = 1).size.width
+    }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        // Reserve both chip paddings, the eye, the animated check and their gaps.
+        // Use the same layout in both groups so the tap targets don't jump.
+        val compact = with(LocalDensity.current) { textWidth.toDp() + 120.dp > maxWidth }
+        FlowRow(
+            Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp, Alignment.CenterHorizontally),
+        ) {
+            repeat(2) { index ->
+                val isPrivate = index == 1
+                val selected = incognito == isPrivate
+                val label = if (isPrivate) privateLabel else regular
+                if (compact) {
+                    Surface(
+                        selected = selected,
+                        onClick = { onChange(isPrivate) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                    ) {
+                        Box(Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                            Text(label, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                } else {
+                    MiruFilterChip(
+                        selected = selected,
+                        onClick = { onChange(isPrivate) },
+                        label = { Text(label, maxLines = 1) },
+                        reducedMotion = reduced,
+                        unselectedLeadingIcon = if (isPrivate) {
+                            { Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(18.dp)) }
+                        } else null,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun TabCard(
     tab: TabItem,
     selected: Boolean,
@@ -356,7 +409,7 @@ private fun TabCard(
     checked: Boolean,
     dragging: Boolean,
     reorderActive: Boolean,
-    dragOffset: Offset,
+    dragOffset: () -> Offset,
     onSelect: () -> Unit,
     onClose: () -> Unit,
     onBounds: (Rect?) -> Unit,
@@ -434,7 +487,10 @@ private fun TabCard(
     // Track the pointer in the stationary grid slot, even as its visible card translates.
     Box(
         modifier
-            .onGloballyPositioned { onBounds(it.boundsInRoot().takeUnless { bounds -> bounds.isEmpty }) }
+            .onGloballyPositioned {
+                // Keep the actual top edge when a card is partly scrolled offscreen.
+                onBounds(if (it.boundsInRoot().isEmpty) null else Rect(it.positionInRoot(), it.size.toSize()))
+            }
             .onSizeChanged { cardWidth = it.width }
             .then(swipeModifier),
     ) {
@@ -453,11 +509,15 @@ private fun TabCard(
         Column(
             Modifier
                 .testTag("tabs-card-${tab.id}")
-                .semantics { if (a11yActions.isNotEmpty()) customActions = a11yActions }
+                .semantics {
+                    this.selected = if (selecting) checked else selected
+                    if (a11yActions.isNotEmpty()) customActions = a11yActions
+                }
                 .graphicsLayer {
                     if (dragging) {
-                        translationX = if (reducedMotion) 0f else dragOffset.x
-                        translationY = if (reducedMotion) 0f else dragOffset.y
+                        val delta = dragOffset()
+                        translationX = delta.x
+                        translationY = delta.y
                         val lift = if (reducedMotion) 1f else 1.04f
                         scaleX = lift
                         scaleY = lift
@@ -472,9 +532,21 @@ private fun TabCard(
                 .then(if (borderColor != null) Modifier.border(2.dp, borderColor, shape) else Modifier)
                 .clickable(enabled = !closed && !dragging, onClick = onSelect),
         ) {
-            Row(Modifier.fillMaxWidth().height(48.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SiteIcon(tab.url, tab.title, size = 16.dp, bitmap = tab.icon, isPrivate = tab.incognito)
-                Spacer(Modifier.width(8.dp))
+            val largeText = LocalDensity.current.fontScale >= 1.5f
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = if (largeText) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!largeText || tab.url != "about:newtab") {
+                    if (tab.url == "about:newtab") {
+                        Icon(
+                            if (tab.incognito) Icons.Outlined.VisibilityOff else Icons.Outlined.Tab,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        SiteIcon(tab.url, tab.title, size = 16.dp, bitmap = tab.icon, isPrivate = tab.incognito)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
                 Text(tab.title.ifBlank { newTab }, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (selecting) {
                     Checkbox(
@@ -506,14 +578,16 @@ fun TabPagePreview(tab: TabItem, modifier: Modifier = Modifier) {
         when {
             tab.incognito -> Icon(Icons.Outlined.VisibilityOff, stringResource(R.string.tabs_private_preview), Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             tab.thumbnail != null && !tab.thumbnail.isRecycled -> Image(
-                remember(tab.thumbnail) { tab.thumbnail.asImageBitmap() }, tab.title,
-                Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                remember(tab.thumbnail) { tab.thumbnail.asImageBitmap() }, null,
+                // A portrait viewport is taller than the card. Preserve the
+                // top of the visible page, just like toolbar swipe previews.
+                Modifier.fillMaxSize(), alignment = Alignment.TopCenter, contentScale = ContentScale.Crop,
             )
             tab.url == "about:newtab" -> Text(stringResource(R.string.tabs_miru), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             else -> Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Outlined.Public, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                Text(runCatching { Uri.parse(tab.url).host }.getOrNull() ?: tab.url, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(runCatching { tab.url.toUri().host }.getOrNull() ?: tab.url, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

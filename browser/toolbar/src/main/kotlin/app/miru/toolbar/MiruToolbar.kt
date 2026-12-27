@@ -31,7 +31,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -94,8 +95,10 @@ fun MiruToolbar(
     overflowMenu: @Composable () -> Unit = {},
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
-    val clipboard = LocalClipboardManager.current
-    var addressMenuOpen by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboard.current
+    val menuScope = rememberCoroutineScope()
+    // Read once per long press. Recomposition while the menu is visible must not read it again.
+    var menuText by remember(state.tabId, state.editing) { mutableStateOf<String?>(null) }
     Box(modifier.background(MaterialTheme.colorScheme.surface)) {
         val row = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp)
         Row(
@@ -131,7 +134,16 @@ fun MiruToolbar(
                             .combinedClickable(
                                 enabled = !state.editing,
                                 onClick = onEdit,
-                                onLongClick = { addressMenuOpen = true },
+                                onLongClick = {
+                                    menuScope.launch {
+                                        menuText = try {
+                                            clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }
+                                                ?.getItemAt(0)?.text?.toString()?.trim().orEmpty()
+                                        } catch (_: SecurityException) {
+                                            ""
+                                        }
+                                    }
+                                },
                             ),
                         contentAlignment = Alignment.CenterStart,
                     ) {
@@ -143,26 +155,26 @@ fun MiruToolbar(
                             overflow = TextOverflow.Ellipsis,
                         )
                         DropdownMenu(
-                            expanded = addressMenuOpen && !state.editing,
-                            onDismissRequest = { addressMenuOpen = false },
+                            expanded = menuText != null && !state.editing,
+                            onDismissRequest = { menuText = null },
                         ) {
                             if (webAddress) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.toolbar_copy_link)) },
-                                    onClick = { addressMenuOpen = false; onCopyUrl() },
+                                    onClick = { menuText = null; onCopyUrl() },
                                 )
                             }
-                            val clipText = if (addressMenuOpen) clipboard.getText()?.text?.trim().orEmpty() else ""
+                            val clipText = menuText.orEmpty()
                             if (clipText.isNotEmpty()) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.toolbar_paste_and_go)) },
-                                    onClick = { addressMenuOpen = false; onPasteAndGo(clipText) },
+                                    onClick = { menuText = null; onPasteAndGo(clipText) },
                                 )
                             }
                             if (webAddress) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.toolbar_share_link)) },
-                                    onClick = { addressMenuOpen = false; onShareUrl() },
+                                    onClick = { menuText = null; onShareUrl() },
                                 )
                             }
                         }
@@ -292,7 +304,7 @@ fun MiruAddressField(
             onCompositionChanged(false)
         }
     }
-    LaunchedEffect(state.inlineAddress,state.input) {
+    LaunchedEffect(state.inlineAddress, state.inlineDestination, state.input) {
         if(mayComplete && suppressed!=state.input && field.composition==null && field.text==state.input && field.selection.collapsed && field.selection.end==field.text.length)complete(state.input)
     }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -316,7 +328,9 @@ fun MiruAddressField(
                     field=next;completedFrom=null
                     onCompositionChanged(next.composition!=null)
                     onTextChanged(next.text)
-                    if(mayComplete)complete(next.text)
+                    // The old prefix can have a different top-ranked host. Only
+                    // apply a completion that belongs to this edit.
+                    if (mayComplete && next.text == state.input) complete(next.text)
                 },
                 modifier = Modifier.weight(1f).padding(start = 16.dp).focusRequester(focusRequester)
                     .semantics { contentDescription = searchDescription },

@@ -135,11 +135,48 @@ def svg(layers, title):
     return "\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">', f"  <title>{title}</title>", *body, "</svg>"]) + "\n"
 
 
-def vector(layers):
+def compact_contour(contour):
+    """Encode a traced M/C contour in hundredths of a viewport unit, with integer deltas."""
+    start, *curves = contour.removeprefix("M").split("C")
+    x, y = (round(float(v) * 100) for v in start.split(","))
+    path = [f"M{x},{y}"]
+    tangent = None
+    previous = None
+    for curve in curves:
+        a, b, c, d, u, v = (round(float(n) * 100) for n in curve.replace(",", " ").split())
+        # Catmull-Rom tangents agree before rounding. The reflected control can differ
+        # by one unit after rounding, moving the curve by at most 0.0063 / 108.
+        smooth = tangent and abs(a - tangent[0]) <= 1 and abs(b - tangent[1]) <= 1
+        command = "s" if smooth else "c"
+        values = [c - x, d - y, u - x, v - y]
+        if not smooth:
+            values = [a - x, b - y] + values
+        prefix = command if command != previous else " "
+        path.append((prefix + " ".join(map(str, values))).replace(" -", "-"))
+        tangent = (2 * u - c, 2 * v - d)
+        previous = command
+        x, y = u, v
+    return "".join(path) + "Z"
+
+
+def android_paths(data, fill):
+    contours = [compact_contour(part) for part in data.split("Z") if part]
+    if fill == MONO:
+        # Preserve each even-odd hole with its parent. The eye inside the cutout
+        # and the two detached shapes are separate filled components.
+        apple, cutout, eye, glint, stem, leaf = contours
+        return [apple + cutout, eye + glint, stem, leaf]
+    return ["".join(contours)]
+
+
+def vector(layers, background=False):
+    size = 108 if background else 10800
     out = ['<vector xmlns:android="http://schemas.android.com/apk/res/android"',
            '    android:width="108dp"', '    android:height="108dp"',
-           '    android:viewportWidth="108"', '    android:viewportHeight="108">']
-    out += [f'    <path android:fillColor="{fill}" android:fillType="evenOdd" android:pathData="{d}" />' for d, fill in layers]
+           f'    android:viewportWidth="{size}"', f'    android:viewportHeight="{size}">']
+    for data, fill in layers:
+        for path in ([data] if background else android_paths(data, fill)):
+            out.append(f'    <path android:fillColor="{fill}" android:fillType="evenOdd" android:pathData="{path}" />')
     out.append("</vector>")
     return "\n".join(out) + "\n"
 
@@ -176,7 +213,7 @@ def main():
     write("design/miru-icon.svg", svg(background + foreground, "Miru icon"))
     write("design/miru-icon-monochrome.svg", svg(monochrome, "Miru icon, monochrome"))
     write("app/src/main/res/drawable/ic_miru.xml", vector(foreground))
-    write("app/src/main/res/drawable/ic_miru_background.xml", vector(background))
+    write("app/src/main/res/drawable/ic_miru_background.xml", vector(background, background=True))
     write("app/src/main/res/drawable/ic_miru_monochrome.xml", vector(monochrome))
 
 

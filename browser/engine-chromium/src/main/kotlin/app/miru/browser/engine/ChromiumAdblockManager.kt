@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,8 +17,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okio.utf8Size
 import org.json.JSONArray
 import org.json.JSONObject
+import app.miru.common.replaceAtomically
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
@@ -51,7 +54,7 @@ internal class ChromiumAdblockManager(
     private val assetReader: (String) -> String,
     private val scope: CoroutineScope,
     private val runtimeSink: RuntimeAdblockSink = ChromiumRuntimeAdblockSink,
-    private val httpClient: OkHttpClient = defaultHttpClient(),
+    httpClient: OkHttpClient? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     constructor(context: Context, scope: CoroutineScope) : this(
@@ -72,6 +75,7 @@ internal class ChromiumAdblockManager(
         fun localizedTitle(zh: Boolean): String = if (zh) titleZh else titleEn
     }
 
+    private val httpClient by lazy { httpClient ?: defaultHttpClient() }
     private val isZhLocale = defaultLocaleLanguage.startsWith("zh", ignoreCase = true)
 
     private val catalog = listOf(
@@ -154,6 +158,16 @@ internal class ChromiumAdblockManager(
     private val mutableState = MutableStateFlow(NativeAdblockState())
     val state: StateFlow<NativeAdblockState> = mutableState.asStateFlow()
 
+    // One writer owns the temporary file. Bursts of blocked requests only need
+    // the most recent counter and configuration, never a disk write per event.
+    private val configChanges = Channel<Unit>(Channel.CONFLATED)
+
+    init {
+        scope.launch(ioDispatcher) {
+            for (change in configChanges) persistConfig()
+        }
+    }
+
     val isEnabled: Boolean get() = synchronized(lock) { enabled }
     val totalBlocked: Long get() = totalBlockedCounter.get()
 
@@ -182,7 +196,7 @@ internal class ChromiumAdblockManager(
     fun setEnabled(next: Boolean) {
         synchronized(lock) {
             enabled = next
-            saveConfigLocked()
+            requestConfigSave()
         }
         runtimeSink.setEnabled(next)
         publishState()
@@ -192,7 +206,7 @@ internal class ChromiumAdblockManager(
         val norm = normalizeHost(host) ?: return false
         synchronized(lock) {
             if (allowed) allowedHosts.add(norm) else allowedHosts.remove(norm)
-            saveConfigLocked()
+            requestConfigSave()
         }
         runtimeSink.setSiteAllowed(norm, allowed)
         publishState()
@@ -204,7 +218,7 @@ internal class ChromiumAdblockManager(
             if (catalog.none { it.id == id }) return
             if (listEnabled) enabledListIds.add(id) else enabledListIds.remove(id)
             customRulesOverride = null
-            saveConfigLocked()
+            requestConfigSave()
         }
         launchRebuild(preferCachedSnapshot = false)
     }
@@ -216,7 +230,7 @@ internal class ChromiumAdblockManager(
             if (trimmed !in customRules) {
                 customRules.add(trimmed)
                 customRulesOverride = null
-                saveConfigLocked()
+                requestConfigSave()
             }
         }
         launchRebuild(preferCachedSnapshot = false)
@@ -229,7 +243,7 @@ internal class ChromiumAdblockManager(
             val changed = customRules.remove(trimmed)
             if (changed) {
                 customRulesOverride = null
-                saveConfigLocked()
+                requestConfigSave()
             }
             changed
         }
@@ -263,7 +277,7 @@ internal class ChromiumAdblockManager(
                 listsDir.listFiles()?.forEach { it.delete() }
                 listUpdatedAt.clear()
                 lastAutoRefreshAttemptMs = System.currentTimeMillis()
-                saveConfigLocked()
+                requestConfigSave()
                 prevHosts
             }
             clearedHosts.forEach { runtimeSink.setSiteAllowed(it, false) }
@@ -277,9 +291,7 @@ internal class ChromiumAdblockManager(
 
     fun recordBlocked(): Long {
         val next = totalBlockedCounter.incrementAndGet()
-        synchronized(lock) {
-            if (next % 10L == 0L) saveConfigLocked()
-        }
+        if (next % 10L == 0L) requestConfigSave()
         return next
     }
 
@@ -340,7 +352,7 @@ internal class ChromiumAdblockManager(
                     coroutineContext.ensureActive()
                     synchronized(lock) {
                         customRulesOverride = null
-                        saveConfigLocked()
+                        requestConfigSave()
                     }
                     rebuildAndPushLocked(preferCachedSnapshot = false)
                 }
@@ -367,23 +379,24 @@ internal class ChromiumAdblockManager(
     }
 
     private fun rebuildAndPushLocked(preferCachedSnapshot: Boolean) = synchronized(rebuildLock) {
-        val (rulesBundle, signature) = synchronized(lock) {
-            val override = customRulesOverride
-            if (override != null) {
-                override to sha256Hex(override)
-            } else {
-                val parts = mutableListOf<String>()
-                for (entry in catalog) {
-                    if (entry.id !in enabledListIds) continue
-                    val text = readListText(entry)
-                    listRuleCounts[entry.id] = countRules(text)
-                    if (text.isNotBlank()) parts += text
-                }
-                if (customRules.isNotEmpty()) parts += customRules.joinToString("\n")
-                val combined = parts.joinToString("\n")
-                combined to sha256Hex(combined)
-            }
+        // Never hold the UI-facing settings lock while reading subscription
+        // files, counting rules or computing the cache key.
+        val (override, active, custom) = synchronized(lock) {
+            Triple(customRulesOverride, enabledListIds.toSet(), customRules.toList())
         }
+        val parts = if (override != null) listOf(override) else buildList {
+            val counts = mutableMapOf<String, Int>()
+            for (entry in catalog) {
+                if (!preferCachedSnapshot && entry.id !in active) continue
+                val text = readListText(entry)
+                counts[entry.id] = countRules(text)
+                if (entry.id in active && text.isNotBlank()) add(text)
+            }
+            synchronized(lock) { listRuleCounts.putAll(counts) }
+            if (custom.isNotEmpty()) add(custom.joinToString("\n"))
+        }
+        val signature = rulesSignature(parts)
+        val rulesBundle by lazy(LazyThreadSafetyMode.NONE) { parts.joinToString("\n") }
 
         val cachedBytes = if (preferCachedSnapshot && snapshotFile.isFile && hashFile.isFile) {
             runCatching {
@@ -395,11 +408,13 @@ internal class ChromiumAdblockManager(
         }
 
         val snapshotBytes = cachedBytes ?: compileSnapshot(rulesBundle)?.also { compiled ->
-            runCatching {
-                val tmp = File(adblockDir, ".tmp-engine.dat")
-                tmp.writeBytes(compiled)
-                if (!tmp.renameTo(snapshotFile)) tmp.copyTo(snapshotFile, overwrite = true)
-                hashFile.writeText(signature, Charsets.UTF_8)
+            try {
+                // Don't pair a stale signature with new bytes after an interrupted update.
+                java.nio.file.Files.deleteIfExists(hashFile.toPath())
+                snapshotFile.replaceAtomically { it.write(compiled) }
+                hashFile.replaceAtomically { it.write(signature.toByteArray(Charsets.UTF_8)) }
+            } catch (_: java.io.IOException) {
+                // This in-memory snapshot is still usable. A missing signature triggers a fresh build.
             }
         }
 
@@ -424,7 +439,7 @@ internal class ChromiumAdblockManager(
     private fun readListText(entry: CatalogEntry): String {
         val baseline = if (entry.assetPath.isEmpty()) "" else runCatching { assetReader(entry.assetPath) }.getOrDefault("")
         val cached = File(listsDir, "${entry.id}.txt")
-        if (cached.isFile && cached.length() in 1L..(12L * 1024L * 1024L)) {
+        if (cached.isFile && cached.length() in 1L..MAX_LIST_BYTES) {
             val downloaded = runCatching { cached.readText(Charsets.UTF_8) }.getOrNull().orEmpty()
             return when {
                 downloaded.isBlank() -> baseline
@@ -441,10 +456,11 @@ internal class ChromiumAdblockManager(
         try {
             call.execute().use { resp ->
                 if (!resp.isSuccessful) return@runCatching null
-                val body = resp.body ?: return@runCatching null
-                if (body.contentLength() > 12L * 1024L * 1024L) return@runCatching null
-                val text = body.string()
-                if (text.length > 12 * 1024 * 1024) null else text
+                val body = resp.body
+                if (body.contentLength() > MAX_LIST_BYTES || body.source().request(MAX_LIST_BYTES + 1)) {
+                    return@runCatching null
+                }
+                body.string().takeIf { it.utf8Size() <= MAX_LIST_BYTES }
             }
         } finally {
             if (activeFetchCall === call) activeFetchCall = null
@@ -462,11 +478,8 @@ internal class ChromiumAdblockManager(
         listRuleCounts.clear()
         listUpdatedAt.clear()
 
-        if (!configFile.isFile) {
-            catalog.forEach { listRuleCounts[it.id] = countRules(readListText(it)) }
-            return
-        }
-        runCatching {
+        if (!configFile.isFile) return
+        try {
             val json = JSONObject(configFile.readText(Charsets.UTF_8))
             enabled = json.optBoolean("enabled", true)
             totalBlockedCounter.set(json.optLong("totalBlocked", 0L).coerceAtLeast(0L))
@@ -489,23 +502,39 @@ internal class ChromiumAdblockManager(
             json.optJSONObject("updatedAt")?.let { obj ->
                 obj.keys().forEach { k -> listUpdatedAt[k] = obj.optLong(k, 0L) }
             }
+        } catch (_: java.io.IOException) {
+            // The built-in lists remain available while the settings file is inaccessible.
+        } catch (_: org.json.JSONException) {
+            // Never leave a partially loaded set of exceptions or subscriptions active.
+            enabled = true
+            enabledListIds = defaultEnabledListIds()
+            allowedHosts.clear()
+            customRules.clear()
+            listUpdatedAt.clear()
+            totalBlockedCounter.set(0L)
         }
-        catalog.forEach { listRuleCounts[it.id] = countRules(readListText(it)) }
     }
 
-    private fun saveConfigLocked() {
-        runCatching {
-            val obj = JSONObject()
-                .put("catalogVersion", CATALOG_VERSION)
-                .put("enabled", enabled)
-                .put("totalBlocked", totalBlockedCounter.get())
-                .put("enabledLists", JSONArray(enabledListIds.toList()))
-                .put("allowedHosts", JSONArray(allowedHosts.toList()))
-                .put("customRules", JSONArray(customRules.toList()))
-                .put("updatedAt", JSONObject().apply { listUpdatedAt.forEach { (k, v) -> put(k, v) } })
-            val tmp = File(adblockDir, ".tmp-config.json")
-            tmp.writeText(obj.toString(), Charsets.UTF_8)
-            if (!tmp.renameTo(configFile)) tmp.copyTo(configFile, overwrite = true)
+    private fun requestConfigSave() {
+        configChanges.trySend(Unit)
+    }
+
+    private fun persistConfig() {
+        try {
+            val obj = synchronized(lock) {
+                JSONObject()
+                    .put("catalogVersion", CATALOG_VERSION)
+                    .put("enabled", enabled)
+                    .put("totalBlocked", totalBlockedCounter.get())
+                    .put("enabledLists", JSONArray(enabledListIds.toList()))
+                    .put("allowedHosts", JSONArray(allowedHosts.toList()))
+                    .put("customRules", JSONArray(customRules.toList()))
+                    .put("updatedAt", JSONObject().apply { listUpdatedAt.forEach { (k, v) -> put(k, v) } })
+            }
+            configFile.replaceAtomically { it.write(obj.toString().toByteArray(Charsets.UTF_8)) }
+        } catch (_: java.io.IOException) {
+            // Keep the writer alive for the next change without logging private hosts or rules.
+            android.util.Log.w("MiruAdblock", "Could not save filter settings")
         }
     }
 
@@ -537,6 +566,7 @@ internal class ChromiumAdblockManager(
 
     companion object {
         private const val CATALOG_VERSION = 2
+        private const val MAX_LIST_BYTES = 12L * 1024 * 1024
         private const val AUTO_REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L
         private const val AUTO_REFRESH_RETRY_BACKOFF_MS = 30L * 60L * 1000L
 
@@ -553,9 +583,14 @@ internal class ChromiumAdblockManager(
                 t.isNotEmpty() && !t.startsWith('!') && !t.startsWith('[')
             }
 
-        private fun sha256Hex(value: String): String {
-            val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-            return digest.joinToString("") { "%02x".format(it) }
+        /** Identical cache key to hashing joinToString("\n"), without joining on cache hits. */
+        private fun rulesSignature(parts: List<String>): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            parts.forEachIndexed { index, part ->
+                if (index != 0) digest.update('\n'.code.toByte())
+                digest.update(part.toByteArray(Charsets.UTF_8))
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
         }
 
         private fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()

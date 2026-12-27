@@ -6,7 +6,9 @@ import android.graphics.Bitmap
 import android.util.LruCache
 import org.json.JSONArray
 import org.json.JSONObject
+import app.miru.common.replaceAtomically
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Atomic non-private tab session persistence, bounded in-memory `undoClose` history,
@@ -41,6 +43,8 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
     )
 
     private val writeLock = Any()
+    private val pending = AtomicReference<SessionSnapshot?>()
+    private var persisted: SessionSnapshot? = null
     private val undoStack = ArrayDeque<ClosedTabBatch>()
     private val thumbnails = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
@@ -51,6 +55,9 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
     }
 
     fun getThumbnail(tabId: String): Bitmap? = thumbnails.get(tabId)
+
+    // Publishing all tabs must not promote every cached preview to most-recently-used.
+    fun thumbnailSnapshot(): Map<String, Bitmap> = thumbnails.snapshot()
 
     fun removeThumbnail(tabId: String) {
         thumbnails.remove(tabId)
@@ -94,16 +101,22 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
 
     fun clearUndo() = synchronized(undoStack) { undoStack.clear() }
 
-    fun flushForFormClear() {
-        synchronized(writeLock) { /* Serialize with pending session disk writes before recreating tabs. */ }
+    /** Replace a queued snapshot. Only the first caller has to dispatch a disk task. */
+    fun enqueue(tabs: List<SavedTabState>, selectedTabId: String?): Boolean {
+        val normal = tabs.filterNot { it.isPrivate }
+        val selected = selectedTabId?.takeIf { id -> normal.any { it.id == id } }
+        return pending.getAndSet(SessionSnapshot(normal, selected)) == null
     }
 
-    fun save(normalTabs: List<SavedTabState>, selectedNormalTabId: String?) {
+    /** Take the latest value *inside* the disk lock, even if IO tasks start out of order. */
+    fun flush() = synchronized(writeLock) {
+        val snapshot = pending.getAndSet(null) ?: return@synchronized
+        if (persisted == snapshot && sessionFile.isFile) return@synchronized
         val json = JSONObject().apply {
             put("version", 1)
-            put("selectedTabId", selectedNormalTabId.orEmpty())
+            put("selectedTabId", snapshot.selectedTabId.orEmpty())
             val arr = JSONArray()
-            normalTabs.filterNot { it.isPrivate }.forEach { tab ->
+            snapshot.tabs.forEach { tab ->
                 arr.put(
                     JSONObject().apply {
                         put("id", tab.id)
@@ -115,16 +128,12 @@ internal class ChromiumSessionStore(private val sessionFile: File) {
             }
             put("tabs", arr)
         }
-        synchronized(writeLock) {
-            runCatching {
-                sessionFile.parentFile?.mkdirs()
-                val tmp = File(sessionFile.parentFile, "${sessionFile.name}.tmp")
-                tmp.writeText(json.toString(), Charsets.UTF_8)
-                if (!tmp.renameTo(sessionFile)) {
-                    tmp.copyTo(sessionFile, overwrite = true)
-                    tmp.delete()
-                }
-            }
+        try {
+            sessionFile.replaceAtomically { it.write(json.toString().toByteArray(Charsets.UTF_8)) }
+            persisted = snapshot
+        } catch (_: java.io.IOException) {
+            // Retain the last good session. The next save can retry even if its state is unchanged.
+            persisted = null
         }
     }
 

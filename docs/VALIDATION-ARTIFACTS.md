@@ -27,6 +27,20 @@ Set the local JDK/SDK environment as usual. Use a fresh name for each build or r
 
 Use `-App` for app instrumentation and `-Routine` for the controlled app regression exclusions. Additional capability flags use `-InstrumentationArguments @{miruMp4NativeSeekCapability='true'}`. Pass `-Adb <path>` and `-Device <serial>` when needed.
 
+### Testing beside a personal installation
+
+Use the isolated Debug profile on a phone that already has Miru. It installs **Miru Test** under `app.miru.browser.validation` and sends instrumentation to `app.miru.browser.validation.test`. The runner checks the snapshot profile before installation and limits log collection to the test application UID. This profile shares the Android user, so use controlled fixtures and avoid personal files.
+
+```powershell
+./tools/build-player-validation.ps1 -BuildName phone-debug-01 -IsolatedApp
+./tools/run-device-validation.ps1 -RunName phone-session-01 -BuildName phone-debug-01 -App -IsolatedApp `
+    -Device $serial -UserId 0 -Expected 1 `
+    -Selector 'app.miru.browser.capability.IsolatedBrowsingSmokeTest#loginPersistsAcrossNormalTabsAndIsAbsentInPrivateMode'
+./tools/clean-validation-artifacts.ps1 -Apply
+```
+
+The local test signs into a loopback fixture with temporary values. To also visit the public Baidu, Bilibili and GitHub home pages, select the whole class with `-Expected 2 -InstrumentationArguments @{'miru.publicSites'='true'}`. No personal account is used.
+
 For an explicitly created isolated Android test user, pass `-UserId $TestUserId`. The runner applies that ID to installation, `pm path` and instrumentation, and records it in `input.json`. Without it, existing default-user behavior is retained. The caller owns creating/switching/removing that user and restoring network settings; the runner does not erase application data. Dotted instrumentation keys such as `-InstrumentationArguments @{'miru.requireNoNetwork'='true'}` are supported. Host checks cover user forwarding, dotted arguments, installed-byte mismatch, result counts and transport loss.
 
 The runner checks each APK against the successful build manifest, installs from that path, and compares the installed bytes and SHA-256 using a temporary pull. It deletes that pull on success and failure. Run directories contain evidence and paths/hashes, without another APK copy. `input.json` records the exact instrumentation command; success requires the expected count, no negative status codes, zero ADB exit status, and terminal JUnit OK.
@@ -34,6 +48,14 @@ The runner checks each APK against the successful build manifest, installs from 
 The build helper freezes source hashes, requires successful Gradle/JVM/lint tasks without source drift, snapshots the three APKs once, and applies retention in `finally`. A failed build never accepts previous APKs or reports as current results. Ordinary Gradle outputs/dependencies remain useful incremental build inputs; the retention script does not remove shared caches.
 
 Release optimization deletes generated unsigned and unpublished signed scratch in `finally`, preserving logs, hashes and reports. A deliberate `-KeepScratch` investigation is the exception and must be cleaned afterward. Run retention after publishing a release so the previous stock input can be pruned safely.
+
+## In-place Release upgrade
+
+Use a single explicitly selected device and Android user. Check the package name, signing certificate, installed version and candidate hash before using `adb install -r`. Never uninstall the browser or clear its data to resolve an update error. The general R8 smoke runner resets an emulator and is unsuitable for an in-place check on a personal phone.
+
+The signed, dependency-free harness built by `tools/build-release-runtime-probe.ps1` also has an optional `app.miru.releaseprobe/app.miru.releaseprobe.UpgradeDataProbe` entry point. Run it only when the browser is stopped, before replacement and again before normal startup. Instrumentation starts a new process. The probe skips application initialization, opens only existing databases read-only and returns counts and file fingerprints. Retain the comparison locally and do not publish personal device reports. Ordinary navigation and downloads can change database files after startup.
+
+Use the launcher first so the saved session can restore before opening any test links. Exercise browsing in a temporary private tab, remove only the test downloads, and remove the temporary harness after verification.
 
 ## Private notification permission case
 

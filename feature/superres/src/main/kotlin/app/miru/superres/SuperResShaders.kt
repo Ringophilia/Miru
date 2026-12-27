@@ -60,24 +60,28 @@ uniform highp vec2 main_pt;
 uniform highp vec2 out_size;
 in highp vec2 v_pos;
 out mediump vec4 frag_color;
-float cubic(float x) {
-    x = abs(x);
-    return x < 1.0 ? (1.5*x - 2.5)*x*x + 1.0
-        : x < 2.0 ? ((-0.5*x + 2.5)*x - 4.0)*x + 2.0 : 0.0;
+// The two central Catmull-Rom weights are nonnegative. One hardware-linear
+// lookup can combine them on each axis, reducing a 4x4 filter to 3x3 reads.
+vec3 cubicRow(highp vec3 x, highp float y, vec3 weights) {
+    return texture(main_tex, vec2(x.x, y)).rgb * weights.x
+        + texture(main_tex, vec2(x.y, y)).rgb * weights.y
+        + texture(main_tex, vec2(x.z, y)).rgb * weights.z;
 }
+
 vec4 bicubic(highp vec2 p) {
     highp vec2 at = p * main_size - 0.5;
-    highp vec2 base = floor(at);
-    vec2 f = vec2(fract(at));
-    vec4 c = vec4(0.0);
-    for (int y = -1; y <= 2; y++) {
-        float wy = cubic(float(y) - f.y);
-        for (int x = -1; x <= 2; x++) {
-            highp vec2 uv = (base + vec2(float(x), float(y)) + 0.5) * main_pt;
-            c += texture(main_tex, uv) * (cubic(float(x) - f.x) * wy);
-        }
-    }
-    return c;
+    highp vec2 center = floor(at) + 0.5;
+    highp vec2 f = fract(at);
+    highp vec2 left = f * (-0.5 + f * (1.0 - 0.5 * f));
+    highp vec2 right = f * f * (-0.5 + 0.5 * f);
+    highp vec2 middle = 1.0 - left - right;
+    highp vec2 offset = f * (0.5 + f * (2.0 - 1.5 * f)) / middle;
+    highp vec3 x = (center.x + vec3(-1.0, offset.x, 2.0)) * main_pt.x;
+    highp vec3 y = (center.y + vec3(-1.0, offset.y, 2.0)) * main_pt.y;
+    vec3 weights = vec3(left.x, middle.x, right.x);
+    return vec4(cubicRow(x, y.x, weights) * left.y
+        + cubicRow(x, y.y, weights) * middle.y
+        + cubicRow(x, y.z, weights) * right.y, 1.0);
 }
 void main() {
     highp vec2 p = vec2(v_pos.x, 1.0 - v_pos.y);

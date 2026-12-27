@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import androidx.core.content.edit
 import android.content.Context
 
 /**
@@ -125,11 +126,11 @@ internal class ChromiumSitePermissionStore(
             return PrefsBacking(
                 read = { sp.getString(it, null) },
                 write = { k, v ->
-                    sp.edit().apply {
+                    sp.edit {
                         if (v == null) remove(k) else putString(k, v)
-                    }.apply()
+                    }
                 },
-                clear = { sp.edit().clear().apply() },
+                clear = { sp.edit { clear() } },
                 readAll = { sp.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap() },
             )
         }

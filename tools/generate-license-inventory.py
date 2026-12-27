@@ -37,7 +37,11 @@ KNOWN_LOCAL_METADATA: dict[str, dict[str, Any]] = {
     },
 }
 
-DEP_LINE_RE = re.compile(r"[+\\]---\s+(?!project\s)([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+):([^\s(]+)(?:\s+->\s+([^\s(]+))?")
+# A requested version can be a rich constraint such as "{prefer 2.1.0} -> 2.5.0".
+DEP_LINE_RE = re.compile(
+    r"[+\\]---\s+(?!project\s)([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+):"
+    r"(\{[^}]+\}|[^\s(]+)(?:\s+->\s+([^\s(]+))?"
+)
 
 
 def find_cargo(explicit: pathlib.Path | None) -> pathlib.Path:
@@ -79,11 +83,15 @@ def resolve_gradle_dependencies(repo_root: pathlib.Path, deps_file: pathlib.Path
             break
         if not in_runtime:
             continue
+        if line.rstrip().endswith(" FAILED"):
+            raise RuntimeError(f"Unresolved release dependency: {line.strip()}")
         m = DEP_LINE_RE.search(line)
         if not m:
             continue
         ga, ver1, ver2 = m.group(1), m.group(2), m.group(3)
         version = ver2 or ver1
+        if version.startswith("{"):
+            raise ValueError(f"Cannot determine selected version: {line.strip()}")
         resolved.add(f"{ga}:{version}")
     if not resolved:
         raise RuntimeError("Parsed 0 coordinates from :app releaseRuntimeClasspath")
@@ -214,21 +222,31 @@ def inspect_cargo_crates(repo_root: pathlib.Path, cargo_exe: pathlib.Path) -> li
     return sorted(crates, key=lambda item: (item["name"], item["version"]))
 
 
-def inspect_data_assets_and_chromium(repo_root: pathlib.Path) -> dict[str, Any]:
-    sha_file = repo_root / "tools" / "local-chromium-repo" / "app" / "miru" / "miru-chromium-engine" / "159.0.8154.33" / "SHA256SUMS"
+def inspect_data_assets_and_chromium(repo_root: pathlib.Path, coords: list[str]) -> dict[str, Any]:
+    prefix = "app.miru:miru-chromium-engine:"
+    versions = [c.removeprefix(prefix) for c in coords if c.startswith(prefix)]
+    if len(versions) != 1 or not re.fullmatch(r"[0-9][0-9A-Za-z._-]*", versions[0]):
+        raise ValueError(f"Expected one resolved Chromium AAR version, found {versions}")
+    version = versions[0]
+    engine = repo_root / "tools/local-chromium-repo/app/miru/miru-chromium-engine" / version
+    aar = engine / f"miru-chromium-engine-{version}.aar"
+    sha_file = engine / "SHA256SUMS"
     patches = sorted(p.name for p in (repo_root / "tools" / "chromium-build" / "patches").glob("*.patch"))
     adblock_assets = sorted(p.name for p in (repo_root / "browser" / "engine-chromium" / "src" / "main" / "assets" / "adblock").glob("*.txt"))
     shader_assets = sorted(p.name for p in (repo_root / "feature" / "superres" / "src" / "main" / "assets" / "anime4k").glob("*.glsl"))
 
-    aar_sha = None
-    if sha_file.is_file():
-        for line in sha_file.read_text(encoding="utf-8").splitlines():
-            if line.endswith(".aar"):
-                aar_sha = line.split()[0]
+    digest = hashlib.sha256()
+    with aar.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    aar_sha = digest.hexdigest()
+    pins = [line.split() for line in sha_file.read_text(encoding="utf-8").splitlines()]
+    if [aar_sha, aar.name] not in pins:
+        raise ValueError(f"Chromium AAR does not match {sha_file}")
 
     return {
         "chromiumEngine": {
-            "version": "159.0.8154.33",
+            "version": version,
             "license": "BSD-3-Clause (plus Chromium third-party notices)",
             "aarSha256": aar_sha,
             "patchFiles": patches,
@@ -256,7 +274,7 @@ def generate_inventory(repo_root: pathlib.Path, deps_file: pathlib.Path | None, 
     coords = resolve_gradle_dependencies(repo_root, deps_file)
     gradle_entries = inspect_gradle_packages(repo_root, coords)
     cargo_entries = inspect_cargo_crates(repo_root, cargo_exe)
-    native_and_assets = inspect_data_assets_and_chromium(repo_root)
+    native_and_assets = inspect_data_assets_and_chromium(repo_root, coords)
 
     cargo_license_counts = dict(sorted(Counter(c["license"] for c in cargo_entries).items()))
     gradle_license_counts = dict(

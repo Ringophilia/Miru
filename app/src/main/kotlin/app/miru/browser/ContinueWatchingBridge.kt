@@ -3,6 +3,7 @@
 package app.miru.browser
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -93,7 +94,7 @@ internal fun rememberContinueWatchingItems(): State<List<ContinueWatchingItem>> 
 }
 
 @Composable
-internal fun rememberVoiceSearchAction(onQuery: (String) -> Unit): (() -> Unit)? {
+internal fun rememberVoiceSearchAction(onUnavailable: () -> Unit, onQuery: (String) -> Unit): (() -> Unit)? {
     val context = LocalContext.current
     val available = remember(context) { VoiceSearchHelper.isAvailable(context) }
     val prompt = stringResource(app.miru.ntp.R.string.ntp_voice_search)
@@ -101,10 +102,13 @@ internal fun rememberVoiceSearchAction(onQuery: (String) -> Unit): (() -> Unit)?
         VoiceSearchHelper.extractQuery(result.resultCode, result.data)?.let(onQuery)
     }
     if (!available) return null
-    return remember(launcher, prompt) {
-        {
-            runCatching { launcher.launch(VoiceSearchHelper.createIntent(prompt)) }
-            Unit
+    return {
+        try {
+            launcher.launch(VoiceSearchHelper.createIntent(prompt))
+        } catch (_: ActivityNotFoundException) {
+            onUnavailable()
+        } catch (_: SecurityException) {
+            onUnavailable()
         }
     }
 }

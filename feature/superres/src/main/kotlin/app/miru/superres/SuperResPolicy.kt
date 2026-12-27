@@ -55,6 +55,8 @@ data class SuperResStatus(
     val consecutiveOverloadedFrames: Int = 0,
     val overloadDetected: Boolean = false,
     val error: String? = null,
+    val filterRuns: Long = 0,
+    val textureBytes: Long = 0,
 ) {
     val overloaded get() = overloadDetected || consecutiveOverloadedFrames >= 30
 }

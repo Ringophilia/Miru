@@ -6,6 +6,8 @@ data class LocalSubtitleCue(val startMs: Long, val endMs: Long, val text: String
 
 /** In-memory only; neither a content URI nor subtitle contents are persisted. */
 class LocalSubtitleDocument(val name: String, cues: List<LocalSubtitleCue>) {
+    private data class TextWindow(val from: Long, val until: Long, val text: String)
+    @Volatile private var window: TextWindow? = null
     val cues = cues.sortedBy { it.startMs }
     private val maximumEnd = LongArray(this.cues.size).also { values ->
         var maximum = 0L
@@ -13,6 +15,9 @@ class LocalSubtitleDocument(val name: String, cues: List<LocalSubtitleCue>) {
     }
 
     fun textAt(positionMs: Long): String {
+        // The text can change only at the next start or a currently visible
+        // cue's end. A backward seek before this window does a fresh lookup.
+        window?.let { if (positionMs >= it.from && positionMs < it.until) return it.text }
         var low = 0
         var high = cues.size
         while(low < high) {
@@ -20,12 +25,22 @@ class LocalSubtitleDocument(val name: String, cues: List<LocalSubtitleCue>) {
             if(cues[middle].startMs <= positionMs) low = middle + 1 else high = middle
         }
         val active = ArrayList<String>()
+        var until = cues.getOrNull(low)?.startMs ?: Long.MAX_VALUE
         var index = low - 1
         while(index >= 0 && maximumEnd[index] > positionMs && active.size < 32) {
             val cue = cues[index--]
-            if(positionMs < cue.endMs) active.add(cue.text)
+            if (positionMs < cue.endMs) {
+                active.add(cue.text)
+                until = minOf(until, cue.endMs)
+            }
         }
-        return active.asReversed().distinct().joinToString("\n").take(8_192)
+        val text = when (active.size) {
+            0 -> ""
+            1 -> active.single().take(8_192)
+            else -> active.asReversed().distinct().joinToString("\n").take(8_192)
+        }
+        window = TextWindow(positionMs, until, text)
+        return text
     }
 }
 

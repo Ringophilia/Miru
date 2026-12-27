@@ -98,7 +98,7 @@ class OfflineDownloadsUiIntegrationTest {
                 // the Snackbar while its Undo action is being touched.
                 compose.onNode(hasSetTextAction()).assertIsNotFocused()
                 compose.onNodeWithText(ordinaryName).performClick()
-                compose.onNodeWithText(context.getString(app.miru.downloads.R.string.download_selected, 2)).assertIsDisplayed()
+                compose.onNodeWithText(context.resources.getQuantityString(app.miru.downloads.R.plurals.download_selected, 2, 2)).assertIsDisplayed()
                 compose.onNode(hasContentDescription(label(app.miru.downloads.R.string.download_delete)) and hasClickAction()).performClick()
                 compose.onNodeWithText(label(app.miru.downloads.R.string.download_delete_offline)).assertIsDisplayed()
                 val undoStartedAt = SystemClock.elapsedRealtime()

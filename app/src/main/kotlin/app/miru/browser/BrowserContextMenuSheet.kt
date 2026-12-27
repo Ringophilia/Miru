@@ -3,12 +3,10 @@
 package app.miru.browser
 
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
-import android.os.PersistableBundle
-import android.os.Build
+import androidx.core.net.toUri
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -53,9 +51,6 @@ fun BrowserContextMenuSheet(
     }
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
     fun message(id: Int) { val text = resources.getString(id); onMessage?.invoke(text) ?: Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
-    fun sensitive(clip: ClipData): ClipData = clip.apply {
-        if(request.isPrivate && Build.VERSION.SDK_INT >= 33) description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
-    }
     fun image(share: Boolean, closeWith: (() -> Unit) -> Unit) {
         if(busy) return
         busy = true
@@ -70,7 +65,7 @@ fun BrowserContextMenuSheet(
                 ensureActive()
                 if(!isCurrent(request)) { message(R.string.context_expired); return@launch }
                 val target = checkNotNull(uri)
-                val clip = sensitive(ClipData.newUri(context.contentResolver, resources.getString(R.string.context_image_label), target))
+                val clip = ClipData.newUri(context.contentResolver, resources.getString(R.string.context_image_label), target).markPrivate(request.isPrivate)
                 stagedImage = target
                 closeWith {
                     if (isCurrent(request)) {
@@ -108,7 +103,7 @@ fun BrowserContextMenuSheet(
             }
         }
         fun copyText(text: String) = action {
-            clipboard.setPrimaryClip(sensitive(ClipData.newPlainText(resources.getString(R.string.context_clipboard_label), text)))
+            clipboard.setPrimaryClip(ClipData.newPlainText(resources.getString(R.string.context_clipboard_label), text).markPrivate(request.isPrivate))
             message(R.string.context_copied)
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -117,7 +112,7 @@ fun BrowserContextMenuSheet(
                 style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             val address = request.linkUrl ?: request.imageUrl ?: request.videoUrl
             address?.let { value ->
-                val uri = Uri.parse(value)
+                val uri = value.toUri()
                 if(uri.scheme == "http" || uri.scheme == "https") Text(uri.host.orEmpty() + uri.path.orEmpty().take(200),
                     Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

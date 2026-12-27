@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import app.miru.common.closeOnDiscard
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -95,7 +96,7 @@ class UploadTreeStagingLease(
     suspend fun copy(source: UploadTreeSource): PreparedUploadFolder {
         check(copying.compareAndSet(false, true)) { "A folder lease can be prepared once" }
         return suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { runCatching { activeInput.get()?.close() } }
+            continuation.invokeOnCancellation { cause -> activeInput.get().closeOnDiscard(cause) }
             try {
                 val copiedRoot = synchronized(lock) {
                     fun checkCurrent() { continuation.context.ensureActive(); check(!closed.get()) { "Folder lease ended" } }
@@ -183,7 +184,7 @@ class UploadTreeStagingLease(
                     checkCurrent()
                     PreparedUploadFolder.validate(stagingRoot, output, payloads, files, bytes)
                 }
-                continuation.resume(copiedRoot) { _, _, _ -> runCatching { close() } }
+                continuation.resume(copiedRoot) { cause, _, _ -> closeOnDiscard(cause) }
             } catch (failure: Throwable) {
                 runCatching { close() }.exceptionOrNull()?.let(failure::addSuppressed)
                 continuation.resumeWithException(failure)
@@ -193,7 +194,7 @@ class UploadTreeStagingLease(
 
     override fun close() {
         closed.set(true)
-        runCatching { activeInput.get()?.close() }
+        activeInput.get().closeOnDiscard()
         synchronized(lock) {
             if (cleaned) return
             validateFolderStagingDirectory(stagingRoot)

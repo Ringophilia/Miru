@@ -122,7 +122,11 @@ class ContextImageProvider : ContentProvider() {
         if(mode != "r") throw FileNotFoundException("Read-only image")
         val entry = ContextImageStore.find(uri) ?: throw FileNotFoundException("Image expired")
         return openPipeHelper(uri, entry.mime, null, entry.bytes) { output, _, _, _, bytes ->
-            runCatching { ParcelFileDescriptor.AutoCloseOutputStream(output).use { it.write(bytes) } }
+            try {
+                ParcelFileDescriptor.AutoCloseOutputStream(output).use { it.write(bytes) }
+            } catch (_: java.io.IOException) {
+                // The receiving app can close its end of the pipe before reading the full image.
+            }
         }
     }
     override fun insert(uri: Uri, values: ContentValues?): Uri = throw UnsupportedOperationException("Read-only image")

@@ -1,16 +1,25 @@
 // Copyright (c) 2026 Ringophilia and xiaomao
 // SPDX-License-Identifier: MPL-2.0
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+use std::hash::Hash;
 
-/// Inverted character n-gram index over lowercased history URLs and titles.
-/// Every query substring of length >= 3 ASCII chars or containing any non-ASCII char
-/// produces a guaranteed superset of matching slot IDs, leaving exact substring verification
-/// free of false negatives for punctuation (`%`, `_`), CJK, or punycode.
+/// URL and title share sorted, unique postings. Single non-ASCII characters also
+/// have postings, so even a short CJK query can use the index.
 #[derive(Default)]
 pub(crate) struct TrigramIndex {
     trigrams: HashMap<[char; 3], Vec<u32>>,
     non_ascii: HashMap<char, Vec<u32>>,
+}
+
+fn trigrams(text: &str) -> impl Iterator<Item = [char; 3]> + '_ {
+    let mut window = ['\0'; 3];
+    text.chars()
+        .map(move |ch| {
+            window = [window[1], window[2], ch];
+            window
+        })
+        .skip(2)
 }
 
 impl TrigramIndex {
@@ -19,85 +28,89 @@ impl TrigramIndex {
         self.non_ascii.clear();
     }
 
-    pub fn add_document(&mut self, doc_id: u32, url_lower: &str, title_lower: &str) {
-        let mut seen_tri = HashSet::new();
-        let mut seen_non_ascii = HashSet::new();
-        for text in [url_lower, title_lower] {
-            if text.is_empty() {
-                continue;
+    pub fn add_document(&mut self, id: u32, url: &str, title: &str) {
+        for text in [url, title] {
+            for tri in trigrams(text) {
+                insert(self.trigrams.entry(tri).or_default(), id);
             }
-            let mut prev2: Option<char> = None;
-            let mut prev1: Option<char> = None;
-            for ch in text.chars() {
-                if !ch.is_ascii() && seen_non_ascii.insert(ch) {
-                    push_unique(&mut self.non_ascii.entry(ch).or_default(), doc_id);
+            if !text.is_ascii() {
+                for ch in text.chars().filter(|ch| !ch.is_ascii()) {
+                    insert(self.non_ascii.entry(ch).or_default(), id);
                 }
-                if let (Some(a), Some(b)) = (prev2, prev1) {
-                    let tri = [a, b, ch];
-                    if seen_tri.insert(tri) {
-                        push_unique(&mut self.trigrams.entry(tri).or_default(), doc_id);
-                    }
-                }
-                prev2 = prev1;
-                prev1 = Some(ch);
             }
         }
     }
 
-    /// Returns `Some(candidates)` narrowed by intersecting n-gram posting lists, or `None` when the
-    /// query is too short (1-2 ASCII chars) and callers should scan live entries directly.
-    pub fn candidate_docs(&self, needle_lower: &str) -> Option<Vec<u32>> {
-        let chars: Vec<char> = needle_lower.chars().collect();
-        let mut lists: Vec<&[u32]> = Vec::new();
-        for &ch in &chars {
-            if !ch.is_ascii() {
-                match self.non_ascii.get(&ch) {
-                    Some(list) if !list.is_empty() => lists.push(list.as_slice()),
-                    _ => return Some(Vec::new()),
-                }
+    pub fn replace_title(&mut self, id: u32, url: &str, old: &str, new: &str) {
+        if old == new {
+            return;
+        }
+        for tri in trigrams(old) {
+            remove(&mut self.trigrams, tri, id);
+        }
+        for ch in old.chars().filter(|ch| !ch.is_ascii()) {
+            remove(&mut self.non_ascii, ch, id);
+        }
+        // A removed title gram may also occur in the URL.
+        self.add_document(id, url, new);
+    }
+
+    /// The rarest required gram is a superset of all exact matches. Borrow it
+    /// without copying or intersecting long posting lists on every keystroke.
+    /// The caller checks the full substring against the current URL and title.
+    pub fn candidate_docs(&self, needle: &str) -> Option<&[u32]> {
+        let mut shortest: Option<&[u32]> = None;
+        let grams = trigrams(needle).map(|tri| self.trigrams.get(&tri));
+        let chars = needle.chars().filter(|ch| !ch.is_ascii()).map(|ch| self.non_ascii.get(&ch));
+        for list in grams.chain(chars) {
+            let Some(list) = list else { return Some(&[]) };
+            if shortest.is_none_or(|best| list.len() < best.len()) {
+                shortest = Some(list);
             }
         }
-        for win in chars.windows(3) {
-            let tri = [win[0], win[1], win[2]];
-            match self.trigrams.get(&tri) {
-                Some(list) if !list.is_empty() => lists.push(list.as_slice()),
-                _ => return Some(Vec::new()),
-            }
-        }
-        if lists.is_empty() {
-            return None;
-        }
-        lists.sort_unstable_by_key(|list| list.len());
-        let mut intersection = lists[0].to_vec();
-        for list in &lists[1..] {
-            intersection = intersect_sorted(&intersection, list);
-            if intersection.is_empty() {
-                break;
-            }
-        }
-        Some(intersection)
+        shortest
     }
 }
 
-fn push_unique(vec: &mut Vec<u32>, id: u32) {
-    if vec.last().copied() != Some(id) {
-        vec.push(id);
+fn insert(ids: &mut Vec<u32>, id: u32) {
+    // New documents arrive in slot order. A title edit can target any slot.
+    match ids.last() {
+        Some(&last) if last == id => {}
+        Some(&last) if last > id => {
+            if let Err(pos) = ids.binary_search(&id) {
+                ids.insert(pos, id);
+            }
+        }
+        _ => ids.push(id),
     }
 }
 
-fn intersect_sorted(a: &[u32], b: &[u32]) -> Vec<u32> {
-    let mut out = Vec::with_capacity(a.len().min(b.len()));
-    let (mut i, mut j) = (0usize, 0usize);
-    while i < a.len() && j < b.len() {
-        match a[i].cmp(&b[j]) {
-            std::cmp::Ordering::Less => i += 1,
-            std::cmp::Ordering::Greater => j += 1,
-            std::cmp::Ordering::Equal => {
-                out.push(a[i]);
-                i += 1;
-                j += 1;
+fn remove<K: Hash + Eq>(map: &mut HashMap<K, Vec<u32>>, key: K, id: u32) {
+    if let Some(ids) = map.get_mut(&key) {
+        if let Ok(pos) = ids.binary_search(&id) {
+            ids.remove(pos);
+            if ids.is_empty() {
+                map.remove(&key);
             }
         }
     }
-    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changing_titles_prunes_old_keys_and_preserves_shared_url_grams() {
+        let mut index = TrigramIndex::default();
+        for id in 0..3 {
+            index.add_document(id, "one", "oneone");
+        }
+        index.replace_title(1, "one", "oneone", "新网址");
+        index.replace_title(1, "one", "新网址", "one");
+        assert_eq!(index.candidate_docs("one"), Some(&[0, 1, 2][..]));
+        assert_eq!(index.candidate_docs("新"), Some(&[][..]));
+        assert!(!index.trigrams.contains_key(&['新', '网', '址']));
+        assert_eq!(index.candidate_docs("on"), None);
+    }
 }

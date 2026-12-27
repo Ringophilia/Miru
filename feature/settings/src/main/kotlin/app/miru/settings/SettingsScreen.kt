@@ -21,12 +21,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import app.miru.design.MiruValueSlider
 import app.miru.common.AccentColor
 import app.miru.design.MiruChoiceDialog
 import app.miru.design.accentPreviewColor
@@ -86,7 +88,7 @@ fun SettingsScreen(
             GroupLabel(R.string.basic)
             SettingRow(stringResource(R.string.search_engine), engineSubtitle(settings)) { dialog = "search" }
             ListItem(
-                headlineContent = { Text(suggestionsLabel) },
+                content = { Text(suggestionsLabel) },
                 supportingContent = {
                     Text(stringResource(if (customSearchActive) R.string.search_suggestions_custom_disabled else R.string.search_suggestions_detail))
                 },
@@ -106,12 +108,12 @@ fun SettingsScreen(
             )
             GroupLabel(R.string.appearance)
             SettingRow(stringResource(R.string.theme), themeName(settings.theme)) { dialog = "theme" }
-            ListItem(headlineContent = { Text(dynamicLabel) }, supportingContent = { Text(stringResource(R.string.dynamic_color_detail)) }, trailingContent = {
+            ListItem(content = { Text(dynamicLabel) }, supportingContent = { Text(stringResource(R.string.dynamic_color_detail)) }, trailingContent = {
                 Switch(checked = usesDynamicColor, onCheckedChange = onDynamicColor, enabled = dynamicAvailable,
                     modifier = Modifier.semantics { contentDescription = dynamicLabel })
             })
             ListItem(
-                headlineContent = { Text(stringResource(R.string.accent_color)) },
+                content = { Text(stringResource(R.string.accent_color)) },
                 supportingContent = { Text(if (usesDynamicColor) stringResource(R.string.accent_dynamic_hint, accentName(settings.accent)) else accentName(settings.accent)) },
                 trailingContent = { Box(Modifier.size(24.dp).background(accentPreviewColor(settings.accent), CircleShape)) },
                 modifier = Modifier.clickable(enabled = !usesDynamicColor) { dialog = "accent" },
@@ -127,7 +129,7 @@ fun SettingsScreen(
                 stringResource(R.string.web_zoom_value, settings.webZoomPercent),
             ) { dialog = "zoom" }
             ListItem(
-                headlineContent = { Text(shortcutsLabel) },
+                content = { Text(shortcutsLabel) },
                 supportingContent = { Text(stringResource(R.string.ntp_show_shortcuts_detail)) },
                 trailingContent = {
                     Switch(
@@ -138,7 +140,7 @@ fun SettingsScreen(
                 },
             )
             ListItem(
-                headlineContent = { Text(continueWatchingLabel) },
+                content = { Text(continueWatchingLabel) },
                 supportingContent = { Text(stringResource(R.string.ntp_show_continue_watching_detail)) },
                 trailingContent = {
                     Switch(
@@ -153,7 +155,7 @@ fun SettingsScreen(
             GroupLabel(R.string.privacy_and_downloads)
             SettingRow(stringResource(R.string.clear_browsing_data), stringResource(R.string.clear_browsing_data_summary), onClearBrowsingData)
             ListItem(
-                headlineContent = { Text(clearOnExitLabel) },
+                content = { Text(clearOnExitLabel) },
                 supportingContent = { Text(stringResource(R.string.clear_on_exit_detail)) },
                 trailingContent = {
                     Switch(
@@ -166,7 +168,7 @@ fun SettingsScreen(
             if (settings.clearDataOnExit) {
                 SettingRow(
                     stringResource(R.string.clear_on_exit_types),
-                    stringResource(R.string.clear_on_exit_types_count, settings.clearOnExitTypes.size),
+                    pluralStringResource(R.plurals.clear_on_exit_types_count, settings.clearOnExitTypes.size, settings.clearOnExitTypes.size),
                 ) { dialog = "exit-types" }
             }
             SettingRow(
@@ -230,7 +232,7 @@ private fun WebZoomDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.web_zoom_value, percent), style = MaterialTheme.typography.titleMedium)
                 val zoomDesc = stringResource(R.string.web_zoom)
-                Slider(
+                MiruValueSlider(
                     value = percent.toFloat(),
                     onValueChange = { value -> percent = ((value / 10f).roundToInt() * 10).coerceIn(50, 200) },
                     valueRange = 50f..200f,
@@ -319,7 +321,7 @@ private fun ClearOnExitTypesDialog(
 @Composable internal fun SettingRow(title: String, value: String, onClick: () -> Unit) =
     SettingRow(title, value, Modifier, onClick)
 @Composable internal fun SettingRow(title: String, value: String, modifier: Modifier, onClick: () -> Unit) {
-    ListItem(headlineContent = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Rounded.ChevronRight, null) }, modifier = modifier.clickable(onClick = onClick))
+    ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Rounded.ChevronRight, null) }, modifier = modifier.clickable(onClick = onClick))
 }
 @Composable internal fun <T> ChoiceDialog(title: String, choices: List<T>, selected: T, name: @Composable (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
     MiruChoiceDialog(title, choices, selected, stringResource(R.string.close), name, onSelect, onDismiss)

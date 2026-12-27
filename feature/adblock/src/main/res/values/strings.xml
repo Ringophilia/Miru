@@ -10,7 +10,9 @@
     <string name="installing">正在准备 uBlock Origin…</string>
     <string name="failed">广告拦截启动失败，请点重试。</string>
     <string name="retry">重试</string>
-    <string name="blocked_on_page">本页已拦截 %1$d 项</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">本页已拦截 %1$d 项</item>
+    </plurals>
     <string name="site_controls">本站广告拦截设置</string>
     <string name="site_controls_detail">打开 uBlock Origin 面板，点击电源按钮可切换本站拦截，刷新后生效。</string>
     <string name="close_and_reload">关闭面板并刷新网页</string>
@@ -24,16 +26,19 @@
     <string name="native_site_toggle_detail">切换后自动刷新当前页面</string>
     <string name="native_element_picker">屏蔽页面元素</string>
     <string name="native_filter_lists">过滤列表与自定义规则</string>
-    <string name="native_total_blocked">累计已拦截 %1$d 项</string>
     <string name="native_engine_summary">原生规则引擎（%1$s）· 启动即就绪</string>
     <string name="native_update_lists">更新过滤列表</string>
-    <string name="native_rule_count">%1$d 条规则</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">%1$d 条规则</item>
+    </plurals>
     <string name="native_no_exceptions">暂无例外网站</string>
     <string name="native_custom_rules">自定义过滤规则</string>
     <string name="native_custom_rule_hint">例如 ||ads.example.com^ 或 example.com##.banner</string>
     <string name="native_add_rule">添加</string>
     <string name="native_remove_rule">移除</string>
-    <string name="native_total_blocked_with_saved">累计已拦截 %1$d 项 · 估算节省约 %2$s 流量</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">累计已拦截 %1$d 项 · 估算节省约 %2$s 流量</item>
+    </plurals>
     <string name="native_blocked_log_title">本页已拦截域名（%1$d）</string>
     <string name="native_blocked_log_expand">展开拦截记录</string>
     <string name="native_blocked_log_collapse">收起拦截记录</string>

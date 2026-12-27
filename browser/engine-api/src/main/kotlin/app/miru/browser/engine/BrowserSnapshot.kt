@@ -13,7 +13,7 @@ data class BrowserSnapshot(
     val ready: Boolean = false,
     val error: String? = null,
 ) {
-    val selectedTab: BrowserTab? get() = tabs.firstOrNull { it.id == selectedTabId }
+    val selectedTab: BrowserTab? = tabs.firstOrNull { it.id == selectedTabId }
 }
 
 data class BrowserTab(

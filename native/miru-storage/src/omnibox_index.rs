@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Ringophilia and xiaomao
 // SPDX-License-Identifier: MPL-2.0
 
-use std::collections::HashMap;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 use std::sync::RwLock;
 
 use serde::{Deserialize, Serialize};
@@ -26,19 +27,26 @@ struct IndexedEntry {
     url_lower: String,
     title_lower: String,
     authority: Option<ParsedHttpAuthority>,
-    host_no_www: String,
 }
 
 impl IndexedEntry {
     fn from_record(record: HistoryRecord) -> Self {
         let authority = parse_http_authority(&record.url);
-        let host_no_www = authority
-            .as_ref()
-            .map(|a| a.host_lower.strip_prefix("www.").unwrap_or(&a.host_lower).to_owned())
-            .unwrap_or_default();
         let url_lower = record.url.to_lowercase();
         let title_lower = record.title.to_lowercase();
-        Self { record, url_lower, title_lower, authority, host_no_www }
+        Self { record, url_lower, title_lower, authority }
+    }
+
+    fn matches(&self, needle: &str) -> bool {
+        needle.is_empty() || self.url_lower.contains(needle) || self.title_lower.contains(needle)
+    }
+
+    fn matches_host_prefix(&self, prefix: &str) -> bool {
+        !prefix.is_empty()
+            && self.authority.as_ref().is_some_and(|a| {
+                a.host_lower.starts_with(prefix)
+                    || a.host_lower.strip_prefix("www.").is_some_and(|host| host.starts_with(prefix))
+            })
     }
 }
 
@@ -54,7 +62,7 @@ struct IndexState {
 
 impl IndexState {
     fn rebuild(&mut self, mut records: Vec<HistoryRecord>) {
-        records.sort_by(|a, b| b.last_visited.cmp(&a.last_visited));
+        records.sort_by_key(|r| Reverse(r.last_visited));
         self.slots.clear();
         self.url_to_slot.clear();
         self.recent_order.clear();
@@ -78,12 +86,20 @@ impl IndexState {
         }
     }
 
+    fn update_title(&mut self, slot_id: u32, title: &str) {
+        let Some(entry) = self.slots[slot_id as usize].as_mut() else { return };
+        if entry.record.title == title {
+            return;
+        }
+        let lower = title.to_lowercase();
+        self.trigrams.replace_title(slot_id, &entry.url_lower, &entry.title_lower, &lower);
+        entry.record.title = title.to_owned();
+        entry.title_lower = lower;
+    }
+
     fn insert_recent(&mut self, slot_id: u32, last_visited: i64) {
-        self.recent_order.retain(|&id| id != slot_id);
         let pos = self.recent_order.partition_point(|&id| {
-            self.slots[id as usize]
-                .as_ref()
-                .is_some_and(|e| e.record.last_visited >= last_visited)
+            self.slots[id as usize].as_ref().is_some_and(|e| e.record.last_visited >= last_visited)
         });
         self.recent_order.insert(pos, slot_id);
     }
@@ -120,17 +136,23 @@ impl OmniboxIndex {
     pub fn record_visit(&self, url: &str, title: &str, now: i64) {
         let Ok(mut guard) = self.state.write() else { return };
         if let Some(&slot_id) = guard.url_to_slot.get(url) {
+            if !title.is_empty() {
+                guard.update_title(slot_id, title);
+            }
             let idx = slot_id as usize;
             if let Some(entry) = guard.slots[idx].as_mut() {
                 entry.record.last_visited = now;
                 entry.record.visit_count = entry.record.visit_count.saturating_add(1);
-                if !title.is_empty() {
-                    entry.record.title = title.to_owned();
-                    entry.title_lower = title.to_lowercase();
+                if guard.recent_order.first() == Some(&slot_id)
+                    && guard.recent_order.get(1).is_none_or(|&id| {
+                        guard.slots[id as usize].as_ref().is_some_and(|e| e.record.last_visited < now)
+                    })
+                {
+                    return;
                 }
-                let url_lower = entry.url_lower.clone();
-                let title_lower = entry.title_lower.clone();
-                guard.trigrams.add_document(slot_id, &url_lower, &title_lower);
+                if let Some(pos) = guard.recent_order.iter().position(|&id| id == slot_id) {
+                    guard.recent_order.remove(pos);
+                }
                 guard.insert_recent(slot_id, now);
             }
             return;
@@ -151,12 +173,7 @@ impl OmniboxIndex {
     pub fn update_title(&self, url: &str, title: &str) {
         let Ok(mut guard) = self.state.write() else { return };
         let Some(&slot_id) = guard.url_to_slot.get(url) else { return };
-        let Some(entry) = guard.slots[slot_id as usize].as_mut() else { return };
-        entry.record.title = title.to_owned();
-        entry.title_lower = title.to_lowercase();
-        let url_lower = entry.url_lower.clone();
-        let title_lower = entry.title_lower.clone();
-        guard.trigrams.add_document(slot_id, &url_lower, &title_lower);
+        guard.update_title(slot_id, title);
     }
 
     pub fn delete_url(&self, url: &str) {
@@ -172,19 +189,15 @@ impl OmniboxIndex {
     pub fn clear_since(&self, since: i64) {
         let Ok(mut guard) = self.state.write() else { return };
         if since <= 0 {
-            guard.slots.clear();
-            guard.url_to_slot.clear();
-            guard.recent_order.clear();
-            guard.trigrams.clear();
-            guard.dead_slots = 0;
+            // Clearing a long history should also release the backing allocations.
+            *guard = IndexState::default();
             return;
         }
         let mut keep_recent = Vec::with_capacity(guard.recent_order.len());
         let recent = std::mem::take(&mut guard.recent_order);
         for slot_id in recent {
-            let remove = guard.slots[slot_id as usize]
-                .as_ref()
-                .is_some_and(|e| e.record.last_visited >= since);
+            let remove =
+                guard.slots[slot_id as usize].as_ref().is_some_and(|e| e.record.last_visited >= since);
             if remove {
                 if let Some(removed) = guard.slots[slot_id as usize].take() {
                     guard.url_to_slot.remove(&removed.record.url);
@@ -201,6 +214,8 @@ impl OmniboxIndex {
     /// Inserts entries with SQLite `CONFLICT_IGNORE` semantics (existing URLs remain unchanged).
     pub fn restore_entries(&self, records: Vec<HistoryRecord>) {
         let Ok(mut guard) = self.state.write() else { return };
+        let batch = records.len() > 1;
+        let mut needs_sort = false;
         for record in records {
             if guard.url_to_slot.contains_key(&record.url) {
                 continue;
@@ -211,7 +226,26 @@ impl OmniboxIndex {
             guard.trigrams.add_document(slot_id, &entry.url_lower, &entry.title_lower);
             guard.url_to_slot.insert(entry.record.url.clone(), slot_id);
             guard.slots.push(Some(entry));
-            guard.insert_recent(slot_id, last_visited);
+            if batch {
+                // SQLite feeds a cold index in descending pages. Such pages
+                // can be appended without sorting all previously loaded rows.
+                if let Some(&last) = guard.recent_order.last() {
+                    needs_sort |= guard.slots[last as usize]
+                        .as_ref()
+                        .is_some_and(|e| e.record.last_visited < last_visited);
+                }
+                guard.recent_order.push(slot_id);
+            } else {
+                guard.insert_recent(slot_id, last_visited);
+            }
+        }
+        if needs_sort {
+            // Undoing a clear can restore thousands of rows. Sort once instead of
+            // shifting the entire live list for every insertion. Ties stay stable.
+            let state = &mut *guard;
+            state
+                .recent_order
+                .sort_by_key(|&id| Reverse(state.slots[id as usize].as_ref().map(|e| e.record.last_visited)));
         }
     }
 
@@ -234,33 +268,28 @@ impl OmniboxIndex {
             return Vec::new();
         }
         let Ok(guard) = self.state.read() else { return Vec::new() };
-        let trimmed = query.trim();
-        if trimmed.is_empty() {
-            return guard
-                .recent_order
-                .iter()
-                .filter_map(|&id| guard.slots[id as usize].as_ref().map(|e| e.record.clone()))
-                .take(limit)
-                .collect();
-        }
-        let needle = trimmed.to_lowercase();
-        let mut hits: Vec<&HistoryRecord> = match guard.trigrams.candidate_docs(&needle) {
-            Some(candidates) => candidates
-                .into_iter()
-                .filter_map(|id| guard.slots.get(id as usize)?.as_ref())
-                .filter(|e| e.url_lower.contains(&needle) || e.title_lower.contains(&needle))
-                .map(|e| &e.record)
-                .collect(),
-            None => guard
-                .recent_order
+        let needle = query.trim().to_lowercase();
+        let candidates = guard.trigrams.candidate_docs(&needle);
+        // Short and common queries can stop as soon as the visible page is full.
+        // Sparse postings are cheaper to scan and order independently.
+        if let Some(ids) = candidates.filter(|ids| ids.len() < guard.recent_order.len() / 4) {
+            let mut hits: Vec<_> = ids
                 .iter()
                 .filter_map(|&id| guard.slots[id as usize].as_ref())
-                .filter(|e| e.url_lower.contains(&needle) || e.title_lower.contains(&needle))
-                .map(|e| &e.record)
-                .collect(),
-        };
-        hits.sort_by(|a, b| b.last_visited.cmp(&a.last_visited));
-        hits.into_iter().take(limit).cloned().collect()
+                .filter(|entry| entry.matches(&needle))
+                .map(|entry| &entry.record)
+                .collect();
+            hits.sort_by_key(|r| Reverse(r.last_visited));
+            return hits.into_iter().take(limit).cloned().collect();
+        }
+        guard
+            .recent_order
+            .iter()
+            .filter_map(|&id| guard.slots[id as usize].as_ref())
+            .filter(|entry| entry.matches(&needle))
+            .take(limit)
+            .map(|entry| entry.record.clone())
+            .collect()
     }
 
     pub fn suggest(&self, query: &str, limit: usize) -> Vec<HistoryRecord> {
@@ -268,64 +297,40 @@ impl OmniboxIndex {
             return Vec::new();
         }
         let Ok(guard) = self.state.read() else { return Vec::new() };
-        let trimmed = query.trim();
-        if trimmed.is_empty() {
-            let mut all: Vec<&IndexedEntry> = guard
-                .recent_order
-                .iter()
-                .filter_map(|&id| guard.slots[id as usize].as_ref())
-                .collect();
-            all.sort_by(|a, b| {
-                b.record
-                    .visit_count
-                    .cmp(&a.record.visit_count)
-                    .then_with(|| b.record.last_visited.cmp(&a.record.last_visited))
-            });
-            return all.into_iter().take(limit).map(|e| e.record.clone()).collect();
-        }
-
-        let needle = trimmed.to_lowercase();
+        let needle = query.trim().to_lowercase();
         let host_prefix = strip_host_prefix(&needle);
-        let mut matches: Vec<(bool, i32, i64, &HistoryRecord)> = match guard.trigrams.candidate_docs(&needle) {
-            Some(candidates) => candidates
-                .into_iter()
-                .filter_map(|id| guard.slots.get(id as usize)?.as_ref())
-                .filter_map(|entry| match_score(entry, &needle, host_prefix))
-                .collect(),
-            None => guard
-                .recent_order
-                .iter()
-                .filter_map(|&id| guard.slots[id as usize].as_ref())
-                .filter_map(|entry| match_score(entry, &needle, host_prefix))
-                .collect(),
-        };
-
-        matches.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)));
-        matches.into_iter().take(limit).map(|m| m.3.clone()).collect()
+        let ids = guard.trigrams.candidate_docs(&needle).unwrap_or(&guard.recent_order);
+        // The least useful visible result is at the root. Preserve the original
+        // order for tied scores without allocating and sorting every match.
+        let mut best = BinaryHeap::with_capacity(limit.min(ids.len()));
+        for (position, &id) in ids.iter().enumerate() {
+            let Some(entry) = guard.slots[id as usize].as_ref() else { continue };
+            if !entry.matches(&needle) {
+                continue;
+            }
+            let rank = Reverse((
+                entry.matches_host_prefix(host_prefix),
+                entry.record.visit_count,
+                entry.record.last_visited,
+                Reverse(position),
+                id,
+            ));
+            if best.len() < limit {
+                best.push(rank);
+            } else if best.peek().is_some_and(|worst| rank < *worst) {
+                *best.peek_mut().unwrap() = rank;
+            }
+        }
+        best.into_sorted_vec()
+            .into_iter()
+            .filter_map(|Reverse((_, _, _, _, id))| guard.slots[id as usize].as_ref())
+            .map(|entry| entry.record.clone())
+            .collect()
     }
-}
-
-fn match_score<'a>(
-    entry: &'a IndexedEntry,
-    needle: &str,
-    host_prefix: &str,
-) -> Option<(bool, i32, i64, &'a HistoryRecord)> {
-    if !entry.url_lower.contains(needle) && !entry.title_lower.contains(needle) {
-        return None;
-    }
-    let prefix_hit = !host_prefix.is_empty()
-        && entry
-            .authority
-            .as_ref()
-            .is_some_and(|a| a.host_lower.starts_with(host_prefix) || entry.host_no_www.starts_with(host_prefix));
-    Some((prefix_hit, entry.record.visit_count, entry.record.last_visited, &entry.record))
 }
 
 fn strip_host_prefix(lower: &str) -> &str {
-    let no_scheme = lower
-        .strip_prefix("https://")
-        .or_else(|| lower.strip_prefix("http://"))
-        .unwrap_or(lower);
+    let no_scheme = lower.strip_prefix("https://").or_else(|| lower.strip_prefix("http://")).unwrap_or(lower);
     no_scheme.strip_prefix("www.").unwrap_or(no_scheme)
 }
 
@@ -333,6 +338,53 @@ fn strip_host_prefix(lower: &str) -> &str {
 mod tests {
     use super::*;
     use std::time::Instant;
+
+    #[test]
+    fn revisits_and_title_changes_keep_each_posting_sorted_and_unique() {
+        let index = OmniboxIndex::new();
+        let a = "https://one.example/";
+        let b = "https://two.example/";
+        index.record_visit(a, "old", 1);
+        index.record_visit(b, "共享标题", 2);
+        index.update_title(a, "共享标题");
+        assert_eq!(index.search("共享标题", 10).len(), 2);
+        for now in 3..10 {
+            index.record_visit(a, "", now);
+            index.update_title(b, "共享标题");
+        }
+        let hits = index.suggest("共享", 10);
+        assert_eq!(hits.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [a, b]);
+        assert_eq!(hits[0].visit_count, 8);
+        assert_eq!(index.search("example", 10).len(), 2);
+        index.update_title(a, "example");
+        index.update_title(a, "new");
+        assert_eq!(index.search("example", 10).len(), 2);
+        assert_eq!(index.search("共享", 10).single_title(), "共享标题");
+    }
+
+    #[test]
+    fn limited_results_keep_ranking_and_tie_order_after_bulk_restore() {
+        let index = OmniboxIndex::new();
+        let records: Vec<_> = (0..500)
+            .map(|i| HistoryRecord {
+                url: format!("https://site{i}.example/"),
+                title: format!("中文标题 {i}"),
+                last_visited: (i * 11) % 37,
+                visit_count: (i % 13) as i32,
+            })
+            .collect();
+        index.restore_entries(records.clone());
+        let mut recent = records.clone();
+        recent.sort_by_key(|r| std::cmp::Reverse(r.last_visited));
+        let mut ranked = records;
+        ranked.sort_by_key(|r| std::cmp::Reverse((r.visit_count, r.last_visited)));
+        for limit in [0, 1, 12, 450, 600] {
+            for q in ["", "s", "site", "中文", "标题"] {
+                assert_eq!(index.search(q, limit), recent[..limit.min(recent.len())], "{q}");
+                assert_eq!(index.suggest(q, limit), ranked[..limit.min(ranked.len())], "{q}");
+            }
+        }
+    }
 
     #[test]
     fn ranks_prefix_hosts_and_supports_cjk_and_wildcard_literals() {
@@ -368,7 +420,10 @@ mod tests {
         let cjk_hits = index.suggest("浏览器", 3);
         assert_eq!(cjk_hits.len(), 1);
         assert_eq!(cjk_hits[0].title, "开源浏览器");
-        assert_eq!(index.search("%", 5).iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), vec!["https://a.test/100%25"]);
+        assert_eq!(
+            index.search("%", 5).iter().map(|r| r.url.as_str()).collect::<Vec<_>>(),
+            vec!["https://a.test/100%25"]
+        );
         assert!(index.search("_", 5).is_empty());
     }
 
@@ -386,13 +441,21 @@ mod tests {
 
         index.restore_entries(vec![
             removed[0].clone(),
-            HistoryRecord { url: "https://b.test/".to_owned(), title: "Duplicate".to_owned(), last_visited: 9999, visit_count: 99 },
+            HistoryRecord {
+                url: "https://b.test/".to_owned(),
+                title: "Duplicate".to_owned(),
+                last_visited: 9999,
+                visit_count: 99,
+            },
         ]);
         assert_eq!(index.search("b.test", 5).single_title(), "Beta");
         assert_eq!(index.search("", 10).len(), 2);
 
         index.clear_since(1_500);
-        assert_eq!(index.search("", 10).into_iter().map(|r| r.url).collect::<Vec<_>>(), vec!["https://a.test/"]);
+        assert_eq!(
+            index.search("", 10).into_iter().map(|r| r.url).collect::<Vec<_>>(),
+            vec!["https://a.test/"]
+        );
     }
 
     #[test]
@@ -403,7 +466,7 @@ mod tests {
                 url: format!("https://site{i}.example.org/page/{i}"),
                 title: format!("Site {i} Title"),
                 last_visited: i as i64,
-                visit_count: (i % 7) as i32 + 1,
+                visit_count: i % 7 + 1,
             })
             .collect();
         index.replace_history(records);

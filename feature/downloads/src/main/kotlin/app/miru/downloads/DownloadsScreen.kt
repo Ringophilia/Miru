@@ -2,20 +2,17 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.downloads
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
@@ -25,14 +22,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.net.toUri
 import app.miru.design.MiruBottomSheet
 import app.miru.design.MiruFilterChip
 import app.miru.design.MiruSearchField
@@ -41,13 +42,15 @@ import app.miru.design.MiruMotion
 import app.miru.design.animationsReduced
 import app.miru.design.withReducedMotionFade
 import app.miru.offline.OfflineCoordinator
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** One list identity for the two download backends; never persists a copied media request. */
-internal class UnifiedDownload(val item: DownloadItem, val offline: Boolean = false, val quality: String? = null, val percent: Float = -1f) {
-    val key: String get() = if(offline) "offline:${item.id}" else "file:${item.id}"
+internal data class UnifiedDownload(val item: DownloadItem, val offline: Boolean = false, val quality: String? = null, val percent: Float = -1f) {
+    val key: String = if(offline) "offline:${item.id}" else "file:${item.id}"
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -59,20 +62,25 @@ fun DownloadsScreen(
     offline: OfflineCoordinator? = null,
     onOpenOffline: (String) -> Unit = {},
 ) {
-    val downloads by coordinator.downloads.collectAsState()
-    val preferences by coordinator.settings.collectAsState()
+    val downloads by coordinator.downloads.collectAsStateWithLifecycle()
+    val preferences by coordinator.settings.collectAsStateWithLifecycle()
     val reducedMotion = animationsReduced()
-    val hidden by coordinator.pendingDeletionIds.collectAsState()
+    val hidden by coordinator.pendingDeletionIds.collectAsStateWithLifecycle()
     val offlineItems = if(offline != null) {
-        val rows by offline.items.collectAsState()
-        rows.map { it.downloadRow() }
+        val rows by offline.items.collectAsStateWithLifecycle()
+        remember(rows) { rows.map { it.downloadRow() } }
     } else emptyList()
     val offlineHidden = if(offline != null) {
-        val ids by offline.pendingDeletionIds.collectAsState()
+        val ids by offline.pendingDeletionIds.collectAsStateWithLifecycle()
         ids
     } else emptySet()
-    val rows = (downloads.map { UnifiedDownload(it) } + offlineItems).sortedByDescending { it.item.createdAt }
-        .filter { row -> row.item.id !in if(row.offline) offlineHidden else hidden }
+    val rows = remember(downloads, offlineItems, hidden, offlineHidden) {
+        buildList {
+            downloads.forEach { if (it.id !in hidden) add(UnifiedDownload(it)) }
+            offlineItems.forEach { if (it.item.id !in offlineHidden) add(it) }
+            sortByDescending { it.item.createdAt }
+        }
+    }
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -89,12 +97,24 @@ fun DownloadsScreen(
     val deleted = stringResource(R.string.download_deleted)
     val undo = stringResource(R.string.download_undo)
     val linkCopied = stringResource(R.string.download_link_copied)
-    val filtered = rows.filter { row ->
-        val item = row.item
-        (category == DownloadCategory.ALL || item.category == category) &&
-            (item.fileName.contains(query, true) || (!row.offline && item.url.contains(query, true)))
+    val filter = query.trim()
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    val locale = LocalConfiguration.current.locales[0]
+    val groups = remember(rows, filter, category, zone, today, locale) {
+        val dates = DownloadDateBoundaries(zone, today, locale)
+        rows.asSequence().filter { row ->
+            val item = row.item
+            (category == DownloadCategory.ALL || item.category == category) &&
+                (filter.isEmpty() || item.fileName.contains(filter, true) || (!row.offline && item.url.contains(filter, true)))
+        }.groupBy { dates.group(it.item.createdAt) }
     }
-    LaunchedEffect(rows.map { it.key }) { selected = selected.intersect(rows.map { it.key }.toSet()) }
+    val allScroll = rememberLazyListState()
+    val scroll = if (filter.isEmpty() && category == DownloadCategory.ALL) allScroll
+        else key(category, filter) { rememberLazyListState() }
+    LaunchedEffect(rows) {
+        if (selected.isNotEmpty()) selected = selected.intersect(rows.mapTo(mutableSetOf()) { it.key })
+    }
     fun delete(target: List<UnifiedDownload>, files: Boolean) {
         focusManager.clearFocus()
         val startedAt = SystemClock.elapsedRealtime()
@@ -145,11 +165,19 @@ fun DownloadsScreen(
     fun open(row: UnifiedDownload) { if(row.offline) onOpenOffline(row.item.id) else coordinator.open(row.item) }
     BackHandler(enabled = settingsVisible) { settingsVisible = false }
     if(settingsVisible) { DownloadSettingsScreen(coordinator) { settingsVisible = false }; return }
-    BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
+    val goBack = {
+        focusManager.clearFocus()
+        when {
+            selected.isNotEmpty() -> selected = emptySet()
+            query.isNotEmpty() -> query = ""
+            else -> onBack()
+        }
+    }
+    BackHandler(enabled = selected.isNotEmpty() || query.isNotEmpty(), onBack = goBack)
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(if(selected.isEmpty()) stringResource(R.string.downloads_title) else stringResource(R.string.download_selected, selected.size)) },
-            navigationIcon = { IconButton(onClick = { if(selected.isEmpty()) onBack() else selected = emptySet() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.download_back)) } },
+            title = { Text(if(selected.isEmpty()) stringResource(R.string.downloads_title) else pluralStringResource(R.plurals.download_selected, selected.size, selected.size)) },
+            navigationIcon = { IconButton(onClick = goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.download_back)) } },
             actions = {
                 if(selected.isNotEmpty()) {
                     val selectedRows = rows.filter { it.key in selected }
@@ -191,19 +219,22 @@ fun DownloadsScreen(
                 }
             }
             DownloadStorageBar(coordinator, offline)
-            if(filtered.isEmpty()) Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            if(groups.isEmpty()) Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Outlined.Download, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(16.dp)); Text(stringResource(if(query.isEmpty() && category == DownloadCategory.ALL) R.string.download_empty else R.string.download_no_results))
-            } else LazyColumn(Modifier.weight(1f)) {
+                Spacer(Modifier.height(16.dp)); Text(stringResource(if(filter.isEmpty() && category == DownloadCategory.ALL) R.string.download_empty else R.string.download_no_results))
+            } else LazyColumn(Modifier.weight(1f), state = scroll) {
                 val fadeSpec = tween<Float>(if (reducedMotion) MiruMotion.short2 else MiruMotion.medium1, easing = MiruMotion.standard)
                 val placeSpec = if (reducedMotion) null else tween<androidx.compose.ui.unit.IntOffset>(MiruMotion.medium1, easing = MiruMotion.standard)
-                filtered.groupBy { DownloadLogic.dateGroup(it.item.createdAt) }.forEach { (group, grouped) ->
-                    item(key = "date-${group.name}") {
+                groups.forEach { (group, grouped) ->
+                    item(key = "date-${group.name}", contentType = "date") {
                         Text(dateGroupLabel(group), Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
-                    items(grouped, key = { it.key }) { row ->
+                    items(grouped, key = { it.key }, contentType = { "download" }) { row ->
                         val item = row.item
-                        val hasProgress = item.status in setOf("running", "paused", "waiting_network", "queued")
+                        val hasProgress = when (item.status) {
+                            "running", "paused", "waiting_network", "queued" -> true
+                            else -> false
+                        }
                         val completed = item.status == "completed"
                         val progress = if (item.totalBytes > 0) item.downloadedBytes.toFloat() / item.totalBytes else row.percent / 100f
                         val completion = remember(row.key) { Animatable(if (completed) 1f else 0f) }
@@ -214,25 +245,40 @@ fun DownloadsScreen(
                             } else completion.snapTo(0f)
                         }
                         var menu by remember(row.key) { mutableStateOf(false) }
-                        val swipe = rememberSwipeToDismissBoxState(confirmValueChange = { value ->
-                            if(value == SwipeToDismissBoxValue.EndToStart) requestDelete(listOf(row))
-                            false
-                        })
+                        val swipe = rememberSwipeToDismissBoxState()
+                        val askToDelete by rememberUpdatedState { requestDelete(listOf(row)) }
+                        // Progress updates must not retrigger a dismissal while the row is returning.
+                        val onDismiss = remember(swipe) {
+                            { direction: SwipeToDismissBoxValue ->
+                                if (direction == SwipeToDismissBoxValue.EndToStart) {
+                                    scope.launch { swipe.reset() }
+                                    askToDelete()
+                                }
+                            }
+                        }
                         SwipeToDismissBox(
                             state = swipe,
                             enableDismissFromStartToEnd = false,
+                            gesturesEnabled = selected.isEmpty(),
+                            onDismiss = onDismiss,
                             modifier = Modifier.animateItem(fadeInSpec = fadeSpec, placementSpec = placeSpec, fadeOutSpec = fadeSpec),
                             backgroundContent = {
-                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(24.dp), contentAlignment = Alignment.CenterEnd) {
-                                Icon(Icons.Outlined.Delete, stringResource(R.string.download_delete), tint = MaterialTheme.colorScheme.onErrorContainer)
-                            }
-                        }) {
+                                if (swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                                    Box(
+                                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(24.dp),
+                                        contentAlignment = Alignment.CenterEnd,
+                                    ) {
+                                        Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                                    }
+                                }
+                            },
+                        ) {
                             ListItem(
                                 modifier = Modifier.testTag(if(row.offline) "offline_download_${item.id}" else "file_download_${item.id}").combinedClickable(
                                     onClick = { if(selected.isNotEmpty()) selected = if(row.key in selected) selected - row.key else selected + row.key else if(item.status == "completed") open(row) else menu = true },
                                     onLongClick = { focusManager.clearFocus(); selected = selected + row.key },
                                 ),
-                                headlineContent = { Text(item.fileName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                                content = { Text(item.fileName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = {
                                     Column {
                                         if(row.offline) Text(stringResource(R.string.download_offline_quality, row.quality.orEmpty()), style = MaterialTheme.typography.bodySmall)
@@ -326,17 +372,23 @@ fun DownloadsScreen(
 @Composable
 fun DownloadConfirmSheet(request:DownloadRequest,onDismiss:()->Unit,onConfirm:(DownloadRequest)->Unit) {
     val context=LocalContext.current
-    val defaults by DownloadCoordinator.get(context).settings.collectAsState()
+    val defaults by DownloadCoordinator.get(context).settings.collectAsStateWithLifecycle()
     var name by remember(request){mutableStateOf(DownloadLogic.fileName(null,request.fileName?:request.url,request.mimeType))}
     var directory by remember(request){mutableStateOf(request.directoryUri?:defaults.directoryUri)}
     LaunchedEffect(defaults.directoryUri){if(directory==null)directory=defaults.directoryUri}
-    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()){uri->if(uri!=null){runCatching{context.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)};directory=uri.toString()}}
     MiruBottomSheet(onDismissRequest = onDismiss) { closeWith ->
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.download_confirm_title),style=MaterialTheme.typography.titleLarge)
             OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true,label={Text(stringResource(R.string.download_filename))})
             Text(if(request.contentLength>=0)formatDownloadBytes(request.contentLength)else stringResource(R.string.download_unknown_size),style=MaterialTheme.typography.bodyMedium)
-            TextButton(onClick={picker.launch(directory?.let(Uri::parse))}) { Icon(Icons.Outlined.FolderOpen,null);Spacer(Modifier.width(8.dp));Text(if(directory==null)stringResource(R.string.download_default_folder)else Uri.parse(directory).lastPathSegment.orEmpty()) }
+            DownloadFolderPicker(directory, onSelected = { directory = it }) { open ->
+                TextButton(onClick = open) {
+                    Icon(Icons.Outlined.FolderOpen, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(directory?.toUri()?.lastPathSegment
+                        .orEmpty().ifBlank { stringResource(R.string.download_default_folder) })
+                }
+            }
             if(Build.VERSION.SDK_INT<29&&directory==null)Text(stringResource(R.string.download_choose_folder_required),color=MaterialTheme.colorScheme.error)
             if(request.isPrivate)Text(stringResource(R.string.download_private_warning),style=MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

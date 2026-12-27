@@ -36,11 +36,17 @@ internal interface DownloadDao {
     @Query("SELECT * FROM downloads ORDER BY createdAt DESC") fun observe(): Flow<List<DownloadEntity>>
     @Query("SELECT * FROM downloads WHERE id=:id") suspend fun get(id: String): DownloadEntity?
     @Query("SELECT * FROM downloads WHERE status IN ('queued','running','waiting_network') ORDER BY createdAt") suspend fun pending(): List<DownloadEntity>
+    @Query("SELECT EXISTS(SELECT 1 FROM downloads WHERE status IN ('queued','running','waiting_network'))") suspend fun hasPending(): Boolean
     @Query("SELECT * FROM download_segments WHERE downloadId=:id ORDER BY `index`") suspend fun segments(id: String): List<DownloadSegment>
     @Upsert suspend fun put(entity: DownloadEntity)
     @Upsert suspend fun putSegments(segments: List<DownloadSegment>)
     @Query("UPDATE download_segments SET downloaded=:bytes WHERE downloadId=:id AND `index`=:index") suspend fun segmentProgress(id: String, index: Int, bytes: Long)
     @Query("UPDATE downloads SET downloadedBytes=(SELECT COALESCE(SUM(downloaded),0) FROM download_segments WHERE downloadId=:id) WHERE id=:id") suspend fun sumProgress(id: String)
+    @Transaction
+    suspend fun checkpoint(id: String, index: Int, bytes: Long) {
+        segmentProgress(id, index, bytes)
+        sumProgress(id)
+    }
     @Query("UPDATE downloads SET status=:status,error=:error WHERE id=:id") suspend fun status(id: String, status: String, error: String? = null)
     @Query("UPDATE downloads SET fileName=:name,userNamed=1 WHERE id=:id") suspend fun rename(id:String,name:String)
     @Query("UPDATE downloads SET downloadedBytes=:bytes WHERE id=:id") suspend fun streamProgress(id:String,bytes:Long)

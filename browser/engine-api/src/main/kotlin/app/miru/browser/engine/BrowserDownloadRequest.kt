@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import app.miru.common.closeOnDiscard
 import app.miru.data.BrowsingDataType
 import java.io.Closeable
 import java.io.InputStream
@@ -17,7 +18,7 @@ data class BrowserDownloadRequest(
     val isPrivate: Boolean,
     val bodyStream: InputStream? = null,
 ) : Closeable {
-    override fun close() { runCatching { bodyStream?.close() } }
+    override fun close() = bodyStream.closeOnDiscard()
 }
 
 /** Engine-owned browsing data categories cleared through [BrowserEngineController.clearBrowsingData]. */

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.miru.browser.engine.BrowserTab
 import app.miru.browser.engine.NEW_TAB_URL
 import app.miru.design.MiruMotion
 import app.miru.design.withReducedMotionFade
@@ -44,7 +45,7 @@ private data class TabFlight(val tab: TabItem, val card: Rect?, val newPage: Boo
 @Composable
 internal fun TabTrayMotion(
     visible: Boolean,
-    tabs: List<TabItem>,
+    browserTabs: List<BrowserTab>,
     selected: String?,
     incognito: Boolean,
     reducedMotion: Boolean,
@@ -62,6 +63,10 @@ internal fun TabTrayMotion(
     var mounted by remember { mutableStateOf(visible) }
     var flight by remember { mutableStateOf<TabFlight?>(null) }
     var clicked by remember { mutableStateOf<TabFlight?>(null) }
+    if (!visible && !mounted) return
+    val tabs = remember(browserTabs) {
+        browserTabs.map { TabItem(it.id, it.title, it.url, it.isPrivate, it.thumbnail, it.icon) }
+    }
     val selectedTab = tabs.firstOrNull { it.id == selected && it.incognito == incognito }
 
     LaunchedEffect(visible, reducedMotion) {
@@ -96,8 +101,6 @@ internal fun TabTrayMotion(
             bounds.clear()
         }
     }
-    if (!visible && !mounted) return
-
     val moving = flight?.takeIf { !reducedMotion && it.tab.incognito == incognito && it.card != null }
     Box(Modifier.fillMaxSize()) {
         TabsTray(

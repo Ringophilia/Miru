@@ -1,10 +1,53 @@
 # Verified compressed-entry reuse for release APKs
 
-This standalone Java helper avoids recompressing unchanged Gecko native libraries
-after an application-only change. It builds a **new unsigned, not yet aligned APK**
+This standalone Java helper can reuse compressed native libraries across
+application-only changes. It builds a **new unsigned, not yet aligned APK**
 from the current AGP APK, using a completed optimized APK as a representation cache.
 There is no Gradle wiring, Android build, SDK tool patch, compression, signing,
 device access, downloading of runtime assets, or change to application payloads.
+
+## Chromium ARM64 Release
+
+Use `-NativeOnly` with `tools/optimize-release.ps1` to replace **only smaller
+Deflate streams for JNI libraries** under `lib/<abi>/*.so`. The release build
+extracts these at install time. The DEX, shader, license and startup data streams
+stay byte-identical to the AGP build. The wrapper refuses to publish if the new
+signed file is not smaller. Without this switch the existing reuse policy applies.
+
+Run from the repository root after `:app:assembleRelease`. Set `$zipflingerJar`
+to the pinned 9.1.1 dependency below. Supply the same signing identity as the AGP
+build via `$keystore`, `$aliasName` and the two password environment variables.
+Use a fresh output filename. The SDK's `-z` pass can take several minutes.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$toolsDir = Join-Path $env:ANDROID_HOME 'build-tools/37.0.0'
+$stock = (Resolve-Path 'app/build/outputs/apk/release/app-release.apk').Path
+$stockHash = (Get-FileHash $stock -Algorithm SHA256).Hash
+$cache = Join-Path ([IO.Path]::GetTempPath()) ("miru-" + [guid]::NewGuid() + ".zip")
+$folder = New-Item -ItemType Directory -Force 'app/build/outputs/apk/compactRelease'
+$output = Join-Path $folder.FullName 'Miru-2.0.0-beta.1-arm64.apk'
+try {
+    & "$toolsDir/zipalign.exe" -z -P 16 4 $stock $cache
+    if ($LASTEXITCODE) { throw 'SDK recompression failed' }
+    $cacheHash = (Get-FileHash $cache -Algorithm SHA256).Hash
+    ./tools/optimize-release.ps1 -NativeOnly `
+        -CurrentApk $stock -CurrentSha256 $stockHash -CacheApk $cache -CacheSha256 $cacheHash `
+        -ZipflingerJar $zipflingerJar -JdkHome $env:JAVA_HOME -BuildToolsDirectory $toolsDir `
+        -PythonExecutable python -KeyStorePath $keystore -KeyAlias $aliasName `
+        -StorePasswordEnvName MIRU_STORE_PASSWORD -KeyPasswordEnvName MIRU_KEY_PASSWORD `
+        -OutputApk $output
+    python tools/verify-release-apk.py --apk $output --compare-dex $stock --report "$output.audit.json"
+    if ($LASTEXITCODE) { throw 'ARM64 audit failed' }
+} finally {
+    if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -Force }
+}
+```
+
+The intermediate ZIP is only a source of compressed streams. Install the
+signed APK after verification. A previous optimized APK can also serve as the
+cache by supplying its complete SHA-256 instead of generating the temporary ZIP.
+Only libraries matching the current build can be reused.
 
 ## Fixed official API contract
 

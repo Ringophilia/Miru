@@ -213,6 +213,51 @@ class MediaIntegrationTest {
         }
     }
 
+    @Test fun repeatedPausedSavesKeepTheTimestampAndUndoCannotOverwriteNewerPlayback() {
+        MediaOrigin(instrumentation.context).use { origin ->
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+            val page = "${origin.url}/progress-test"
+            val url = "${origin.url}/fixture.mp4"
+            val key = PlaybackPolicy.progressKey(page, url)
+            val dao = PlaybackHistory.get(context).progress()
+            val request = PlaybackRequest(
+                url, "Paused progress", pageUrl = page,
+                headers = mapOf("Cookie" to "miru_media=fixture", "Referer" to "${origin.url}/page"),
+            )
+            lateinit var controller: PlayerController
+            instrumentation.runOnMainSync { controller = PlayerController(context, request, scope, {}) }
+            try {
+                waitFor { controller.state.value.ready }
+                instrumentation.runOnMainSync {
+                    controller.pause()
+                    controller.seek(16_000)
+                    controller.save()
+                }
+                waitFor { runBlocking { dao.get(key)?.position == 16_000L } }
+                val original = requireNotNull(runBlocking { dao.get(key) })
+                instrumentation.runOnMainSync {
+                    controller.save()
+                    controller.pause()
+                }
+                runBlocking {
+                    val removed = requireNotNull(PlaybackData.removeContinueWatching(context, key))
+                    assertEquals(original, removed)
+                    val newer = original.copy(position = 20_000L, updatedAt = original.updatedAt + 1_000)
+                    dao.put(newer)
+                    PlaybackData.restoreContinueWatching(context, removed)
+                    assertEquals(newer, dao.get(key))
+                }
+            } finally {
+                instrumentation.runOnMainSync { controller.release() }
+                scope.cancel()
+                runBlocking {
+                    PlaybackData.removeContinueWatching(context, key)
+                    PlaybackData.purgeContinueWatchingThumbnail(context, key)
+                }
+            }
+        }
+    }
+
     @Test fun redirectToAnotherOriginDropsCookieAndAuthorization() {
         MediaOrigin(instrumentation.context).use { target -> MediaOrigin(instrumentation.context, "${target.url}/fixture.mp4").use { origin ->
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -263,7 +308,7 @@ class MediaIntegrationTest {
                 compose.onNodeWithText(context.getString(app.miru.player.R.string.player_megabytes, 512)).performClick()
                 waitFor { runBlocking { repository.settings.first() }.cacheMb == 512 && PlaybackCache.limitBytes() == 512 * 1024L * 1024 }
                 compose.onNodeWithText(context.getString(app.miru.player.R.string.player_double_tap)).performScrollTo().performClick()
-                compose.onNodeWithText(context.getString(app.miru.player.R.string.player_seconds, 15)).performClick()
+                compose.onNodeWithText(context.resources.getQuantityString(app.miru.player.R.plurals.player_seconds, 15, 15)).performClick()
                 compose.onNodeWithText(context.getString(app.miru.player.R.string.player_hold)).performScrollTo().performClick()
                 compose.onNodeWithText("3.0x").performClick()
                 waitFor { runBlocking { repository.settings.first() }.let { it.doubleTapSeconds == 15 && it.holdSpeed == 3f } }

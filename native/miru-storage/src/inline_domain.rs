@@ -47,10 +47,8 @@ pub(crate) fn parse_http_authority(url: &str) -> Option<ParsedHttpAuthority> {
         let after = &stripped[close + 1..];
         let port = if after.is_empty() {
             None
-        } else if let Some(port_str) = after.strip_prefix(':') {
-            Some(port_str.parse::<u16>().ok()?)
         } else {
-            return None;
+            Some(after.strip_prefix(':')?.parse::<u16>().ok()?)
         };
         (format!("[{}]", ipv6.to_ascii_lowercase()), port)
     } else {
@@ -102,26 +100,24 @@ pub(crate) fn match_authority(
     } else {
         parsed.host_lower.as_str()
     };
-    let port_suffix = match parsed.port {
-        Some(p) => format!(":{p}"),
-        None => String::new(),
-    };
-    let display = format!("{display_host}{port_suffix}");
-    if display.len() <= prefix.len()
-        || !display
+    // The prefix contains only ASCII domain characters, never a port delimiter.
+    // Reject non-matches before allocating anything, including on a full scan.
+    if (display_host.len() == prefix.len() && parsed.port.is_none())
+        || !display_host
             .as_bytes()
             .get(..prefix.len())
             .is_some_and(|b| b.eq_ignore_ascii_case(prefix.as_bytes()))
     {
         return None;
     }
+    let port_suffix = parsed.port.map(|p| format!(":{p}")).unwrap_or_default();
     let origin_scheme = if scheme.is_empty() {
         format!("{}://", parsed.scheme_lower)
     } else {
         scheme.to_owned()
     };
     Some(InlineDomainMatch {
-        text: format!("{scheme}{prefix}{}", &display[prefix.len()..]),
+        text: format!("{scheme}{prefix}{}{port_suffix}", &display_host[prefix.len()..]),
         url: format!("{origin_scheme}{}{port_suffix}", parsed.host_lower),
     })
 }

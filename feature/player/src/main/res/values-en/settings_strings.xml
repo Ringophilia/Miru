@@ -5,7 +5,10 @@
     <string name="player_cache_limit">Playback cache limit</string>
     <string name="player_prebuffer">Prebuffer duration</string>
     <string name="player_megabytes">%1$d MB</string>
-    <string name="player_seconds">%1$d seconds</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
     <string name="player_buffer_detail">Buffer settings apply when a video is next opened. On metered networks with system Data Saver enabled, prebuffering is limited to 30 seconds.</string>
     <string name="player_cache_used">Playback cache used</string>
     <string name="player_clear_progress">Playback progress</string>

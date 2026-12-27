@@ -8,6 +8,7 @@ param(
     [string]$Selector,
     [Parameter(Mandatory)][ValidateRange(1,100000)][int]$Expected,
     [switch]$App,
+    [switch]$IsolatedApp,
     [switch]$Routine,
     [hashtable]$InstrumentationArguments = @{},
     [string]$Device = 'emulator-5554',
@@ -28,13 +29,18 @@ if(-not $Adb) {
 if(-not (Test-Path -LiteralPath $Adb -PathType Leaf)) { throw 'ADB executable not found; pass -Adb or set ANDROID_HOME' }
 $miruBuildResult = Get-Content -LiteralPath (Join-Path $miruBuild 'result.json') -Raw | ConvertFrom-Json
 if(-not $miruBuildResult.success) { throw 'Refusing artifacts from an unsuccessful build' }
+$miruAppId = if ($IsolatedApp) { 'app.miru.browser.validation' } else { 'app.miru.browser' }
+if ($IsolatedApp -and !$App) { throw 'Use -App with -IsolatedApp' }
+if ($App -and ($IsolatedApp -or $miruBuildResult.applicationId) -and $miruBuildResult.applicationId -cne $miruAppId) {
+    throw 'The snapshot package differs from the requested validation profile. No APK was installed.'
+}
 New-Item -ItemType Directory -Path $miruRun | Out-Null
 Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $miruRun 'runner.ps1')
 $miruProcess = Get-Process -Id $PID
 $miruLease = Join-Path $miruBuild ('.active-validation-' + $PID + '-' + [guid]::NewGuid().ToString('N') + '.json')
 [ordered]@{pid=$PID;processStartTicks=$miruProcess.StartTime.ToUniversalTime().Ticks;run=$miruRun} |
     ConvertTo-Json | Set-Content -LiteralPath $miruLease -Encoding utf8
-$miruTestPackage = if($App) { 'app.miru.browser.test' } else { 'app.miru.player.test' }
+$miruTestPackage = if($App) { "$miruAppId.test" } else { 'app.miru.player.test' }
 $miruNames = if($App) { @('main.apk','app-test.apk') } else { @('player-test.apk') }
 $miruApks = @()
 $miruStarted = Get-Date
@@ -56,7 +62,7 @@ try {
         $miruApks += $record
         & $Adb -s $Device install -r @miruUserArgs $apk *> (Join-Path $miruRun "install-$name.log")
         if($LASTEXITCODE -ne 0) { throw "Installation failed: $name" }
-        $package = if($name -eq 'main.apk') { 'app.miru.browser' } else { $miruTestPackage }
+        $package = if($name -eq 'main.apk') { $miruAppId } else { $miruTestPackage }
         $paths = @(& $Adb -s $Device shell pm path @miruUserArgs $package)
         if($LASTEXITCODE -ne 0 -or $paths.Count -ne 1 -or $paths[0] -notmatch '^package:/') { throw "Expected one installed base APK: $package" }
         $pulled = Join-Path $miruPullDirectory $name
@@ -98,7 +104,16 @@ try {
     $passed = @($codes | Where-Object { $_ -eq 0 }).Count
     $bad = @($codes | Where-Object { $_ -lt 0 })
     $ok = $raw -match "(?m)^OK \($Expected tests?\)\s*$"
-    if($exitCode -eq 0) {
+    if ($IsolatedApp -and $exitCode -eq 0) {
+        # On a personal phone retain only this isolated app's log, never the whole device log.
+        $uidLine = & $Adb -s $Device shell pm list packages -U @miruUserArgs $miruAppId |
+            Where-Object { $_ -match "^package:$([regex]::Escape($miruAppId))\s+uid:\d+\s*$" } | Select-Object -First 1
+        if ($uidLine -match 'uid:(\d+)') {
+            & $Adb -s $Device logcat -d -v threadtime -t 6000 "--uid=$($Matches[1])" *> (Join-Path $miruRun 'logcat.log')
+        } else {
+            'No isolated app UID found. Skipped logcat.' | Set-Content -LiteralPath (Join-Path $miruRun 'logcat.log')
+        }
+    } elseif($exitCode -eq 0) {
         & $Adb -s $Device logcat -d -v threadtime -t 6000 *> (Join-Path $miruRun 'logcat.log')
     } else {
         "Skipped post-run logcat after instrumentation transport exit $exitCode; retain any live capture separately." |

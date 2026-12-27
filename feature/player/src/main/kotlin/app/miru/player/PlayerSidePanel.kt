@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -89,20 +88,14 @@ internal fun PlayerSidePanel(
             },
             modifier = Modifier.align(Alignment.CenterEnd),
         ) {
+            // Surface blocks touches to the video behind the panel. Consuming every
+            // remaining pointer change here also cancels taps and drags in its children.
             Surface(
                 modifier = Modifier
                     .widthIn(max = 360.dp)
                     .fillMaxWidth(0.85f)
                     .fillMaxHeight()
-                    .testTag("player_side_panel")
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                event.changes.forEach { if (!it.isConsumed) it.consume() }
-                            }
-                        }
-                    },
+                    .testTag("player_side_panel"),
                 color = Color(0xEB14141B),
                 contentColor = Color.White,
             ) {

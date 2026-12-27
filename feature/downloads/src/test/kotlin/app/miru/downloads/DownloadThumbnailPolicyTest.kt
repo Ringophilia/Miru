@@ -24,5 +24,8 @@ class DownloadThumbnailPolicyTest {
         assertEquals(1, DownloadThumbnailPolicy.computeSampleSize(150, 150, 96))
         assertEquals(2, DownloadThumbnailPolicy.computeSampleSize(256, 256, 96))
         assertEquals(8, DownloadThumbnailPolicy.computeSampleSize(1024, 768, 96))
+        assertEquals(64, DownloadThumbnailPolicy.computeSampleSize(8192, 32, 96))
+        assertEquals(64, DownloadThumbnailPolicy.computeSampleSize(32, 8192, 96))
+        assertEquals(1 shl 30, DownloadThumbnailPolicy.computeSampleSize(Int.MAX_VALUE, 1, 1))
     }
 }

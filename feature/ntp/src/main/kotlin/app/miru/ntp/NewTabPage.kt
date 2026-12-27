@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,10 +64,14 @@ fun NewTabPage(
 ) {
     val context = LocalContext.current
     val repository = remember(context.applicationContext) { ShortcutsRepository(context.applicationContext) }
-    val shortcuts by repository.shortcuts.collectAsState(initial = repository.defaults)
+    // Don't start favicon requests for the default grid while saved shortcuts
+    // are still loading, or subscribe to regular shortcuts in private mode.
+    val shortcuts = if (!incognito && showShortcuts) {
+        repository.shortcuts.collectAsState(initial = null).value
+    } else null
     val scope = rememberCoroutineScope()
-    var editorVisible by remember { mutableStateOf(false) }
-    var editedShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var editorVisible by remember(incognito) { mutableStateOf(false) }
+    var editedShortcut by remember(incognito) { mutableStateOf<Shortcut?>(null) }
     val removedMessage = stringResource(R.string.ntp_shortcut_removed)
     val undoLabel = stringResource(R.string.ntp_undo)
     val saveFailedMessage = stringResource(R.string.ntp_shortcut_save_failed)
@@ -96,21 +101,32 @@ fun NewTabPage(
     }
     Surface(modifier.fillMaxSize().then(if (editing) Modifier.clearAndSetSemantics {} else Modifier), color = MaterialTheme.colorScheme.surface) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val topSpace = maxHeight * 0.16f
+            val shortScreen = maxHeight < 420.dp
+            val topSpace = if (shortScreen) 12.dp else (maxHeight * 0.16f).coerceAtLeast(32.dp)
+            val sidePadding = if (maxWidth < 336.dp) 16.dp else 24.dp
+            val available = (maxWidth - sidePadding * 2).coerceAtLeast(48.dp)
+            val wideGrid = shortScreen && available >= 568.dp
+            val columns = if (wideGrid) 8 else ((available + 8.dp) / 56.dp).toInt().coerceIn(1, 4)
+            val gridWidth = minOf(available, if (wideGrid) 760.dp else 400.dp)
+            val desired = if (wideGrid || LocalDensity.current.fontScale > 1.1f) 88.dp else 64.dp
+            val tileWidth = ((gridWidth - 8.dp * (columns - 1)) / columns).coerceIn(48.dp, desired)
+            val spacing = if (columns > 1 && gridWidth - tileWidth * columns < 8.dp * (columns + 1)) {
+                Arrangement.SpaceBetween
+            } else Arrangement.SpaceEvenly
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = sidePadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(Modifier.height(topSpace.coerceAtLeast(32.dp)))
+                Spacer(Modifier.height(topSpace))
                 Column(outgoing, horizontalAlignment = Alignment.CenterHorizontally) {
                     if (incognito) {
-                        Icon(Icons.Outlined.VisibilityOff, stringResource(R.string.ntp_incognito_title), Modifier.size(64.dp))
-                        Spacer(Modifier.height(16.dp))
+                        Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(if (shortScreen) 40.dp else 64.dp))
+                        Spacer(Modifier.height(if (shortScreen) 8.dp else 16.dp))
                         Text(stringResource(R.string.ntp_incognito_title), style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(if (shortScreen) 8.dp else 16.dp))
                         Text(
                             stringResource(R.string.ntp_incognito_description),
-                            modifier = Modifier.widthIn(max = 360.dp),
+                            modifier = Modifier.widthIn(max = if (shortScreen) 480.dp else 360.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -124,7 +140,7 @@ fun NewTabPage(
                         )
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(if (shortScreen) 12.dp else 24.dp))
                 Surface(
                     modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().height(52.dp)
                         .onGloballyPositioned { coordinates ->
@@ -166,18 +182,24 @@ fun NewTabPage(
                         }
                     }
                 }
-                if (!incognito && showShortcuts) {
-                    Spacer(Modifier.height(28.dp))
-                    Column(outgoing.widthIn(max = 400.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        val entries = shortcuts.map { it as Shortcut? } + if (shortcuts.size < 8) listOf(null) else emptyList()
-                        entries.chunked(4).forEach { row ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                if (shortcuts != null) {
+                    Spacer(Modifier.height(if (shortScreen) 16.dp else 28.dp))
+                    Column(outgoing.width(gridWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        val rows = remember(shortcuts, columns) {
+                            buildList<Shortcut?> {
+                                addAll(shortcuts)
+                                if (shortcuts.size < 8) add(null)
+                            }.chunked(columns)
+                        }
+                        rows.forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = spacing) {
                                 row.forEach { shortcut ->
                                     if (shortcut == null) {
-                                        ShortcutTile(null, onClick = { snackbar.currentSnackbarData?.dismiss(); editedShortcut = null; editorVisible = true })
+                                        ShortcutTile(null, tileWidth, onClick = { snackbar.currentSnackbarData?.dismiss(); editedShortcut = null; editorVisible = true })
                                     } else {
                                         ShortcutTile(
                                             shortcut,
+                                            tileWidth,
                                             onClick = { onOpenUrl(shortcut.url) },
                                             onOpenNewTab = { onOpenInNewTab(shortcut.url) },
                                             onOpenIncognito = { onOpenInIncognito(shortcut.url) },
@@ -204,12 +226,12 @@ fun NewTabPage(
                                         )
                                     }
                                 }
-                                repeat(4 - row.size) { Spacer(Modifier.width(64.dp)) }
+                                repeat(columns - row.size) { Spacer(Modifier.width(tileWidth)) }
                             }
                         }
                     }
                 }
-                if (!incognito && continueWatching.isNotEmpty()) {
+                if (!incognito && (!showShortcuts || shortcuts != null) && continueWatching.isNotEmpty()) {
                     Spacer(Modifier.height(24.dp))
                     ContinueWatchingSection(
                         items = continueWatching,
@@ -227,17 +249,18 @@ fun NewTabPage(
 @Composable
 private fun ShortcutTile(
     shortcut: Shortcut?,
+    width: Dp,
     onClick: () -> Unit,
     onOpenNewTab: () -> Unit = {},
     onOpenIncognito: () -> Unit = {},
     onEdit: () -> Unit = {},
     onRemove: () -> Unit = {},
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember(shortcut?.id) { mutableStateOf(false) }
     val editLabel = stringResource(R.string.ntp_shortcut_edit)
     Box {
         Column(
-            Modifier.width(64.dp).heightIn(min = 80.dp)
+            Modifier.width(width).heightIn(min = 80.dp)
                 .combinedClickable(onClick = onClick, role = Role.Button, onLongClickLabel = editLabel,
                     onLongClick = if (shortcut == null) null else { { menuOpen = true } })
                 .padding(vertical = 4.dp),

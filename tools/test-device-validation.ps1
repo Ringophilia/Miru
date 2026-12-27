@@ -44,6 +44,18 @@ $miruOriginalEnvironment = @{}
 foreach($name in $miruEnvironmentNames) { $miruOriginalEnvironment[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 $miruChecks = @()
 try {
+    # A normal snapshot must be rejected before touching ADB when a phone profile is requested.
+    $guardCalls = Join-Path $miruBuild 'wrong-profile-calls.txt'
+    $env:MIRU_VALIDATION_MOCK_CALLS = $guardCalls
+    try {
+        & (Join-Path $PSScriptRoot 'run-device-validation.ps1') -BuildName $miruBuildName -RunName "disk-cleanup-mock-wrong-profile-$miruId" `
+            -App -IsolatedApp -Selector 'fixture#oneTest' -Expected 1 -Adb $miruMock
+        throw 'A non-isolated snapshot was accepted'
+    } catch {
+        if ($_.Exception.Message -notlike '*snapshot package differs*') { throw }
+    }
+    if (Test-Path -LiteralPath $guardCalls) { throw 'Profile mismatch must be checked before any ADB call' }
+    $miruChecks += 'PASS: a normal or unlabelled snapshot cannot be used for the isolated phone profile'
     foreach($mode in @('success','success-user','bad-pull','bad-count','transport-lost')) {
         $succeeds = $mode -like 'success*'
         $runName = "disk-cleanup-mock-$mode-$miruId"

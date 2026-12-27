@@ -25,7 +25,8 @@ class ChromiumPhaseC3Batch1UnitTest {
             ChromiumSessionStore.SavedTabState("tab-a", "https://example.com/", "Example", desktopMode = false),
             ChromiumSessionStore.SavedTabState("tab-b", "https://miru.test/", "Miru", desktopMode = true),
         )
-        store.save(saved, selectedNormalTabId = "tab-b")
+        assertTrue(store.enqueue(saved, selectedTabId = "tab-b"))
+        store.flush()
         val loaded = store.load()
         assertNotNull(loaded)
         assertEquals("tab-b", loaded!!.selectedTabId)
@@ -48,6 +49,41 @@ class ChromiumPhaseC3Batch1UnitTest {
         assertEquals("closed-11", poppedIds.first())
         assertEquals("closed-2", poppedIds.last())
         assertNull(store.popUndoBatch())
+    }
+
+    @Test
+    fun pendingSessionKeepsOnlyTheLatestOrderAndNeverPersistsPrivateSelection() {
+        val file = File(tempFolder.root, "queued.json")
+        val store = ChromiumSessionStore(file)
+        val a = ChromiumSessionStore.SavedTabState("a", "https://a.example/", "A", false)
+        val b = ChromiumSessionStore.SavedTabState("b", "https://b.example/", "B", false)
+        val privateTab = a.copy(id = "secret", url = "https://secret.example/", isPrivate = true)
+        assertTrue(store.enqueue(listOf(a, b), "a"))
+        assertTrue(!store.enqueue(listOf(b, a), "b"))
+        assertTrue(!store.enqueue(listOf(b, privateTab, a), privateTab.id))
+        assertTrue(!file.exists())
+        store.flush()
+        assertEquals(listOf(b, a), store.load()?.tabs)
+        assertNull(store.load()?.selectedTabId)
+        assertTrue(!file.readText().contains("secret"))
+        assertTrue(store.enqueue(listOf(a), "a"))
+        store.flush()
+        store.flush()
+        assertEquals(listOf(a), store.load()?.tabs)
+        assertEquals("a", store.load()?.selectedTabId)
+    }
+
+    @Test
+    fun deferredUndoHistorySurvivesRecloseButNeverEntersTheDiskSnapshot() {
+        val tab = ChromiumTabRecord("id", isPrivate = false, url = "https://b.example/")
+        val saved = tab.sessionState().copy(
+            historyUrls = listOf("https://a.example/", "https://b.example/"),
+            historyTitles = listOf("A", "B"),
+            historyIndex = 1,
+        )
+        tab.pendingRestore = saved
+        assertEquals(saved, tab.toSavedState())
+        assertTrue(tab.sessionState().historyUrls.isEmpty())
     }
 
     @Test

@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser
 
+import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import android.os.PersistableBundle
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPasteGo
@@ -20,6 +22,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.miru.common.SearchQueryExtractor
 
+internal fun ClipData.markPrivate(isPrivate: Boolean): ClipData = apply {
+    if (isPrivate && Build.VERSION.SDK_INT >= 33) {
+        description.extras = (description.extras ?: PersistableBundle()).apply {
+            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+    }
+}
+
 /**
  * Safely reads a single copied http(s) URL from the system clipboard when the user focuses the
  * omnibox, skipping sensitive clips (Android 13+ password/OTP clips) and never transmitting clipboard
@@ -28,8 +38,7 @@ import app.miru.common.SearchQueryExtractor
 internal object ClipboardLinkReader {
     fun readUrlOrNull(context: Context, currentPageUrl: String?): String? {
         val manager = context.getSystemService(ClipboardManager::class.java) ?: return null
-        if (!manager.hasPrimaryClip()) return null
-        val desc = manager.primaryClipDescription ?: return null
+        val desc = try { manager.primaryClipDescription } catch (_: SecurityException) { null } ?: return null
         if (!desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) &&
             !desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
         ) {
@@ -40,9 +49,16 @@ internal object ClipboardLinkReader {
         ) {
             return null
         }
-        val text = runCatching {
-            manager.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-        }.getOrNull()
+        val text = try {
+            val clip = manager.primaryClip ?: return null
+            // The clipboard can change between reading the description and the actual entry.
+            if (Build.VERSION.SDK_INT >= 33 &&
+                clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
+            ) return null
+            clip.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        } catch (_: SecurityException) {
+            return null
+        }
         val candidate = SearchQueryExtractor.extractClipboardUrl(text) ?: return null
         return candidate.takeUnless { it.equals(currentPageUrl?.trim(), ignoreCase = true) }
     }
@@ -56,7 +72,7 @@ internal fun ClipboardSuggestionRow(
     onFill: (String) -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(stringResource(R.string.suggest_clipboard_link), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        content = { Text(stringResource(R.string.suggest_clipboard_link), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(url.removePrefix("https://").removePrefix("http://"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingContent = { Icon(Icons.Outlined.ContentPasteGo, null) },
         trailingContent = { IconButton(onClick = { onFill(url) }) { Icon(Icons.Rounded.NorthWest, fillLabel) } },

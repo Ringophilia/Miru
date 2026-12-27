@@ -3,15 +3,18 @@
 
 package app.miru.browser
 
+import app.miru.common.closeOnDiscard
 import android.app.SearchManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.app.role.RoleManager
+import android.content.ClipData
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -34,7 +37,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,15 +45,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.NorthWest
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,7 +59,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -101,15 +96,9 @@ import app.miru.offline.OfflineSelection
 import app.miru.offline.OfflineSource
 import app.miru.common.AddressResolver
 import app.miru.common.AddressTarget
-import app.miru.common.SearchEngine
 import app.miru.common.SearchQueryExtractor
-import app.miru.common.InlineDomainCompletion
-import app.miru.common.SearchSuggestionPolicy
-import app.miru.browser.engine.SearchSuggestionClient
 import app.miru.data.Bookmark
 import app.miru.data.BrowserSettings
-import app.miru.data.BrowsingLibrary
-import app.miru.data.HistoryEntry
 import app.miru.data.ToolbarPosition
 import app.miru.design.MiruMotion
 import app.miru.design.MiruBottomSheet
@@ -130,17 +119,22 @@ import app.miru.settings.AboutScreen
 import app.miru.settings.SettingsScreen
 import app.miru.settings.ClearBrowsingDataScreen
 import app.miru.settings.SiteSettingsScreen
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import app.miru.data.BrowsingDataClearRequest
 import app.miru.data.BrowsingDataRange
-import app.miru.tabs.TabItem
 import app.miru.toolbar.MiruToolbar
 import app.miru.toolbar.ToolbarState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val container get() = (application as MiruApplication).container
@@ -260,12 +254,17 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     val snapshot by controller.state.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = BrowserSettings())
     val downloadSettings by downloads.settings.collectAsStateWithLifecycle()
-    val downloadItems by downloads.downloads.collectAsStateWithLifecycle()
-    val offlineItems by container.offline.items.collectAsStateWithLifecycle()
+    // The browser only shows a count. Keep byte-by-byte updates in Downloads.
+    val activeDownloads by remember(container) {
+        fun active(status: String) = status == "queued" || status == "running" || status == "waiting_network"
+        combine(
+            downloads.downloads.map { rows -> rows.count { active(it.status) } }.distinctUntilChanged(),
+            container.offline.items.map { rows -> rows.count { active(it.status) } }.distinctUntilChanged(),
+        ) { files, videos -> files + videos }.flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val adblock by controller.adblock.collectAsStateWithLifecycle()
     val nativeAdblock by controller.nativeAdblock.collectAsStateWithLifecycle()
     val adblockPopup by controller.adblockPopup.collectAsStateWithLifecycle()
-    val mediaByTab by controller.media.collectAsStateWithLifecycle()
     val contextMenu by controller.contextMenus.state.collectAsStateWithLifecycle()
     val sitePermissionPrompt by controller.permissions.prompt.collectAsStateWithLifecycle()
     val runtimePermissionRequest by controller.permissions.runtimeRequest.collectAsStateWithLifecycle()
@@ -294,11 +293,8 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     var findQuery by remember { mutableStateOf("") }
     var input by remember { mutableStateOf("") }
     var inputComposing by remember { mutableStateOf(false) }
-    val addressHistory by produceState(HistoryMatches("",emptyList()),input,editing,tab?.id) {
-        value=HistoryMatches(input,if(editing && input.isNotBlank())library.history.suggest(input,limit=12) else emptyList())
-    }
-    val currentAddressHistory=addressHistory.takeIf { it.query==input && editing }?.items.orEmpty()
-    val inlineAddress=remember(input,currentAddressHistory) { InlineDomainCompletion.find(input,currentAddressHistory.map { it.url }) }
+    val matches = if (editing && !inputComposing) addressHistory(library, tab?.id, input) else null
+    val inlineAddress = matches?.inline
     var siteInfo by remember { mutableStateOf(false) }
     var certificateTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(tab?.id, tab?.certificate?.sha256) {
@@ -319,7 +315,11 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     var offlinePreparation by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val hintedPages = remember { mutableMapOf<String, String>() }
     val automaticPages = container.automaticMediaPages
-    val pageMedia = mediaByTab[tab?.id].orEmpty()
+    val mediaByTab = controller.media.collectAsStateWithLifecycle()
+    val pageMedia by remember(mediaByTab, tab?.id) {
+        val id = tab?.id
+        derivedStateOf(structuralEqualityPolicy()) { mediaByTab.value[id].orEmpty() }
+    }
     val webFullScreen = tab?.fullScreen == true && route == Route.BROWSER && !tabsVisible && !editing
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var downloadQueue by remember { mutableStateOf(emptyList<DownloadRequest>()) }
@@ -328,9 +328,10 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     val isPrivate = if (tabsVisible) privateGroup else tab?.isPrivate == true
     val webPage = tab != null && tab.url != NEW_TAB_URL
     val pageUrl = tab?.url.orEmpty()
-    val videoCount = if (webPage) pageMedia.count {
-        it.playableVideo && it.pageUrl.substringBefore('#') == pageUrl.substringBefore('#')
-    } else 0
+    val videoCount = remember(pageMedia, pageUrl) {
+        val document = pageUrl.substringBefore('#')
+        if (webPage) pageMedia.count { it.playableVideo && it.pageUrl.substringBefore('#') == document } else 0
+    }
     val bookmarked by remember(pageUrl, webPage) { if (webPage) library.bookmarks.isBookmarked(pageUrl) else flowOf(false) }.collectAsState(initial = false)
     val reducedMotion = animationsReduced()
     val focusMotion = remember { Animatable(0f) }
@@ -355,7 +356,6 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     val closedMessage = stringResource(R.string.closed_tab)
     val closedNamedMessage = stringResource(R.string.closed_tab_named)
     val closedAllMessage = stringResource(R.string.closed_all_tabs)
-    val closedTabsCountMessage = stringResource(R.string.closed_tabs_count)
     val bookmarkAdded = stringResource(R.string.bookmark_added)
     val bookmarkRemoved = stringResource(R.string.bookmark_removed)
     val editLabel = stringResource(R.string.edit)
@@ -366,8 +366,6 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     val mediaFailed = stringResource(R.string.media_handoff_failed)
     val offlineFailed = stringResource(R.string.offline_failed)
     val offlineUnavailable = stringResource(R.string.offline_unavailable)
-    val activeDownloads = downloadItems.count { it.status in setOf("queued", "running", "waiting_network") } +
-        offlineItems.count { it.status in setOf("queued", "running", "waiting_network") }
     var downloadStart by remember { mutableIntStateOf(0) }
     var downloadArrival by remember { mutableIntStateOf(0) }
     var keepDownloadDot by remember { mutableStateOf(false) }
@@ -398,14 +396,13 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
         version = adblock.version.orEmpty(),
         pageNeedsReload = adblock.pageNeedsReload,
     )
-    var addToHomeTab by remember { mutableStateOf<app.miru.browser.engine.BrowserTab?>(null) }
+    var addToHomeTab by remember { mutableStateOf<BrowserTab?>(null) }
     val addToHomeUnsupported = stringResource(R.string.add_to_home_unsupported)
-    val continueWatchingItems by rememberContinueWatchingItems()
     val continueWatchingRemoved = stringResource(app.miru.ntp.R.string.ntp_continue_watching_removed)
     val menuActions = setOf(MenuAction.NEW_TAB, MenuAction.NEW_PRIVATE_TAB, MenuAction.HISTORY, MenuAction.BOOKMARKS, MenuAction.DOWNLOADS, MenuAction.ADBLOCK, MenuAction.SETTINGS) +
         (if(webPage) {
             setOf(MenuAction.FORWARD, MenuAction.BOOKMARK, MenuAction.DOWNLOAD, MenuAction.PAGE_INFO, MenuAction.RELOAD, MenuAction.SHARE, MenuAction.DESKTOP_SITE) +
-                (if(HomeScreenShortcuts.isPinEligible(pageUrl, tab?.isPrivate == true)) setOf(MenuAction.ADD_TO_HOME) else emptySet()) +
+                (if(HomeScreenShortcuts.isPinEligible(pageUrl, tab.isPrivate)) setOf(MenuAction.ADD_TO_HOME) else emptySet()) +
                 if(snapshot.ready) setOf(MenuAction.FIND_IN_PAGE) else emptySet()
         } else emptySet()) +
         if (settings.clearDataOnExit) setOf(MenuAction.QUIT) else emptySet()
@@ -482,9 +479,10 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             }
         }
     }
-    LaunchedEffect(snapshot.tabs.map { it.id }) {
-        val ids = snapshot.tabs.map { it.id }.toSet()
-        hintedPages.keys.retainAll(ids); automaticPages.keys.retainAll(ids)
+    val tabIds = remember(snapshot.tabs) { snapshot.tabs.mapTo(mutableSetOf()) { it.id } }
+    LaunchedEffect(tabIds) {
+        hintedPages.keys.retainAll(tabIds)
+        automaticPages.keys.retainAll(tabIds)
     }
     LaunchedEffect(tab?.id, tab?.url, tab?.loading) {
         if(tab?.loading == true) { hintedPages.remove(tab.id); automaticPages.remove(tab.id) }
@@ -501,7 +499,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     fun navigate(value: String, newTab: Boolean = false) {
         when(val target = AddressResolver.resolve(value, settings.searchEngine, settings.customSearchUrl)) {
             is AddressTarget.Web -> {
-                val path = android.net.Uri.parse(target.url).path.orEmpty().lowercase()
+                val path = target.url.toUri().path.orEmpty().lowercase()
                 if(listOf(".m3u8", ".mp4", ".mpd").any(path::endsWith)) {
                     mediaAddress = target.url to newTab; editing = false
                     return
@@ -523,7 +521,11 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             AddressTarget.Unsupported -> showMessage(unsupported)
         }
     }
-    val voiceSearchAction = rememberVoiceSearchAction { spoken -> navigate(spoken) }
+    val actionFailed = stringResource(R.string.context_action_failed)
+    val voiceSearchAction = rememberVoiceSearchAction(
+        onUnavailable = { showMessage(actionFailed) },
+        onQuery = { spoken -> navigate(spoken) },
+    )
     fun openInNewTab(url: String, private: Boolean) {
         controller.newTab(url, private)
         route = Route.BROWSER; tabsVisible = false
@@ -586,12 +588,15 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             scope.launch { if (snackbars.showWithAction(downloadStarted, viewLabel)) route = Route.DOWNLOADS }
-        } catch (failure: Exception) { runCatching { request.bodyStream?.close() }; showMessage(downloadFailed) }
+        } catch (failure: Exception) {
+            request.bodyStream.closeOnDiscard(failure)
+            showMessage(downloadFailed)
+        }
     }
     fun requestDownload(request: DownloadRequest) {
         if (downloadSettings.askBeforeDownload) {
             if(downloadQueue.size < 16) downloadQueue = downloadQueue + request
-            else { runCatching { request.bodyStream?.close() }; showMessage(downloadFailed) }
+            else { request.close(); showMessage(downloadFailed) }
         } else enqueueDownload(request)
     }
     fun cancelOfflinePreparation() {
@@ -636,7 +641,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
     }
     LaunchedEffect(tab?.id, tab?.url, route) {
         val owner = offlineOwner
-        if(owner != null && (owner.first != tab?.id || owner.second != tab?.url || route != Route.BROWSER)) cancelOfflinePreparation()
+        if(owner != null && (owner.first != tab?.id || owner.second != tab.url || route != Route.BROWSER)) cancelOfflinePreparation()
     }
     fun openAdblockDashboard(exceptions: Boolean = false) {
         adblockPanel = false
@@ -675,7 +680,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
         if(snackbars.showWithAction(popupBlockedMessage, popupAlwaysAllow)) controller.prompts.allowPopup(popup.token)
         else controller.prompts.dismissPopup(popup.token)
     }
-    DisposableEffect(Unit) { onDispose { downloadQueue.forEach { runCatching { it.bodyStream?.close() } } } }
+    DisposableEffect(Unit) { onDispose { downloadQueue.forEach(DownloadRequest::close) } }
     LaunchedEffect(finding, findQuery, tab?.id) { if(finding) { delay(150); controller.findAll(findQuery) } else controller.clearFind() }
     val privateDownloadDialog = offlineSelection?.source?.isPrivate == true || pendingDownload?.isPrivate == true
     val secureWindow = tab?.isPrivate == true || isPrivate || privateDownloadDialog
@@ -693,7 +698,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             adblockPopup != null -> { controller.closeAdblockPopup(); controller.reload() }
             adblockPanel -> adblockPanel = false
             offlineBusy || offlineSelection != null -> cancelOfflinePreparation()
-            pendingDownload != null -> { runCatching { pendingDownload.bodyStream?.close() }; downloadQueue = downloadQueue.drop(1) }
+            pendingDownload != null -> { pendingDownload.close(); downloadQueue = downloadQueue.drop(1) }
             siteInfo -> siteInfo = false
             editing -> editing = false
             finding -> finding = false
@@ -720,7 +725,8 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 Box(Modifier.fillMaxSize().then(if (route != Route.BROWSER || tabsVisible) Modifier.clearAndSetSemantics { } else Modifier)) {
                     val toolbarBadge = adblock.takeIf { it.badgeTabId == tab?.id }
                     val toolbarState = ToolbarState(url = tab?.url.orEmpty(), title = tab?.title.orEmpty(), editing = editing, input = input, inlineAddress = inlineAddress?.text, inlineDestination = inlineAddress?.url, tabCount = snapshot.tabs.count { it.isPrivate == (tab?.isPrivate == true) }, loading = tab?.loading == true, progress = tab?.progress ?: 0, incognito = tab?.isPrivate == true, adblockAvailable = adblock.installed, blockedCount = toolbarBadge?.blockedCount ?: 0, secure = tab?.secure == true, downloading = activeDownloads > 0 && (!downloadInFlight || keepDownloadDot), adblockNeedsReload = toolbarBadge?.pageNeedsReload == true, mediaCount = videoCount, tabId = tab?.id, customSearchUrl = settings.customSearchUrl.orEmpty())
-                    val clipboard = LocalClipboardManager.current
+                    val clipboard = LocalClipboard.current
+                    val clipboardLabel = stringResource(R.string.context_clipboard_label)
                     val linkCopied = stringResource(app.miru.toolbar.R.string.toolbar_link_copied)
                     val toolbar: @Composable () -> Unit = {
                         Box {
@@ -742,8 +748,16 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                 downloadArrival = downloadArrival,
                                 onCopyUrl = {
                                     tab?.url?.takeIf { it != NEW_TAB_URL }?.let { url ->
-                                        clipboard.setText(AnnotatedString(url))
-                                        showMessage(linkCopied)
+                                        val link = ClipData.newPlainText(clipboardLabel, url)
+                                            .markPrivate(tab.isPrivate)
+                                        scope.launch {
+                                            try {
+                                                clipboard.setClipEntry(ClipEntry(link))
+                                                showMessage(linkCopied)
+                                            } catch (_: SecurityException) {
+                                                showMessage(actionFailed)
+                                            }
+                                        }
                                     }
                                 },
                                 onPasteAndGo = { pasted -> navigate(pasted) },
@@ -804,7 +818,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                         }
                     }
                     BrowserViewport(controller = controller,
-                        webContent = webPage && snapshot.error == null && tab?.crashed != true,
+                        webContent = webPage && snapshot.error == null && !tab.crashed,
                         toolbarAtBottom = toolbarAtBottom,
                         toolbarVisible = !webFullScreen && (!bottomToolbar || editing || toolbarAtBottom),
                         forceToolbarVisible = editing || finding || menuVisible || tabsVisible || downloadInFlight || route != Route.BROWSER ||
@@ -833,7 +847,9 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                     incognito = tab?.isPrivate == true, onSearch = { editAddress(fromHome = true) },
                                     onOpenUrl = { navigate(it) }, snackbar = snackbars, editing = editing,
                                     showShortcuts = settings.ntpShowShortcuts,
-                                    continueWatching = if (tab?.isPrivate == true || !settings.ntpShowContinueWatching) emptyList() else continueWatchingItems,
+                                    continueWatching = if (tab?.isPrivate == true || !settings.ntpShowContinueWatching) {
+                                        emptyList()
+                                    } else rememberContinueWatchingItems().value,
                                     onContinueWatchingClick = { item ->
                                         if (item.offlineId.isNotBlank()) openOffline(item.offlineId)
                                         else if (item.pageUrl.isNotBlank()) navigate(item.pageUrl)
@@ -868,9 +884,10 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                 onlineEnabled = settings.searchSuggestions && !inputComposing,
                                 isPrivate = tab?.isPrivate == true,
                                 client = container.searchSuggestions,
-                                history = currentAddressHistory,
+                                history = matches?.items.orEmpty(),
                                 library = library,
-                                tabs = snapshot.tabs.filter { it.url != NEW_TAB_URL && it.id != tab?.id && it.isPrivate == (tab?.isPrivate == true) },
+                                tabs = snapshot.tabs,
+                                selectedTabId = tab?.id,
                                 onNavigate = { navigate(it) },
                                 onSwitchTab = { controller.selectTab(it); editing = false },
                                 onFill = { inputComposing=false;input = it },
@@ -947,7 +964,9 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                             )
                             Route.PLAYER_SETTINGS -> PlayerSettingsScreen(container.playerPreferences, snackbars, onBack = { route = Route.SETTINGS })
                             Route.ABOUT -> {
-                                val crashSummary = remember(route) { LocalCrashLogs.summary(context) }
+                                val crashCount by produceState<Int?>(null, context) {
+                                    value = withContext(Dispatchers.IO) { LocalCrashLogs.summary(context).count }
+                                }
                                 AboutScreen(
                                     versionName = BuildConfig.VERSION_NAME,
                                     onBack = { route = Route.SETTINGS },
@@ -955,7 +974,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                                     adblockVersion = adblock.version.takeIf { adblock.installed },
                                     nativeAdblock = adblock.nativeControlsAvailable,
                                     engineVersion = EngineBootstrap.ENGINE_VERSION,
-                                    crashLogCount = crashSummary.count,
+                                    crashLogCount = crashCount,
                                     buildDiagnosticsText = {
                                         LocalCrashLogs.buildExportText(
                                             context = context,
@@ -979,7 +998,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     onArrival = { if (downloadStart == it) downloadArrival = it },
                 )
                 TabTrayMotion(
-                    visible = tabsVisible, tabs = snapshot.tabs.map { TabItem(it.id, it.title, it.url, it.isPrivate, thumbnail = it.thumbnail, icon = it.icon) },
+                    visible = tabsVisible, browserTabs = snapshot.tabs,
                     selected = snapshot.selectedTabId, incognito = privateGroup, reducedMotion = reducedMotion,
                     onIncognitoChanged = { privateGroup = it }, onSelect = { controller.selectTab(it); tabsVisible = false },
                     onClose = ::closeTab, onNewTab = {
@@ -992,7 +1011,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     }, onCloseTabs = { ids ->
                         if (ids.isNotEmpty()) {
                             controller.closeTabs(ids)
-                            val message = if (ids.size == 1) closedMessage else closedTabsCountMessage.format(ids.size)
+                            val message = context.resources.getQuantityString(R.plurals.closed_tabs_count, ids.size, ids.size)
                             scope.launch { if (snackbars.showUndo(message, undoLabel)) controller.undoClose() }
                         }
                     }, onMoveTab = controller::moveTab, onDismiss = { tabsVisible = false },
@@ -1030,7 +1049,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     scope.launch {
                         val private = !newTab && tab?.isPrivate == true
                         val headers = controller.headersForMediaUrl(url, private)
-                        context.startActivity(PlaybackRequests.intent(context, PlaybackRequest(url, android.net.Uri.parse(url).lastPathSegment.orEmpty(), headers = headers, isPrivate = private)))
+                        context.startActivity(PlaybackRequests.intent(context, PlaybackRequest(url, url.toUri().lastPathSegment.orEmpty(), headers = headers, isPrivate = private)))
                     }
                 }) { Text(stringResource(app.miru.media.R.string.media_play)) } },
                 dismissButton = { TextButton(onClick = { mediaAddress = null; if(newTab) controller.newTab(url) else controller.navigate(url); route = Route.BROWSER; tabsVisible = false }) { Text(stringResource(R.string.media_open_web)) } },
@@ -1174,7 +1193,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 DownloadConfirmSheet(request,
                     onDismiss = {
                         if (downloadQueue.firstOrNull() === request) {
-                            runCatching { request.bodyStream?.close() }
+                            request.close()
                             downloadQueue = downloadQueue.drop(1)
                         }
                     },
@@ -1217,118 +1236,6 @@ private fun routeTransition(
     val exit = fadeOut(tween(MiruMotion.medium2, easing = MiruMotion.emphasized)) +
         slideOutHorizontally(tween(MiruMotion.medium2, easing = MiruMotion.emphasized)) { -direction * horizontalTravel }
     return enter togetherWith exit
-}
-
-private data class HistoryMatches(val query: String,val items: List<HistoryEntry>)
-private data class OnlineMatches(val query: String,val engine: SearchEngine,val items: List<String>)
-
-@Composable private fun Suggestions(
-    input: String,
-    engine: SearchEngine,
-    customSearchUrl: String,
-    clipboardUrl: String?,
-    onlineEnabled: Boolean,
-    isPrivate: Boolean,
-    client: SearchSuggestionClient,
-    history: List<HistoryEntry>,
-    library: BrowsingLibrary,
-    tabs: List<BrowserTab>,
-    onNavigate: (String) -> Unit,
-    onSwitchTab: (String) -> Unit,
-    onFill: (String) -> Unit,
-    reducedMotion: Boolean,
-) {
-    if (input.isBlank() && clipboardUrl == null) return
-    val fillLabel = stringResource(R.string.fill_address)
-    if (input.isBlank()) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            clipboardUrl?.let { url ->
-                SuggestionArrival(0, reducedMotion) {
-                    ClipboardSuggestionRow(url, fillLabel, onNavigate, onFill)
-                }
-            }
-        }
-        return
-    }
-    val bookmarks by produceState(emptyList<Bookmark>(), input) { value = library.bookmarks.search(input, limit = 3) }
-    val query=input.trim()
-    val remote by produceState<OnlineMatches?>(null,query,engine,onlineEnabled,isPrivate,client) {
-        value=null
-        if(SearchSuggestionPolicy.mayRequest(query,engine,onlineEnabled,isPrivate)) {
-            kotlinx.coroutines.delay(250)
-            value=OnlineMatches(query,engine,client.fetch(query,engine,onlineEnabled,isPrivate))
-        }
-    }
-    val online=remote?.takeIf { onlineEnabled && !isPrivate && it.query==query && it.engine==engine }?.items.orEmpty()
-    val target = remember(input, engine, customSearchUrl) { AddressResolver.resolve(input, engine, customSearchUrl) }
-    val isSearch = target is AddressTarget.Web && target.url == engine.search(input.trim(), customSearchUrl)
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        var index = 0
-        clipboardUrl?.let { url ->
-            val position = index++
-            SuggestionArrival(position, reducedMotion) {
-                ClipboardSuggestionRow(url, fillLabel, onNavigate, onFill)
-            }
-        }
-        SuggestionArrival(index++, reducedMotion) {
-            ListItem(
-                headlineContent = { Text(if (target is AddressTarget.Web && !isSearch) target.url else input, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                supportingContent = { Text(stringResource(if (isSearch) R.string.suggest_search else R.string.suggest_open)) },
-                leadingContent = { Icon(if (isSearch) Icons.Rounded.Search else Icons.Outlined.Public, null) },
-                modifier = Modifier.clickable { onNavigate(input) },
-            )
-        }
-        online.forEach { suggestion ->
-            val position = index++
-            key("online", suggestion) {
-                SuggestionArrival(position, reducedMotion) {
-                    ListItem(
-                        headlineContent = { Text(suggestion, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(stringResource(R.string.suggest_online)) },
-                        leadingContent = { Icon(Icons.Rounded.Search, null) },
-                        trailingContent = { IconButton(onClick = { onFill(suggestion) }) { Icon(Icons.Rounded.NorthWest, fillLabel) } },
-                        modifier = Modifier.clickable { onNavigate(engine.search(suggestion)) },
-                    )
-                }
-            }
-        }
-        // Spec 5.3 order: history, bookmarks, then open tabs. A bookmarked page is listed once, as a bookmark.
-        val bookmarkUrls = bookmarks.map { it.url }.toSet()
-        history.filter { it.url !in bookmarkUrls }.take(3).forEach { entry ->
-            val position = index++
-            key("history", entry.url) {
-                SuggestionArrival(position, reducedMotion) {
-                    SuggestionRow(entry.title, entry.url, Icons.Outlined.History, fillLabel, { onNavigate(entry.url) }, { onFill(entry.url) })
-                }
-            }
-        }
-        bookmarks.forEach { bookmark ->
-            val position = index++
-            key("bookmark", bookmark.id) {
-                SuggestionArrival(position, reducedMotion) {
-                    SuggestionRow(bookmark.title, bookmark.url, Icons.Outlined.StarBorder, fillLabel, { onNavigate(bookmark.url) }, { onFill(bookmark.url) })
-                }
-            }
-        }
-        tabs.filter { it.url.contains(input, true) || it.title.contains(input, true) }.take(5).forEach { suggestion ->
-            val position = index++
-            key("tab", suggestion.id) {
-                SuggestionArrival(position, reducedMotion) {
-                    ListItem(headlineContent = { Text(suggestion.title.ifBlank { AddressResolver.display(suggestion.url) }, maxLines = 1, overflow = TextOverflow.Ellipsis) }, supportingContent = { Text(stringResource(R.string.switch_tab)) }, leadingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) }, modifier = Modifier.clickable { onSwitchTab(suggestion.id) })
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun SuggestionRow(title: String, url: String, icon: ImageVector, fillLabel: String, onClick: () -> Unit, onFill: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(title.ifBlank { AddressResolver.display(url) }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text(url.removePrefix("https://").removePrefix("http://"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingContent = { Icon(icon, null) },
-        trailingContent = { IconButton(onClick = onFill) { Icon(Icons.Rounded.NorthWest, fillLabel) } },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
 }
 
 @Composable private fun FindBar(query: String, current: Int, total: Int, onQuery: (String) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit, onClose: () -> Unit) {

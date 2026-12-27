@@ -89,7 +89,7 @@ internal suspend fun prepareOffline(context: Context, source: OfflineSource): Of
                 } ?: throw OfflineException("NO_VIDEO")
                 fun select(type: Int, group: androidx.media3.common.Tracks.Group, indices: List<Int>) {
                     if(indices.isEmpty()) return
-                    val parameters = TrackSelectionParameters.Builder(context)
+                    val parameters = TrackSelectionParameters.Builder()
                         .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, type != C.TRACK_TYPE_VIDEO)
                         .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, type != C.TRACK_TYPE_AUDIO)
                         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, type != C.TRACK_TYPE_TEXT)

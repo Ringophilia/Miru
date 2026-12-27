@@ -3,6 +3,7 @@
 package app.miru.media
 
 import android.content.Context
+import app.miru.common.replaceAtomically
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -139,7 +140,7 @@ class MediaResolutionProbe(context: Context, cacheDirectory: File = File(context
                     .header("Accept-Encoding", "identity")
                 headers.forEach { (name, value) ->
                     if ((name.equals("Cookie", true) || name.equals("Authorization", true)) && !sameOrigin(original, url)) return@forEach
-                    runCatching { builder.header(name, value) }
+                    try { builder.header(name, value) } catch (_: IllegalArgumentException) { return@forEach }
                 }
                 val fetched = try {
                     val domain = domainPermit(url.host)
@@ -193,7 +194,7 @@ class MediaResolutionProbe(context: Context, cacheDirectory: File = File(context
                         val result = response.use {
                             if (response.code in setOf(301, 302, 303, 307, 308)) return@use Fetched(request.url, byteArrayOf(), redirect = response.header("Location"), accepted = false)
                             if (!response.isSuccessful || suffix && response.code != 206) return@use Fetched(request.url, byteArrayOf(), accepted = false)
-                            val body = response.body ?: return@use Fetched(request.url, byteArrayOf(), accepted = false)
+                            val body = response.body
                             val output = ByteArrayOutputStream(minOf(limit, 8192))
                             val buffer = ByteArray(minOf(limit, 8192))
                             val input = body.byteStream()
@@ -272,16 +273,15 @@ internal class ResolutionCache(private val directory: File, private val now: () 
         } } }.onFailure { normal.clear() }
     }
     private fun persist() {
-        runCatching {
-            if (!directory.exists() && !directory.mkdirs()) return
-            val temporary = File(directory, "measurements-v1.tmp")
-            java.io.FileOutputStream(temporary).use { stream ->
+        try {
+            file.replaceAtomically(sync = true) { stream ->
                 val output = java.io.DataOutputStream(stream.buffered())
                 output.writeInt(1); output.writeInt(normal.size)
                 normal.forEach { (key, entry) -> output.writeUTF(key); output.writeInt(entry.resolution?.width ?: 0); output.writeInt(entry.resolution?.height ?: 0); output.writeLong(entry.timestamp) }
-                output.flush(); stream.fd.sync()
+                output.flush()
             }
-            if (!temporary.renameTo(file)) { file.delete(); temporary.renameTo(file) }
+        } catch (_: IOException) {
+            // A cache write failure must not discard the in-memory measurements or the old file.
         }
     }
     companion object {

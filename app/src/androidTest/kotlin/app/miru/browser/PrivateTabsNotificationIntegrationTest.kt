@@ -22,7 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Actual system-posted actions, background receiver and Gecko private cookies. */
+/** Actual system-posted actions, background receiver and Chromium private cookies. */
 @RunWith(AndroidJUnit4::class)
 class PrivateTabsNotificationIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -36,9 +36,12 @@ class PrivateTabsNotificationIntegrationTest {
         compose.waitUntil(5000) { posted() != null }
         return posted()!!
     }
-    private fun send(intent: PendingIntent) {
+    private fun send(intent: PendingIntent, fromBody: Boolean) {
         assertEquals(context.packageName, intent.creatorPackage)
-        if (Build.VERSION.SDK_INT >= 31) { assertTrue(intent.isImmutable); assertTrue(intent.isBroadcast) }
+        if (Build.VERSION.SDK_INT >= 31) {
+            assertTrue(intent.isImmutable)
+            if (fromBody) assertTrue(intent.isActivity) else assertTrue(intent.isBroadcast)
+        }
         intent.send()
     }
 
@@ -58,7 +61,7 @@ class PrivateTabsNotificationIntegrationTest {
             val close = notification.actions.single().actionIntent
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             try {
-                send(close)
+                send(close, fromBody = false)
                 compose.waitUntil(10000) { browser.state.value.tabs.none { it.isPrivate } && posted() == null }
                 assertEquals(normalIds, browser.state.value.tabs.map { it.id }.toSet())
             } finally { compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED) }
@@ -79,7 +82,7 @@ class PrivateTabsNotificationIntegrationTest {
         compose.runOnIdle { browser.undoClose() }
         compose.waitUntil(5000) { browser.state.value.tabs.any { it.id == id } }
         val notification = awaitNotification()
-        send(notification.contentIntent)
+        send(notification.contentIntent, fromBody = true)
         compose.waitUntil(5000) { browser.state.value.tabs.none { it.isPrivate } && posted() == null }
         compose.runOnIdle { browser.undoClose() }
         assertTrue(browser.state.value.tabs.none { it.isPrivate })

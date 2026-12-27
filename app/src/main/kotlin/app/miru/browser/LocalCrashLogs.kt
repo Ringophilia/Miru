@@ -98,10 +98,10 @@ internal object LocalCrashLogs {
         }
     }
 
-    fun clear(context: Context) {
-        runCatching {
-            listFiles(context).forEach { it.delete() }
-        }
+    /** The About screen reports what actually remains after a partial failure. */
+    fun clear(context: Context): Int {
+        listFiles(context).forEach { file -> runCatching { file.delete() } }
+        return listFiles(context).size
     }
 
     private fun directory(context: Context): File =

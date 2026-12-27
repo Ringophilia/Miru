@@ -12,20 +12,65 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Local page-declared icons through Gecko, shared list UI, and private-cache isolation. */
+/** Local page-declared icons through Chromium, shared list UI, and private-cache isolation. */
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalTestApi::class)
 class WebsiteIconsIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val container get() = (compose.activity.application as MiruApplication).container
+
+    @Test fun concurrentHistoryRowsShareOneSampledIconAndMissingIconsAreNotRetriedPerRow() = fixture { origin ->
+        val icons = container.browser.websiteIcons
+        origin.largeIcon = true
+        val rows = runBlocking {
+            (1..12).map { n -> async(Dispatchers.IO) { icons.load("${origin.url}/history/$n") } }.awaitAll()
+        }
+        val first = requireNotNull(rows.first())
+        assertTrue(rows.all { it === first })
+        assertTrue(first.width in 96..192 && first.height in 1..192)
+        assertEquals(1, origin.favicons.get())
+        icons.clearMemory()
+        origin.largeIcon = false
+        runBlocking { repeat(5) { assertNull(icons.load("${origin.url}/missing/$it")) } }
+        assertEquals(2, origin.favicons.get())
+    }
+
+    @Test fun clearingMemoryDiscardsAnIconAlreadyOnTheWire() = fixture { origin ->
+        val icons = container.browser.websiteIcons
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        origin.largeIcon = true
+        origin.beforeIcon = {
+            entered.countDown()
+            release.await(4, TimeUnit.SECONDS)
+        }
+        runBlocking {
+            val first = async(Dispatchers.IO) { icons.load(origin.url) }
+            try {
+                assertTrue(entered.await(3, TimeUnit.SECONDS))
+                icons.clearMemory()
+            } finally {
+                release.countDown()
+            }
+            assertNull(first.await())
+            assertNotNull(icons.load(origin.url))
+            assertEquals(2, origin.favicons.get())
+        }
+    }
 
     @Test fun pageDeclaredIconAppearsInHistoryAndCanBeLoadedWithoutAnotherDownload() = fixture { origin ->
         val url = origin.url + "/page"
@@ -86,9 +131,14 @@ private class IconOrigin : Closeable {
     private val server = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
     val url get() = "http://127.0.0.1:${server.localPort}"
     @Volatile var icons = 0
+    val favicons = AtomicInteger()
+    @Volatile var largeIcon = false
+    @Volatile var beforeIcon: (() -> Unit)? = null
     private val running = AtomicBoolean(true)
-    private val png = ByteArrayOutputStream().apply {
-        val bitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
+    private val png = png(32)
+    private val largePng by lazy { png(1024) }
+    private fun png(size: Int) = ByteArrayOutputStream().apply {
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(Color.rgb(0, 230, 0)); bitmap.compress(Bitmap.CompressFormat.PNG, 100, this); bitmap.recycle()
     }.toByteArray()
     init { thread(isDaemon = true) { while (running.get()) {
@@ -99,10 +149,19 @@ private class IconOrigin : Closeable {
                 val reader = it.getInputStream().bufferedReader()
                 val path = reader.readLine().split(' ')[1]
                 while (reader.readLine().isNotEmpty()) { }
-                val image = path == "/green.png"
-                val missing = path == "/favicon.ico"
-                if (image) icons++
-                val bytes = if (image) png else "<!doctype html><title>Icon local page</title><link rel=\"icon\" href=\"/green.png\"><h1>Website icon</h1>".toByteArray()
+                val favicon = path == "/favicon.ico"
+                if (favicon) {
+                    favicons.incrementAndGet()
+                    beforeIcon?.invoke()
+                }
+                val image = path == "/green.png" || (favicon && largeIcon)
+                val missing = favicon && !image
+                if (path == "/green.png") icons++
+                val bytes = when {
+                    image && favicon -> largePng
+                    image -> png
+                    else -> "<!doctype html><title>Icon local page</title><link rel=\"icon\" href=\"/green.png\"><h1>Website icon</h1>".toByteArray()
+                }
                 it.getOutputStream().apply {
                     write("HTTP/1.1 ${if (missing) "404 Not Found" else "200 OK"}\r\nContent-Type: ${if (image) "image/png" else "text/html"}\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
                     write(bytes); flush()

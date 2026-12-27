@@ -3,8 +3,8 @@
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 package app.miru.player
 
+import androidx.core.net.toUri
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -246,7 +246,7 @@ private class SuperResBenchmarkSession(context: Context, private val onState: (S
                     volume = 0f
                     repeatMode = Player.REPEAT_MODE_ONE
                     addListener(playerListener)
-                    setMediaItem(MediaItem.fromUri(Uri.parse("asset:///superres/benchmark.mp4")))
+                    setMediaItem(MediaItem.fromUri("asset:///superres/benchmark.mp4".toUri()))
                     prepare()
                 }
                 startTier(SuperResTier.FAST)

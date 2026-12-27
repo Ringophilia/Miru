@@ -6,6 +6,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LocalSubtitlesTest {
+    @Test fun textWindowHandlesOverlapGapsAndBackwardSeeks() {
+        val document = LocalSubtitleDocument("test.srt", listOf(
+            LocalSubtitleCue(500, 4_000, "A"),
+            LocalSubtitleCue(1_500, 2_000, "B"),
+            LocalSubtitleCue(5_000, 6_000, "C"),
+        ))
+        assertEquals("", document.textAt(0))
+        assertEquals("A", document.textAt(500))
+        assertEquals("A", document.textAt(1_499))
+        assertEquals("A\nB", document.textAt(1_500))
+        assertEquals("A\nB", document.textAt(1_999))
+        assertEquals("A", document.textAt(2_000))
+        assertEquals("", document.textAt(4_000))
+        assertEquals("C", document.textAt(5_000))
+        assertEquals("A\nB", document.textAt(1_700))
+        assertEquals("A", document.textAt(1_000))
+        assertEquals("", document.textAt(100))
+    }
+
     @Test fun srtSupportsMultilineAndOverlappingExclusiveEnds() {
         val document = parse("sample.srt", "1\r\n00:00:01,000 --> 00:00:03,000\r\n<i>First</i>\r\nline &amp; next\r\n\r\n2\r\n00:00:02,000 --> 00:00:04,000\r\nSecond")
         assertEquals("", document.textAt(999))
