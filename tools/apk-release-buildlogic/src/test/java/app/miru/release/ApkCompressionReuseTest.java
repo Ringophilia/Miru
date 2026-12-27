@@ -28,6 +28,7 @@ public final class ApkCompressionReuseTest {
         work = Path.of(args[0]).toAbsolutePath().normalize();
         Files.createDirectory(work);
         reuseChangedPathsAndLicenses();
+        nativeOnlyKeepsRuntimeStreams();
         unprofitableAndMethodMismatch();
         sameCrcDifferentPayloadAndAttributes();
         rejectsDuplicateNames();
@@ -95,6 +96,22 @@ public final class ApkCompressionReuseTest {
         check(result.toJson().contains("\"PACKAGED_UNSIGNED\"") && result.toJson().contains("compressedSha256"),
                 "report distinguishes unsigned packaging and records entry source bytes");
         Files.writeString(work.resolve("fixture-report.json"), result.toJson());
+    }
+
+    private static void nativeOnlyKeepsRuntimeStreams() throws Exception {
+        byte[] data = repetitive();
+        String nativeLib = "lib/arm64-v8a/libfixture.so";
+        Map<String, byte[]> payloads = entries(nativeLib, data, "classes.dex", data,
+                "assets/kernel.so", data, "assets/shader.glsl", data);
+        Path current = write("native-original.apk", payloads, 1, List.of());
+        Path cache = write("native-smaller.apk", payloads, 9, List.of());
+        var result = ApkCompressionReuse.build(current, ApkCompressionReuse.sha256(current),
+                cache, ApkCompressionReuse.sha256(cache), work.resolve("native-only.apk"), true);
+        check(result.reusedEntries() == 1, "only install-time native libraries are eligible");
+        check(choice(result, nativeLib).origin().equals("cache"), "native library gets the smaller stream");
+        for (String path : List.of("classes.dex", "assets/kernel.so", "assets/shader.glsl")) {
+            check(choice(result, path).origin().equals("current"), "keep original compressed bytes for " + path);
+        }
     }
 
     private static void unprofitableAndMethodMismatch() throws Exception {

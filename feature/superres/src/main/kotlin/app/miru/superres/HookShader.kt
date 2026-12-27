@@ -15,9 +15,10 @@ class HookPass(
     val height: String?,
     val condition: String?,
     val body: String,
+    val components: Int = 4,
 ) {
-    /** Texture written by this pass; unnamed saves replace the hooked texture. */
-    val target: String get() = save ?: hook
+    /** PREKERNEL is a stage of MAIN. An unnamed clamp must reach the final scaler. */
+    val target: String get() = save ?: if (hook == "PREKERNEL") "MAIN" else hook
 }
 
 object HookShader {
@@ -55,6 +56,7 @@ object HookShader {
                     height = directives["HEIGHT"]?.firstOrNull(),
                     condition = directives["WHEN"]?.firstOrNull(),
                     body = body.toString(),
+                    components = directives["COMPONENTS"]?.firstOrNull()?.toIntOrNull() ?: 4,
                 ))
         }
         return passes

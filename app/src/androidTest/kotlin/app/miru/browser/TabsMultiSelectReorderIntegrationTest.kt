@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser
 
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -12,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -45,6 +51,88 @@ class TabsMultiSelectReorderIntegrationTest {
         compose.runOnIdle { tabs.closeCreatedTabs(container.browser) }
     }
 
+    @Test fun holdingCardAtGridEdgeScrollsToRowsThatStartedOffscreen() {
+        val browser = container.browser
+        val ids = compose.runOnIdle {
+            List(14) { browser.newTab() }.also { browser.selectTab(it.first()) }
+        }
+        compose.onNodeWithContentDescription(compose.activity.getString(app.miru.toolbar.R.string.toolbar_tabs)).performClick()
+        val start = compose.onNodeWithTag("tabs-card-${ids.first()}").fetchSemanticsNode().boundsInRoot.center
+        val tray = compose.onNodeWithTag("tabs-tray").fetchSemanticsNode().boundsInRoot
+        val origin = compose.runOnIdle { IntArray(2).also(compose.activity.window.decorView::getLocationOnScreen) }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val down = SystemClock.uptimeMillis()
+        fun send(action: Int, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, start.x + origin[0], y + origin[1], 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+        val bottom = tray.bottom - 12f
+        send(MotionEvent.ACTION_DOWN, start.y)
+        try {
+            // Let Compose observe the hold before the first movement. The lifted
+            // card cannot also be tapped to navigate during this gesture.
+            compose.mainClock.advanceTimeBy(ViewConfiguration.getLongPressTimeout().toLong() + 180)
+            compose.onNodeWithTag("tabs-card-${ids.first()}").assertIsNotEnabled()
+            for (step in 1..16) {
+                send(MotionEvent.ACTION_MOVE, start.y + (bottom - start.y) * step / 16)
+                SystemClock.sleep(25)
+            }
+            compose.waitUntil(10_000) {
+                val ordered = browser.state.value.tabs.map { it.id }.filter { it in ids }
+                ordered.indexOf(ids.first()) >= 8
+            }
+        } finally {
+            send(MotionEvent.ACTION_UP, bottom)
+        }
+        val reordered = browser.state.value.tabs.map { it.id }.filter { it in ids }
+        assertEquals(ids.drop(1), reordered.filterNot { it == ids.first() })
+        assertEquals(ids.first(), browser.state.value.selectedTabId)
+    }
+
+    @Test fun undoBlankTabDoesNotRestoreAnOlderClosedPage() {
+        val browser = container.browser
+        TestPages().use { pages ->
+            compose.runOnIdle {
+                val old = browser.newTab("${pages.baseUrl}/first")
+                browser.closeTab(old)
+                val blank = browser.newTab()
+                browser.closeTab(blank)
+                browser.undoClose()
+                assertEquals(blank, browser.state.value.selectedTabId)
+                assertTrue(browser.state.value.tabs.none { it.id == old })
+            }
+        }
+    }
+
+    @Test fun undoKeepsHistoryInBackgroundTabsAndCloseActivatesTheirWebContents() {
+        val browser = container.browser
+        TestPages().use { pages ->
+            fun awaitPage(id: String, title: String, canGoBack: Boolean = false) {
+                compose.waitUntil(20_000) {
+                    browser.state.value.selectedTab?.let { tab ->
+                        tab.id == id && !tab.loading && tab.title == title && (!canGoBack || tab.canGoBack)
+                    } == true
+                }
+            }
+            val first = compose.runOnIdle { browser.newTab("${pages.baseUrl}/first") }
+            awaitPage(first, "Miru One")
+            compose.runOnIdle { browser.navigate("${pages.baseUrl}/second") }
+            awaitPage(first, "Miru Two", canGoBack = true)
+            val second = compose.runOnIdle { browser.newTab("${pages.baseUrl}/blue") }
+            awaitPage(second, "Blue preview")
+            compose.runOnIdle {
+                browser.closeTabs(setOf(first, second))
+                browser.undoClose()
+            }
+            awaitPage(second, "Blue preview")
+            compose.runOnIdle { browser.closeTab(second) }
+            awaitPage(first, "Miru Two", canGoBack = true)
+            assertTrue(compose.runOnIdle { browser.goBack() })
+            awaitPage(first, "Miru One")
+        }
+    }
+
     @Test fun multiSelectClosesMultipleTabsAndUndoRestoresAllAndReorderUpdatesOrder() {
         TestPages().use { pages ->
             var id1 = ""
@@ -66,12 +154,14 @@ class TabsMultiSelectReorderIntegrationTest {
                 compose.onAllNodesWithTag("tabs-card-$id1").fetchSemanticsNodes().isNotEmpty()
             }
 
-            // Reorder via custom accessibility action ("Move earlier") on id3 -> swaps id3 before id2.
+            // Use both actual accessibility actions, without calling the controller directly.
             val beforeOrder = container.browser.state.value.tabs.filter { it.id in setOf(id1, id2, id3) }.map { it.id }
             assertEquals(listOf(id1, id2, id3), beforeOrder)
             val moveEarlierLabel = compose.activity.getString(app.miru.tabs.R.string.tabs_move_earlier)
-            compose.runOnIdle {
-                container.browser.moveTab(id3, id1)
+            repeat(2) {
+                val earlier = compose.onNodeWithTag("tabs-card-$id3").fetchSemanticsNode()
+                    .config[SemanticsActions.CustomActions].single { it.label == moveEarlierLabel }
+                assertTrue(compose.runOnIdle { earlier.action() })
             }
             compose.waitUntil(5_000) {
                 container.browser.state.value.tabs.filter { it.id in setOf(id1, id2, id3) }.map { it.id } == listOf(id3, id1, id2)

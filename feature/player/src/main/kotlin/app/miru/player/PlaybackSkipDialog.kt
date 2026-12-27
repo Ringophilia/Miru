@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -173,7 +174,7 @@ private fun SkipBoundaryEditor(
             modifier = Modifier.testTag("skip_${tag}_minus"),
         ) { Text("−5") }
         Text(
-            stringResource(R.string.player_seconds, seconds),
+            pluralStringResource(R.plurals.player_seconds, seconds, seconds),
             color = Color.White,
             modifier = Modifier.align(Alignment.CenterVertically).testTag("skip_${tag}_value"),
         )

@@ -52,9 +52,9 @@ class PlaybackSkipsIntegrationTest {
                 compose.onNodeWithText(label(R.string.player_skip_sections)).performScrollTo().performClick()
                 repeat(3) { compose.onNodeWithTag("skip_intro_plus").performScrollTo().performClick() }
                 compose.onNodeWithTag("skip_intro_minus").performScrollTo().performClick()
-                compose.onNodeWithTag("skip_intro_value").assertTextEquals(context.getString(R.string.player_seconds, 10))
+                compose.onNodeWithTag("skip_intro_value").assertTextEquals(context.resources.getQuantityString(R.plurals.player_seconds, 10, 10))
                 compose.onNodeWithTag("skip_outro_current").performScrollTo().performClick()
-                compose.onNodeWithTag("skip_outro_value").assertTextEquals(context.getString(R.string.player_seconds, 8))
+                compose.onNodeWithTag("skip_outro_value").assertTextEquals(context.resources.getQuantityString(R.plurals.player_seconds, 8, 8))
                 compose.onNodeWithText(label(R.string.player_skip_save)).performClick()
                 compose.waitUntil(5_000) { compose.onAllNodesWithText(label(R.string.player_skip_save)).fetchSemanticsNodes().isEmpty() }
             }

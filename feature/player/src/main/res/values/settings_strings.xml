@@ -5,7 +5,9 @@
     <string name="player_cache_limit">播放缓存上限</string>
     <string name="player_prebuffer">预缓冲时长</string>
     <string name="player_megabytes">%1$d MB</string>
-    <string name="player_seconds">%1$d 秒</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <string name="player_buffer_detail">缓冲设置在下次打开视频时生效。计费网络开启系统流量节省时，最多预缓冲 30 秒。</string>
     <string name="player_cache_used">已用播放缓存</string>
     <string name="player_clear_progress">播放进度</string>

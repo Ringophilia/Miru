@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: MPL-2.0
 #requires -Version 7.0
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')][string]$BuildName)
+param(
+    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')][string]$BuildName,
+    [switch]$IsolatedApp
+)
 $ErrorActionPreference = 'Stop'
 $miruRepository = [IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $miruBuild = Join-Path $miruRepository "artifacts/m3-cached-ranges/$BuildName"
@@ -12,8 +15,16 @@ Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $miruBuild 'build.
 function Get-MiruSources {
     $paths = @(& git -c core.quotepath=false ls-files --cached --others --exclude-standard)
     if($LASTEXITCODE -ne 0) { throw 'Cannot inventory source files' }
+    # --cached also includes files moved or deleted in the working tree.
+    # Pin those absences too, so either side of a move changing mid-build is drift.
+    $deleted = @(& git -c core.quotepath=false ls-files --deleted)
+    if($LASTEXITCODE -ne 0) { throw 'Cannot inventory removed source files' }
     @($paths | Sort-Object -Unique | ForEach-Object {
-        [ordered]@{path=$_;sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()}
+        if ($deleted -ccontains $_) {
+            [ordered]@{path=$_;deleted=$true}
+        } else {
+            [ordered]@{path=$_;sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()}
+        }
     })
 }
 $miruResult = [ordered]@{success=$false;acceptedTests=$false;acceptedApks=$false}
@@ -24,6 +35,7 @@ try {
     $before = Get-MiruSources
     $before | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $miruBuild 'sources-before.json')
     $tasks = @(':feature:player:testDebugUnitTest', ':feature:player:assembleDebugAndroidTest', ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:lintDebug', '--no-daemon', '--console=plain')
+    $tasks += "-Pmiru.isolatedDebug=$($IsolatedApp.IsPresent.ToString().ToLowerInvariant())"
     [ordered]@{head=(git rev-parse HEAD);startedAt=(Get-Date -Format o);javaHome=$env:JAVA_HOME;androidHome=$env:ANDROID_HOME;command=@('.\gradlew.bat')+$tasks;sourceFiles=$before.Count} |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $miruBuild 'input.json')
     & .\gradlew.bat @tasks *> (Join-Path $miruBuild 'build.log')
@@ -35,6 +47,13 @@ try {
     $miruResult['sourceFiles'] = $after.Count
     $miruResult['sourceDrift'] = $drift
     if($code -ne 0 -or $drift.Count -ne 0) { throw 'Build failed or source changed; no APK or potentially stale test report accepted' }
+    $appId = if ($IsolatedApp) { 'app.miru.browser.validation' } else { 'app.miru.browser' }
+    $appInfo = Get-Content -LiteralPath 'app/build/outputs/apk/debug/output-metadata.json' -Raw | ConvertFrom-Json
+    $testInfo = Get-Content -LiteralPath 'app/build/outputs/apk/androidTest/debug/output-metadata.json' -Raw | ConvertFrom-Json
+    if ($appInfo.applicationId -cne $appId -or $testInfo.applicationId -cne "$appId.test") {
+        throw 'Debug package names do not match the requested validation profile'
+    }
+    $miruResult['applicationId'] = $appId
     $reports = @(Get-ChildItem -Path 'feature/player/build/test-results/testDebugUnitTest/TEST-*.xml')
     if($reports.Count -eq 0) { throw 'No player JVM test reports found' }
     $reportDirectory = Join-Path $miruBuild 'junit'

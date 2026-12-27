@@ -130,7 +130,7 @@ internal fun PlayerControlsOverlay(
                 IconButton(onClick = onBack, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.player_back), tint = Color.White)
                 }
-                Text(title, Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, Modifier.weight(1f).padding(end = 8.dp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (state.height > 0) {
                     Text(
                         playerResolutionLabel(state.width, state.height),

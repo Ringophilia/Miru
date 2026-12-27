@@ -81,7 +81,7 @@ internal fun BrowserSecurityRows(
 private fun SecuritySwitch(titleId: Int, detailId: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     val title = stringResource(titleId)
     ListItem(
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = { Text(stringResource(detailId)) },
         trailingContent = { Switch(checked, onChange, modifier = Modifier.semantics { contentDescription = title }) },
     )

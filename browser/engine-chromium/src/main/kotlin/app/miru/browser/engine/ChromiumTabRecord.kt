@@ -4,6 +4,7 @@ package app.miru.browser.engine
 
 import android.graphics.Bitmap
 import app.miru.chromium.engine.MiruChromiumTab
+import kotlinx.coroutines.Job
 
 internal data class ChromiumTabRecord(
     val id: String,
@@ -31,12 +32,26 @@ internal data class ChromiumTabRecord(
     var attemptGeneration: Long = 0L,
     var documentGeneration: Long = 0L,
 ) {
-    fun toSavedState() = ChromiumSessionStore.SavedTabState(
+    // Only closed tabs need a navigation stack. Inactive tabs restored by a
+    // batch undo retain it in memory until they acquire WebContents.
+    var pendingRestore: ChromiumSessionStore.SavedTabState? = null
+    var iconRequest: Job? = null
+
+    fun resetIcon() {
+        iconRequest?.cancel()
+        iconRequest = null
+        icon = null
+    }
+
+    fun sessionState() = ChromiumSessionStore.SavedTabState(
         id = id,
         url = url,
         title = title,
         desktopMode = desktopMode,
         isPrivate = isPrivate,
+    )
+
+    fun toSavedState() = pendingRestore ?: sessionState().copy(
         historyUrls = nativeTab?.historyUrls?.toList().orEmpty(),
         historyTitles = nativeTab?.historyTitles?.toList().orEmpty(),
         historyIndex = nativeTab?.historyIndex ?: -1,

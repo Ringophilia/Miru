@@ -3,8 +3,9 @@
 
 package app.miru.browser
 
-import android.app.Application
 import android.app.ActivityManager
+import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.Build
 import android.os.Process
@@ -57,6 +58,10 @@ class AppContainer(private val application: Application) {
     val offline = OfflineCoordinator.get(application)
     val browsingDataClearer = ClearBrowsingDataController(::clearBrowsingDataNow)
 
+    internal fun releaseHistoryIndex() {
+        scope.launch { library.history.releaseSearchIndex() }
+    }
+
     suspend fun clearBrowsingDataNow(request: app.miru.data.BrowsingDataClearRequest): BrowsingDataClearResult {
         val engineResult = browser.clearBrowsingData(request)
         val completed = engineResult.completed.toMutableSet()
@@ -64,7 +69,7 @@ class AppContainer(private val application: Application) {
         for (type in request.types - BrowserEngineDataTypes.ENGINE_TYPES) {
             try {
                 when (type) {
-                    BrowsingDataType.HISTORY -> library.history.clear(request.since)
+                    BrowsingDataType.HISTORY -> library.history.clear(request.since, keepForUndo = false)
                     BrowsingDataType.PLAYBACK_PROGRESS -> PlaybackData.clearProgress(application, request.since)
                     BrowsingDataType.PLAYBACK_CACHE -> withContext(Dispatchers.IO) { PlaybackCache.clear(application) }
                     else -> error("UNSUPPORTED_CLEAR_TYPE")
@@ -96,7 +101,9 @@ class AppContainer(private val application: Application) {
     init {
         browser.webNotifications.configure(MainActivity::class.java, DismissSiteNotificationReceiver::class.java, R.drawable.ic_web_notification)
         scope.launch { downloads.settings.map { it.maxConcurrent }.distinctUntilChanged().collect { DownloadConcurrency.transfers.setLimit(it) } }
-        scope.launch { browser.state.map { state -> state.tabs.filter { it.isPrivate }.map { it.id }.toSet() }.distinctUntilChanged().collect {
+        scope.launch { browser.state.map { state ->
+            state.tabs.mapNotNullTo(mutableSetOf()) { if (it.isPrivate) it.id else null }
+        }.distinctUntilChanged().collect {
             mediaProbe.clearPrivate()
         } }
         scope.launch { browser.state.collect { state ->
@@ -112,7 +119,7 @@ class AppContainer(private val application: Application) {
         downloads.headerResolver = { item -> if (item.isPrivate) null else browser.downloadHeaders(item.url, item.sourcePage) }
         offline.headerResolver = { item ->
             if(item.isPrivate) null else {
-                val captured = browser.media.value.values.flatten().firstOrNull { !it.isPrivate && it.url == item.url && (item.sourcePage == null || it.pageUrl == item.sourcePage) }
+                val captured = browser.media.value.values.asSequence().flatten().firstOrNull { !it.isPrivate && it.url == item.url && (item.sourcePage == null || it.pageUrl == item.sourcePage) }
                 if(captured != null) browser.refreshMediaHeaders(captured.tabId, captured.id)
                 else browser.downloadHeaders(item.url, item.sourcePage)
             }
@@ -136,7 +143,7 @@ class MiruApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Gecko's sandboxed/helper processes also instantiate Application.
+        // Chromium's sandboxed/helper processes also instantiate Application.
         // They must not construct another browser store or recursively launch a runtime.
         val processName = if (Build.VERSION.SDK_INT >= 28) getProcessName() else {
             getSystemService(ActivityManager::class.java).runningAppProcesses?.firstOrNull { it.pid == Process.myPid() }?.processName
@@ -148,6 +155,14 @@ class MiruApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (::container.isInitialized) container.browser.onTrimMemory(level)
+        if (::container.isInitialized) {
+            container.browser.onTrimMemory(level)
+            app.miru.downloads.clearDownloadThumbnails()
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND ||
+                level in ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW..ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+            ) {
+                container.releaseHistoryIndex()
+            }
+        }
     }
 }

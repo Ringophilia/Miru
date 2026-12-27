@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.downloads
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.net.Uri
 import android.os.StatFs
@@ -62,7 +63,7 @@ internal class DownloadStorage(private val context: Context, private val partsDi
         var incomplete = false
         for (value in uris) {
             currentCoroutineContext().ensureActive()
-            val size = publishedSize(Uri.parse(value))
+            val size = publishedSize(value.toUri())
             if (size == null) incomplete = true else bytes += size
         }
         return MeasuredBytes(bytes, incomplete)

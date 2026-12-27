@@ -4,16 +4,37 @@ package app.miru.downloads
 
 import java.net.URI
 import java.net.URLDecoder
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 
 internal enum class DownloadDateGroup { TODAY, YESTERDAY, THIS_WEEK, EARLIER }
 
+/** Resolve local calendar boundaries once for the whole list, including DST changes. */
+internal class DownloadDateBoundaries(zone: ZoneId, today: LocalDate, locale: Locale) {
+    private val startOfToday = today.atStartOfDay(zone).toInstant().toEpochMilli()
+    private val startOfYesterday = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    private val startOfWeek = today.with(TemporalAdjusters.previousOrSame(WeekFields.of(locale).firstDayOfWeek))
+        .atStartOfDay(zone).toInstant().toEpochMilli()
+
+    fun group(createdAt: Long) = when {
+        createdAt >= startOfToday -> DownloadDateGroup.TODAY
+        createdAt >= startOfYesterday -> DownloadDateGroup.YESTERDAY
+        createdAt >= startOfWeek -> DownloadDateGroup.THIS_WEEK
+        else -> DownloadDateGroup.EARLIER
+    }
+}
+
 internal data class ByteRange(val start: Long, val end: Long)
 internal object DownloadLogic {
+    private val videoExtensions = setOf("mp4", "mkv", "webm", "mov", "flv", "avi", "ts", "m3u8")
+    private val audioExtensions = setOf("mp3", "flac", "aac", "m4a", "ogg", "wav")
+    private val documentExtensions = setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "epub", "md", "csv")
+    private val archiveExtensions = setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz")
+    private val packageExtensions = setOf("apk", "xapk", "apks")
+
     fun ranges(total: Long, threads: Int, acceptsRanges: Boolean): List<ByteRange> {
         if(total <= 0) return listOf(ByteRange(0, -1))
         val count = if(acceptsRanges && total > 4L * 1024 * 1024) threads.coerceIn(1, 8) else 1
@@ -45,30 +66,13 @@ internal object DownloadLogic {
     fun category(name: String, mime: String): DownloadCategory {
         val ext = name.substringAfterLast('.', "").lowercase()
         return when {
-            mime.startsWith("video/") || ext in setOf("mp4","mkv","webm","mov","flv","avi","ts","m3u8") -> DownloadCategory.VIDEO
-            mime.startsWith("audio/") || ext in setOf("mp3","flac","aac","m4a","ogg","wav") -> DownloadCategory.AUDIO
+            mime.startsWith("video/") || ext in videoExtensions -> DownloadCategory.VIDEO
+            mime.startsWith("audio/") || ext in audioExtensions -> DownloadCategory.AUDIO
             mime.startsWith("image/") -> DownloadCategory.IMAGE
-            ext in setOf("pdf","doc","docx","xls","xlsx","ppt","pptx","txt","epub","md","csv") -> DownloadCategory.DOCUMENT
-            ext in setOf("zip","rar","7z","tar","gz","bz2","xz") -> DownloadCategory.ARCHIVE
-            ext in setOf("apk","xapk","apks") -> DownloadCategory.PACKAGE
+            ext in documentExtensions -> DownloadCategory.DOCUMENT
+            ext in archiveExtensions -> DownloadCategory.ARCHIVE
+            ext in packageExtensions -> DownloadCategory.PACKAGE
             else -> DownloadCategory.OTHER
-        }
-    }
-    fun dateGroup(
-        createdAt: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        today: LocalDate = LocalDate.now(zone),
-    ): DownloadDateGroup {
-        val date = Instant.ofEpochMilli(createdAt).atZone(zone).toLocalDate()
-        return when {
-            !date.isBefore(today) -> DownloadDateGroup.TODAY
-            date == today.minusDays(1) -> DownloadDateGroup.YESTERDAY
-            else -> {
-                val weekFields = WeekFields.of(Locale.getDefault())
-                val sameWeek = date.get(weekFields.weekOfWeekBasedYear()) == today.get(weekFields.weekOfWeekBasedYear()) &&
-                    date.get(weekFields.weekBasedYear()) == today.get(weekFields.weekBasedYear())
-                if (sameWeek) DownloadDateGroup.THIS_WEEK else DownloadDateGroup.EARLIER
-            }
         }
     }
     private fun decode(value: String) = runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)

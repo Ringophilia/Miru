@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.downloads
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -35,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import app.miru.common.previewSampleSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -43,35 +45,33 @@ internal object DownloadThumbnailPolicy {
         completed && !offline && !destUri.isNullOrBlank() &&
             (category == DownloadCategory.IMAGE || category == DownloadCategory.VIDEO)
 
-    fun computeSampleSize(width: Int, height: Int, targetPx: Int): Int {
-        if (width <= 0 || height <= 0 || targetPx <= 0) return 1
-        var sample = 1
-        while ((width / (sample * 2)) >= targetPx && (height / (sample * 2)) >= targetPx) {
-            sample *= 2
-        }
-        return sample.coerceAtLeast(1)
-    }
+    fun computeSampleSize(width: Int, height: Int, targetPx: Int) = previewSampleSize(width, height, targetPx)
 }
 
 private object DownloadThumbnailCache {
     private const val THUMB_PX = 96
+    private val decoder = Dispatchers.IO.limitedParallelism(2)
     private val cache = LruCache<String, Bitmap>(32)
 
-    suspend fun load(context: Context, uriString: String, category: DownloadCategory): Bitmap? {
-        cache.get(uriString)?.takeUnless { it.isRecycled }?.let { return it }
-        return withContext(Dispatchers.IO) {
-            val uri = runCatching { Uri.parse(uriString) }.getOrNull() ?: return@withContext null
+    fun clear() = cache.evictAll()
+
+    suspend fun load(context: Context, item: DownloadItem): Bitmap? {
+        val uriString = item.destUri ?: return null
+        val key = "${item.id}:${item.completedAt}:$uriString"
+        if (!item.isPrivate) cache.get(key)?.takeUnless { it.isRecycled }?.let { return it }
+        return withContext(decoder) {
+            val uri = uriString.toUri()
             val decoded = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 runCatching { context.contentResolver.loadThumbnail(uri, Size(THUMB_PX, THUMB_PX), null) }.getOrNull()
             } else {
                 null
-            } ?: if (category == DownloadCategory.IMAGE) {
+            } ?: if (item.category == DownloadCategory.IMAGE) {
                 decodeSampledImage(context, uri)
             } else {
                 null
             }
-            if (decoded != null && !decoded.isRecycled) {
-                cache.put(uriString, decoded)
+            if (!item.isPrivate && decoded != null && !decoded.isRecycled && decoded.allocationByteCount <= 192 * 192 * 4) {
+                cache.put(key, decoded)
             }
             decoded
         }
@@ -88,6 +88,8 @@ private object DownloadThumbnailCache {
     }.getOrNull()
 }
 
+fun clearDownloadThumbnails() = DownloadThumbnailCache.clear()
+
 @Composable
 internal fun DownloadLeadingThumb(
     row: UnifiedDownload,
@@ -99,13 +101,9 @@ internal fun DownloadLeadingThumb(
     val item = row.item
     val eligible = DownloadThumbnailPolicy.supportsThumbnail(item.category, completed, row.offline, item.destUri)
     val context = LocalContext.current
-    var bitmap by remember(item.destUri, eligible) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(item.destUri, eligible) {
-        bitmap = if (eligible && item.destUri != null) {
-            DownloadThumbnailCache.load(context, item.destUri, item.category)
-        } else {
-            null
-        }
+    var bitmap by remember(item.id, item.destUri, item.completedAt, eligible) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(item.id, item.destUri, item.completedAt, eligible) {
+        if (eligible) bitmap = DownloadThumbnailCache.load(context, item)
     }
     val ready = bitmap?.takeUnless { it.isRecycled }
     if (ready != null) {

@@ -7,9 +7,12 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.miru.data.BrowsingLibrary
+import app.miru.data.HistoryEntry
 import app.miru.data.MOBILE_BOOKMARKS_FOLDER_ID
 import java.util.UUID
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -53,6 +56,56 @@ class BrowsingLibraryTest {
         assertEquals(listOf("https://a.test/"), library.history.search("", 10).map { it.url })
         library.history.restore(removed)
         assertEquals(2, library.history.search("", 10).size)
+    }
+
+    @Test fun freshAndIndexedHistoryStayInSyncOnRevisitAndClearWithoutUndo() = runBlocking {
+        val history = library.history
+        val url = "https://one.example/"
+        history.recordVisit(url, now = 100, title = "原标题")
+        history.recordVisit(url, now = 200)
+        val fresh = history.search("", 10).single()
+        assertEquals(2, fresh.visitCount)
+        assertEquals("原标题", fresh.title)
+        assertEquals(fresh, history.suggest("原标题").single())
+        history.recordVisit("https://two.example/", now = 300, title = "共同标题")
+        history.recordVisit(url, now = 400, title = "共同标题")
+        assertTrue(history.search("原标题", 10).isEmpty())
+        assertEquals(listOf(url, "https://two.example/"), history.suggest("共同").map { it.url })
+        assertTrue(history.clear(since = 350, keepForUndo = false).isEmpty())
+        assertEquals("https://two.example/", history.suggest("共同").single().url)
+        assertEquals(listOf(false, true), history.visited(listOf(url, "https://two.example/")))
+    }
+
+    @Test fun coldIndexAndConcurrentWritesCountEveryVisitOnce() = runBlocking {
+        val history = library.history
+        val url = "https://visits.example/"
+        coroutineScope {
+            repeat(40) { i ->
+                launch { history.recordVisit(url, now = i + 1L) }
+                if (i == 1) launch { history.suggest("visits") }
+            }
+        }
+        assertEquals(40, history.suggest("visits").single().visitCount)
+        assertEquals(40, history.clear().single().visitCount)
+    }
+
+    @Test fun largeHistoryCanBeRebuiltFromSqliteAfterMemoryPressure() = runBlocking {
+        val history = library.history
+        val rows = (1..1_024).map { i ->
+            HistoryEntry("https://recent.example/$i", "记录 $i", i.toLong(), i)
+        }
+        history.restore(rows)
+        assertEquals(rows.asReversed(), history.search("记录", 2_000))
+        history.releaseSearchIndex()
+        history.delete(rows.last().url)
+        history.recordVisit(rows.first().url, now = 2_000, title = "最新记录")
+        val rebuilt = history.search("记录", 2_000)
+        assertEquals(1_023, rebuilt.size)
+        assertEquals("最新记录", rebuilt.first().title)
+        assertEquals(rows[1], rebuilt.last())
+        val removed = history.clear()
+        history.restore(removed)
+        assertEquals(rebuilt, history.search("记录", 2_000))
     }
 
     @Test fun likeWildcardsInQueriesAreLiteral() = runBlocking {

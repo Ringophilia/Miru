@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.Surface
 import android.view.SurfaceView
@@ -131,7 +132,8 @@ class PlayerController(
     val seekPreview = SeekPreviewController<android.graphics.Bitmap>(scope, ::onPreviewFailure)
     private var speedRevision = 0
     private var previewCaptureView: WeakReference<SurfaceView>? = null
-    private var lastThumbnailCaptureMs = 0L
+    private var lastThumbnailCaptureMs = -15_000L
+    private var lastThumbnailPosition = -1L
 
     internal fun setPreviewCaptureView(view: SurfaceView?) {
         previewCaptureView = view?.let(::WeakReference)
@@ -147,6 +149,7 @@ class PlayerController(
     private var embeddedCues: List<androidx.media3.common.text.Cue> = emptyList()
     private var localSubtitle: LocalSubtitleDocument? = null
     private var subtitleMode = "auto"
+    private var renderedLocalText: String? = null
     private var selectedAudioId: String? = null
     private var selectedSubtitleId: String? = null
     private var embeddedSubtitleText = ""
@@ -156,7 +159,9 @@ class PlayerController(
     // Layout remains known for this request while a replacement decoder is still
     // reporting UNKNOWN. Current decoder metadata in PlayerSnapshot stays separate.
     internal val videoLayoutSize: VideoSize get() = lastVideoSize
-    private var lastSave = 0L
+    private var lastSave = -10_000L
+    private var savedPosition = -1L
+    private var savedDuration = -1L
     private val progressKey = PlaybackPolicy.progressKey(request.pageUrl, request.url)
     private val settingsRepository = PlayerPreferencesRepository(context)
     val preferences = settingsRepository.settings.stateIn(scope, SharingStarted.Eagerly, PlayerPreferences())
@@ -190,6 +195,8 @@ class PlayerController(
         player?.release(); player = null
         embeddedSubtitleText = ""
         embeddedCues = emptyList(); mutableCues.value = emptyList()
+        renderedLocalText = null
+        mutableSubtitleText.value = ""
         mutableTracks.value = mutableTracks.value.copy(audio = emptyList(), subtitles = emptyList())
         mutable.value = mutable.value.copy(ready = false, buffering = true, error = false, timedOut = false, seekableVod = false,
             decoder = decoder, sourceRevision = revision)
@@ -304,7 +311,13 @@ class PlayerController(
             created.prepare(); created.playWhenReady = !pausedForStop
             applySpeed(currentSpeed)
             watchStartup(created)
-            ticker = scope.launch { while(isActive) { update(); if(System.currentTimeMillis() - lastSave >= 10_000) save(); delay(250) } }
+            ticker = scope.launch {
+                while (isActive) {
+                    update()
+                    if (SystemClock.elapsedRealtime() - lastSave >= 10_000) save()
+                    delay(250)
+                }
+            }
             } catch(cancelled: CancellationException) { throw cancelled }
             catch(_: Exception) { mutable.value = mutable.value.copy(error = true, buffering = false) }
         }
@@ -336,7 +349,7 @@ class PlayerController(
         var status = 0
         repeat(8) {
             if(cause is HttpDataSource.InvalidResponseCodeException)
-                status = (cause as HttpDataSource.InvalidResponseCodeException).responseCode
+                status = cause.responseCode
             cause = cause?.cause
         }
         if(status !in setOf(401, 403)) return
@@ -382,7 +395,7 @@ class PlayerController(
         var cause: Throwable? = error
         var status = 0
         repeat(8) {
-            if(cause is HttpDataSource.InvalidResponseCodeException) status = (cause as HttpDataSource.InvalidResponseCodeException).responseCode
+            if(cause is HttpDataSource.InvalidResponseCodeException) status = cause.responseCode
             cause = cause?.cause
         }
         return status
@@ -423,8 +436,9 @@ class PlayerController(
             position = target.currentPosition.coerceAtLeast(0), duration = target.duration.coerceAtLeast(0), buffered = target.bufferedPosition.coerceAtLeast(0),
             speed = target.playbackParameters.speed, width = size.width, height = size.height, live = target.isCurrentMediaItemLive,
             format = videoInfo, seekableVod = seekableVod)
-        updateTracks(target)
-        updateSubtitleText()
+        // Media3 reports track changes and embedded cues to the listener. Only
+        // side-loaded subtitles need position-based polling.
+        if (subtitleMode == "local") updateSubtitleText()
 
         if (seekableVod && target.isPlaying && skipScopes.isNotEmpty()) {
             val rules = skipRules.value ?: return
@@ -451,11 +465,11 @@ class PlayerController(
         val audio = ArrayList<PlayerTrackOption>()
         val text = ArrayList<PlayerTrackOption>()
         target.currentTracks.groups.forEach { group ->
-            if(group.type !in setOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_TEXT)) return@forEach
+            if (group.type != C.TRACK_TYPE_AUDIO && group.type != C.TRACK_TYPE_TEXT) return@forEach
             for(index in 0 until group.length) {
                 if(!group.isTrackSupported(index)) continue
                 val format = group.getTrackFormat(index)
-                val selected = group.isTrackSelected(index) && (group.type != C.TRACK_TYPE_TEXT || subtitleMode !in setOf("off", "local"))
+                val selected = group.isTrackSelected(index) && (group.type != C.TRACK_TYPE_TEXT || (subtitleMode != "off" && subtitleMode != "local"))
                 val option = PlayerTrackOption(trackId(format), trackLabel(format, if(group.type == C.TRACK_TYPE_AUDIO) audio.size else text.size), format.language, selected)
                 if(group.type == C.TRACK_TYPE_AUDIO) audio.add(option) else text.add(option)
             }
@@ -466,7 +480,7 @@ class PlayerController(
 
     private fun applyTrackPreferences(target: Player, tracks: Tracks = target.currentTracks) {
         val builder = target.trackSelectionParameters.buildUpon()
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, subtitleMode in setOf("off", "local"))
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, subtitleMode == "off" || subtitleMode == "local")
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, audioOnly)
         fun apply(type: Int, id: String?) {
             if(id == null) return
@@ -572,17 +586,18 @@ class PlayerController(
     }
 
     private fun updateSubtitleText() {
-        mutableSubtitleText.value = when(subtitleMode) {
-            "off" -> ""
-            "local" -> localSubtitle?.textAt(player?.currentPosition ?: state.value.position).orEmpty()
-            else -> embeddedSubtitleText
-        }
-        mutableCues.value = when(subtitleMode) {
-            "off" -> emptyList()
-            "local" -> mutableSubtitleText.value.takeIf { it.isNotBlank() }?.let {
+        if (subtitleMode == "local") {
+            val text = localSubtitle?.textAt(player?.currentPosition ?: state.value.position).orEmpty()
+            if (renderedLocalText == text) return
+            renderedLocalText = text
+            mutableSubtitleText.value = text
+            mutableCues.value = text.takeIf { it.isNotBlank() }?.let {
                 listOf(androidx.media3.common.text.Cue.Builder().setText(it).build())
             } ?: emptyList()
-            else -> embeddedCues
+        } else {
+            renderedLocalText = null
+            mutableSubtitleText.value = if (subtitleMode == "off") "" else embeddedSubtitleText
+            mutableCues.value = if (subtitleMode == "off") emptyList() else embeddedCues
         }
     }
 
@@ -656,29 +671,28 @@ class PlayerController(
         if(request.isPrivate || !preferences.value.rememberProgress) return
         val snapshot = state.value
         if(snapshot.duration <= 0 || !snapshot.ready) return
-        val now = System.currentTimeMillis()
-        lastSave = now
+        val elapsed = SystemClock.elapsedRealtime()
+        lastSave = elapsed
+        val changed = savedPosition != snapshot.position || savedDuration != snapshot.duration
+        val wantFrame = !snapshot.format.protectedContent && lastThumbnailPosition != snapshot.position &&
+            (captureThumbnail || elapsed - lastThumbnailCaptureMs >= 15_000L)
+        if (!changed && !wantFrame) return
         val safePageUrl = PlaybackPolicy.sanitizedContinuePageUrl(request.pageUrl)
         val safeTitle = PlaybackPolicy.sanitizedContinueTitle(request.title)
         val safeOfflineId = request.offlineId.orEmpty().trim()
         val eligible = PlaybackPolicy.isContinueWatchingEligible(snapshot.position, snapshot.duration, safePageUrl, safeOfflineId)
-        if (eligible && !snapshot.format.protectedContent && (captureThumbnail || now - lastThumbnailCaptureMs >= 15_000L)) {
-            lastThumbnailCaptureMs = now
-            ContinueWatchingThumbnails.capture(context, progressKey, previewCaptureView?.get())
+        if (eligible && wantFrame && ContinueWatchingThumbnails.capture(context, progressKey, previewCaptureView?.get())) {
+            lastThumbnailCaptureMs = elapsed
+            lastThumbnailPosition = snapshot.position
         }
-        val appContext = context.applicationContext
-        val key = progressKey
-        val position = snapshot.position
-        val duration = snapshot.duration
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            runCatching {
-                val progress = PlaybackHistory.get(appContext).progress()
-                progress.put(PlaybackProgress(key, position, duration, now, safeTitle, safePageUrl, safeOfflineId))
-                progress.prune()
-                if (!eligible) ContinueWatchingThumbnails.delete(appContext, key)
-                else ContinueWatchingThumbnails.pruneExcept(appContext, progress.allKeys().toSet())
-            }
-        }
+        if (!changed) return
+        savedPosition = snapshot.position
+        savedDuration = snapshot.duration
+        PlaybackData.saveProgress(
+            context,
+            PlaybackProgress(progressKey, savedPosition, savedDuration, System.currentTimeMillis(), safeTitle, safePageUrl, safeOfflineId),
+            eligible,
+        )
     }
     fun release() {
         if(released) return

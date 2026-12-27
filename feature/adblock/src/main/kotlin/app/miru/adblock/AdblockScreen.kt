@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -45,7 +46,7 @@ fun AdblockSheet(
                 Button(onClick = { closeWith(onReload) }) { Text(stringResource(R.string.reload)) }
             }
             if (state.phase == AdblockPhase.READY) {
-                if(!state.pageNeedsReload) Text(stringResource(R.string.blocked_on_page, count), style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))
+                if(!state.pageNeedsReload) Text(pluralStringResource(R.plurals.blocked_on_page, count, count), style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))
                 Button(onClick = { closeWith { onOpenSiteControls(); onDismiss() } }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy) {
                     Icon(Icons.Outlined.Shield, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.site_controls))
                 }
@@ -76,7 +77,7 @@ fun AdblockScreen(
     }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             val switchLabel = stringResource(R.string.global_switch)
-            ListItem(headlineContent = { Text(switchLabel) }, supportingContent = { Status(state) }, trailingContent = {
+            ListItem(content = { Text(switchLabel) }, supportingContent = { Status(state) }, trailingContent = {
                 Switch(
                     checked = state.phase == AdblockPhase.READY,
                     enabled = state.installed && !state.busy,
@@ -86,8 +87,8 @@ fun AdblockScreen(
             }, leadingContent = { Icon(Icons.Outlined.Shield, null) })
             if (state.phase == AdblockPhase.INSTALLING) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             if (state.phase == AdblockPhase.FAILED) TextButton(onClick = onRetry, modifier = Modifier.padding(horizontal = 16.dp), enabled = !state.busy) { Text(stringResource(R.string.retry)) }
-            ListItem(headlineContent = { Text(stringResource(R.string.exceptions)) }, supportingContent = { Text(stringResource(R.string.exceptions_detail)) }, leadingContent = { Icon(Icons.Outlined.Language, null) }, modifier = Modifier.clickable(enabled = state.phase == AdblockPhase.READY && !state.busy, onClick = onOpenExceptions))
-            ListItem(headlineContent = { Text(stringResource(R.string.advanced)) }, supportingContent = { Text(stringResource(R.string.advanced_detail)) }, leadingContent = { Icon(Icons.Outlined.Tune, null) }, modifier = Modifier.clickable(enabled = state.phase == AdblockPhase.READY && !state.busy, onClick = onOpenDashboard))
+            ListItem(content = { Text(stringResource(R.string.exceptions)) }, supportingContent = { Text(stringResource(R.string.exceptions_detail)) }, leadingContent = { Icon(Icons.Outlined.Language, null) }, modifier = Modifier.clickable(enabled = state.phase == AdblockPhase.READY && !state.busy, onClick = onOpenExceptions))
+            ListItem(content = { Text(stringResource(R.string.advanced)) }, supportingContent = { Text(stringResource(R.string.advanced_detail)) }, leadingContent = { Icon(Icons.Outlined.Tune, null) }, modifier = Modifier.clickable(enabled = state.phase == AdblockPhase.READY && !state.busy, onClick = onOpenDashboard))
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
             Text(stringResource(R.string.privacy), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -110,7 +111,7 @@ fun AdblockPopupSheet(
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(host, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                    Text(if(pageNeedsReload) stringResource(R.string.protection_unconfirmed) else stringResource(R.string.blocked_on_page, count), style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
+                    Text(if(pageNeedsReload) stringResource(R.string.protection_unconfirmed) else pluralStringResource(R.plurals.blocked_on_page, count, count), style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"))
                 }
                 IconButton(onClick = { closeWith(onOpenDashboard) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.advanced)) }
                 IconButton(onClick = { closeWith(onDismiss) }) { Icon(Icons.Outlined.Close, stringResource(R.string.close_and_reload)) }

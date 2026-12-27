@@ -41,6 +41,7 @@ internal class ChromiumTabBridge(
         fun selectOrOpenSite(origin: String, isPrivate: Boolean)
         fun setActiveNativeTab(tab: MiruChromiumTab?)
         fun emitScroll(offsetY: Float)
+        fun publishProgress(tabId: String, percent: Int)
         fun recordTabAdBlocked(tabId: String, blockedUrl: String)
         fun resetTabBlockedCount(tabId: String)
         suspend fun refreshMediaHeaders(tabId: String, mediaId: String): Map<String, String>?
@@ -383,8 +384,10 @@ internal class ChromiumTabBridge(
 
             override fun onProgressChanged(progress: Double) {
                 val record = host.tabsById[tabId] ?: return
-                record.progress = (progress * 100.0).toInt().coerceIn(0, 100)
-                host.publishState()
+                val percent = (progress * 100.0).toInt().coerceIn(0, 100)
+                if (record.progress == percent) return
+                record.progress = percent
+                host.publishProgress(tabId, percent)
             }
 
             override fun onScrollChanged(scrollOffsetY: Int) {
@@ -430,12 +433,15 @@ internal class ChromiumTabBridge(
                                 if (jsonHref.isBlank()) null
                                 else (JSONTokener(jsonHref).nextValue() as? String)?.takeIf { it.isNotBlank() }
                             }.getOrNull()
-                            host.applicationScope.launch(Dispatchers.IO) {
+                            val owner = host.tabsById[tabId] ?: return@evaluateIsolatedJs
+                            if (owner.nativeTab !== tabRef || owner.documentGeneration != docGen) return@evaluateIsolatedJs
+                            owner.iconRequest?.cancel()
+                            owner.iconRequest = host.applicationScope.launch(Dispatchers.IO) {
                                 val bmp = host.websiteIcons.fetchPageIcon(frameUrl, declared, isPrivate)
                                 if (bmp != null) {
                                     withContext(Dispatchers.Main.immediate) {
                                         val live = host.tabsById[tabId]
-                                        if (live != null && live.isPrivate == isPrivate &&
+                                        if (live === owner && live.nativeTab === tabRef && live.isPrivate == isPrivate &&
                                             live.documentGeneration == docGen &&
                                             live.url.substringBefore('#') == frameUrl.substringBefore('#')
                                         ) {
@@ -631,7 +637,7 @@ internal class ChromiumTabBridge(
         if (!isLoading) record.progress = 100
         val navigated = previousUrl.substringBefore('#') != record.url.substringBefore('#')
         if (navigated) {
-            record.icon = null
+            record.resetIcon()
             record.locationGeneration++
             prompts.onLocationChange(tabId, preserveAuth = isLoading)
             externalLinks.onNavigation(tabId)
@@ -643,8 +649,7 @@ internal class ChromiumTabBridge(
             host.mediaManager.onNavigation(record.id)
         }
         if (!record.isPrivate && !isLoading && record.url.startsWith("http")) {
-            recordHistoryVisit(record)
-            host.saveSession()
+            if (recordHistoryVisit(record)) host.saveSession()
         }
         host.publishState(pageNeedsReload = if (navigated) false else host.currentPageNeedsReload)
     }
@@ -653,7 +658,7 @@ internal class ChromiumTabBridge(
         val record = host.tabsById[tabId] ?: return
         if (url.isNotBlank()) record.url = url
         if (!isSameDocument) {
-            record.icon = null
+            record.resetIcon()
             record.documentGeneration++
             record.locationGeneration++
         }
@@ -710,21 +715,23 @@ internal class ChromiumTabBridge(
         host.publishState()
     }
 
-    private fun recordHistoryVisit(record: ChromiumTabRecord) {
+    private fun recordHistoryVisit(record: ChromiumTabRecord): Boolean {
         val url = record.url
         val title = record.title
         if (url != record.lastRecordedUrl) {
             record.lastRecordedUrl = url
             record.lastRecordedTitle = title
-            host.applicationScope.launch(Dispatchers.IO) {
-                host.library.history.recordVisit(url)
-                if (title.isNotBlank()) host.library.history.updateTitle(url, title)
+            // Enqueue from the callback thread in navigation order. History moves
+            // database work onto its own serial IO dispatcher.
+            host.applicationScope.launch {
+                host.library.history.recordVisit(url, title = title.ifBlank { "" })
             }
         } else if (title.isNotBlank() && title != record.lastRecordedTitle) {
             record.lastRecordedTitle = title
-            host.applicationScope.launch(Dispatchers.IO) {
+            host.applicationScope.launch {
                 host.library.history.updateTitle(url, title)
             }
-        }
+        } else return false
+        return true
     }
 }

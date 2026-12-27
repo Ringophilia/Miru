@@ -13,7 +13,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MoreVert
@@ -47,7 +47,7 @@ internal fun BookmarkFolderRow(
 ) {
     var menu by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(folder.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        content = { Text(folder.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingContent = { Icon(Icons.Outlined.Folder, null) },
         trailingContent = {
             Box {
@@ -62,7 +62,7 @@ internal fun BookmarkFolderRow(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.bookmarks_move_folder)) },
-                        leadingIcon = { Icon(Icons.Outlined.DriveFileMove, null) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, null) },
                         onClick = { menu = false; onMove() },
                     )
                     DropdownMenuItem(
@@ -119,7 +119,7 @@ internal fun ChooseBookmarkFolderDialog(
             LazyColumn(Modifier.heightIn(max = 360.dp).selectableGroup()) {
                 items(destinations, key = { it.first }) { (id, path) ->
                     ListItem(
-                        headlineContent = { Text(path) },
+                        content = { Text(path) },
                         leadingContent = { RadioButton(selected = id == selectedId, onClick = null) },
                         modifier = Modifier.selectable(selected = id == selectedId, role = Role.RadioButton) { onSelect(id) },
                     )

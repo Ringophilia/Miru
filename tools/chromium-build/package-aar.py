@@ -5,8 +5,11 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import pathlib
+import re
+import shutil
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -31,41 +34,107 @@ EXCLUDED_CLASS_PREFIXES: tuple[str, ...] = (
 )
 
 
+# The Chromium tag stays unchanged when only our Android packaging changes.
+PACKAGING_REVISION = "miru.1"
+ORIGINAL_AAR_SHA256 = "6f167d040b4237f6e991a833c09a6bde6695d03ff54d9e6dee3922b2bec4ad5d"
+
+
+def sha256(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def bridge_resources(repo_root: pathlib.Path, symbols: bytes, public: bytes) -> bytes:
+    """Publish only the resource contract used by the two org.chromium R facades."""
+    available = {(p[1], p[2]) for p in map(str.split, symbols.decode().splitlines()) if len(p) >= 3}
+    exports = set(public.decode().splitlines())
+    for package in ("content", "ui"):
+        path = repo_root / "app/src/main/java/org/chromium" / package / "R.java"
+        source = path.read_text(encoding="utf-8")
+        required = set(re.findall(r"=\s*app\.miru\.chromium\.engine\.R\.(\w+)\.(\w+)\s*;", source))
+        if not required:
+            raise ValueError(f"No Chromium resources referenced in {path}")
+        required.update(("styleable", name) for name in re.findall(r'idx\("(\w+)"\)', source))
+        if missing := required - available:
+            raise ValueError(f"{path} references missing Chromium resources: {sorted(missing)}")
+        # Styleable arrays and their offsets are generated fields, not resource table entries.
+        exports.update(f"{kind} {name}" for kind, name in required if kind != "styleable")
+    return ("\n".join(sorted(exports)) + "\n").encode()
+
+
+def consumer_rules(rules: bytes) -> bytes:
+    # The application owns this global option. Keep every per-class modifier intact.
+    return b"".join(line for line in rules.splitlines(keepends=True) if line.strip() != b"-allowaccessmodification")
+
+
+def repackage_local(repo_root: pathlib.Path, source: pathlib.Path, target: pathlib.Path) -> None:
+    """Upgrade the pinned dual ABI build without reprocessing its JAR, resources or native code."""
+    if sha256(source) != ORIGINAL_AAR_SHA256:
+        raise ValueError(f"Unexpected input SHA-256 for {source}")
+    manifest = repo_root / "tools/chromium-build/miru_engine/android/AndroidManifest.xml"
+    with zipfile.ZipFile(source) as zin, zipfile.ZipFile(target, "w") as zout:
+        updated = {
+            "AndroidManifest.xml": manifest.read_bytes().replace(b"\r\n", b"\n"),
+            "public.txt": bridge_resources(repo_root, zin.read("R.txt"), zin.read("public.txt")),
+            "proguard.txt": consumer_rules(zin.read("proguard.txt")),
+        }
+        for info in zin.infolist():
+            if info.filename in updated:
+                zout.writestr(copy.copy(info), updated[info.filename])
+            else:
+                with zin.open(info) as src, zout.open(copy.copy(info), "w") as dst:
+                    shutil.copyfileobj(src, dst, length=1024 * 1024)
+
+
 def package_aar(
     repo_root: pathlib.Path,
     version: str,
     abi_out_dirs: dict[str, pathlib.Path],
+    repackage: bool = False,
 ) -> pathlib.Path:
-    if not abi_out_dirs:
-        raise SystemExit("At least one ABI build directory is required.")
+    if bool(abi_out_dirs) == repackage:
+        raise SystemExit("Choose ABI build directories or --repackage-local.")
+    if not re.fullmatch(r"\d+(?:\.\d+){3}", version):
+        raise ValueError("Expected a four-part Chromium version")
 
-    maven_dir = (
-        repo_root
-        / "tools"
-        / "local-chromium-repo"
-        / "app"
-        / "miru"
-        / "miru-chromium-engine"
-        / version
-    )
+    repo = repo_root / "tools/local-chromium-repo/app/miru/miru-chromium-engine"
+    source = repo / version / f"miru-chromium-engine-{version}.aar"
+    version = f"{version}-{PACKAGING_REVISION}"
+    maven_dir = repo / version
     maven_dir.mkdir(parents=True, exist_ok=True)
     out_aar = maven_dir / f"miru-chromium-engine-{version}.aar"
     out_pom = maven_dir / f"miru-chromium-engine-{version}.pom"
     sha_file = maven_dir / "SHA256SUMS"
 
+    tmp_aar = maven_dir / f".tmp-{version}.aar"
+    try:
+        if repackage:
+            repackage_local(repo_root, source, tmp_aar)
+        else:
+            assemble(repo_root, abi_out_dirs, tmp_aar)
+        tmp_aar.replace(out_aar)
+    finally:
+        tmp_aar.unlink(missing_ok=True)
+    publish(version, out_aar, out_pom, sha_file)
+    return out_aar
+
+
+def assemble(repo_root: pathlib.Path, abi_out_dirs: dict[str, pathlib.Path], tmp_aar: pathlib.Path) -> None:
     first_abi, first_dir = next(iter(abi_out_dirs.items()))
     base_aar = first_dir / f"miru_chromium_engine_{first_abi}.aar"
     if not base_aar.is_file():
         raise FileNotFoundError(f"Missing dist_aar output: {base_aar}")
 
-    tmp_aar = maven_dir / f".tmp-{version}.aar"
     written_entries: set[str] = set()
 
     with zipfile.ZipFile(base_aar, "r") as zin, zipfile.ZipFile(tmp_aar, "w") as zout:
         # 1. Copy base AAR entries (manifest, classes.jar, res, R.txt, proguard.txt, first ABI jni/).
         seen_attr_formats: set[str] = set()
         for info in sorted(zin.infolist(), key=lambda i: i.filename):
-            if info.filename.startswith("assets/"):
+            if info.filename.startswith("assets/") or info.filename == "public.txt":
                 continue
             data = zin.read(info.filename)
             if info.filename == "classes.jar":
@@ -130,6 +199,10 @@ def package_aar(
                     else:
                         deduped.append(f"int[] styleable {parent} {{ }}")
                 data = ("\n".join(deduped) + "\n").encode("utf-8")
+                public = zin.read("public.txt") if "public.txt" in zin.namelist() else b""
+                zout.writestr("public.txt", bridge_resources(repo_root, data, public), zipfile.ZIP_DEFLATED)
+            elif info.filename == "proguard.txt":
+                data = consumer_rules(data)
             elif info.filename.startswith("res/values/") and info.filename.endswith(".xml"):
                 root = ET.fromstring(data)
                 modified = False
@@ -190,8 +263,8 @@ def package_aar(
                     )
                     written_entries.add(entry_name)
 
-    tmp_aar.replace(out_aar)
 
+def publish(version: str, out_aar: pathlib.Path, out_pom: pathlib.Path, sha_file: pathlib.Path) -> None:
     pom_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -207,19 +280,20 @@ def package_aar(
 
     lines = []
     for f in (out_aar, out_pom):
-        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        digest = sha256(f)
         lines.append(f"{digest}  {f.name}")
     sha_file.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     print(f"[package-aar] Published {out_aar} ({out_aar.stat().st_size:,} B)")
     for line in lines:
         print(f"  {line}")
-    return out_aar
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default="159.0.8154.33")
+    parser.add_argument("--repackage-local", action="store_true",
+                        help="Update Android metadata of the original pinned dual-ABI AAR")
     parser.add_argument("--x86-64-out", type=pathlib.Path)
     parser.add_argument("--arm64-out", type=pathlib.Path)
     args = parser.parse_args()
@@ -231,7 +305,7 @@ def main() -> None:
         abi_dirs["x86_64"] = args.x86_64_out
 
     repo_root = pathlib.Path(__file__).resolve().parents[2]
-    package_aar(repo_root, args.version, abi_dirs)
+    package_aar(repo_root, args.version, abi_dirs, args.repackage_local)
 
 
 if __name__ == "__main__":

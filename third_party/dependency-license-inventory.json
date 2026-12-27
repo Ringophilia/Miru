@@ -10,15 +10,15 @@
     "mozillaOrGeckoRuntimeDependencies": 0
   },
   "summary": {
-    "gradleRuntimeCoordinateCount": 159,
+    "gradleRuntimeCoordinateCount": 166,
     "gradleLicenseBreakdown": {
       "Apache 2.0": 1,
       "Apache License, Version 2.0": 2,
-      "Apache-2.0": 7,
+      "Apache-2.0": 9,
       "BSD-3-Clause": 1,
       "BSD-3-Clause (Chromium + Cromite de-Googling patch lineage)": 1,
-      "The Apache License, Version 2.0": 5,
-      "The Apache Software License, Version 2.0": 141,
+      "The Apache License, Version 2.0": 1,
+      "The Apache Software License, Version 2.0": 150,
       "The MIT License": 1
     },
     "cargoExternalCrateCount": 82,
@@ -37,9 +37,9 @@
     }
   },
   "chromiumEngine": {
-    "version": "159.0.8154.33",
+    "version": "159.0.8154.33-miru.1",
     "license": "BSD-3-Clause (plus Chromium third-party notices)",
-    "aarSha256": "6f167d040b4237f6e991a833c09a6bde6695d03ff54d9e6dee3922b2bec4ad5d",
+    "aarSha256": "53fb3c042452646e7b2fa5a0bda230eddfc589a6d4ddd0ea487cb177856e515f",
     "patchFiles": [
       "miru-c33a-autoplay-cdm.patch",
       "miru-c33b-forms-uploads.patch"
@@ -92,7 +92,7 @@
   },
   "gradleReleaseRuntimeDependencies": [
     {
-      "coordinate": "androidx.activity:activity-compose:1.11.0",
+      "coordinate": "androidx.activity:activity-compose:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -103,7 +103,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.activity:activity-ktx:1.11.0",
+      "coordinate": "androidx.activity:activity-ktx:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -114,7 +114,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.activity:activity:1.11.0",
+      "coordinate": "androidx.activity:activity:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -158,6 +158,17 @@
       "pom_cached": true
     },
     {
+      "coordinate": "androidx.appcompat:appcompat-resources:1.7.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
       "coordinate": "androidx.arch.core:core-common:2.2.0",
       "licenses": [
         {
@@ -191,7 +202,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.collection:collection-jvm:1.5.0",
+      "coordinate": "androidx.collection:collection-jvm:1.6.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -202,7 +213,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.collection:collection-ktx:1.5.0",
+      "coordinate": "androidx.collection:collection-ktx:1.6.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -213,7 +224,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.collection:collection:1.5.0",
+      "coordinate": "androidx.collection:collection:1.6.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -224,7 +235,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.animation:animation-android:1.12.0",
+      "coordinate": "androidx.compose.animation:animation-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -235,7 +246,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.animation:animation-core-android:1.12.0",
+      "coordinate": "androidx.compose.animation:animation-core-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -246,7 +257,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.animation:animation-core:1.12.0",
+      "coordinate": "androidx.compose.animation:animation-core:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -257,7 +268,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.animation:animation:1.12.0",
+      "coordinate": "androidx.compose.animation:animation:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -268,7 +279,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.foundation:foundation-android:1.12.0",
+      "coordinate": "androidx.compose.foundation:foundation-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -279,7 +290,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.foundation:foundation-layout-android:1.12.0",
+      "coordinate": "androidx.compose.foundation:foundation-layout-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -290,7 +301,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.foundation:foundation-layout:1.12.0",
+      "coordinate": "androidx.compose.foundation:foundation-layout:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -301,7 +312,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.foundation:foundation:1.12.0",
+      "coordinate": "androidx.compose.foundation:foundation:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -312,7 +323,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material3:material3-android:1.5.0-rc01",
+      "coordinate": "androidx.compose.material3:material3-android:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -323,7 +334,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material3:material3-ripple-android:1.5.0-rc01",
+      "coordinate": "androidx.compose.material3:material3-ripple-android:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -334,7 +345,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material3:material3-ripple:1.5.0-rc01",
+      "coordinate": "androidx.compose.material3:material3-ripple:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -345,7 +356,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material3:material3:1.5.0-rc01",
+      "coordinate": "androidx.compose.material3:material3:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -400,7 +411,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material:material-ripple-android:1.12.0",
+      "coordinate": "androidx.compose.material:material-ripple-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -411,7 +422,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.material:material-ripple:1.12.0",
+      "coordinate": "androidx.compose.material:material-ripple:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -422,7 +433,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-android:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -433,7 +444,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-annotation-android:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-annotation-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -444,7 +455,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-annotation:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-annotation:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -455,7 +466,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-retain-android:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-retain-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -466,7 +477,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-retain:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-retain:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -477,7 +488,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-saveable-android:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-saveable-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -488,7 +499,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime-saveable:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime-saveable:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -499,7 +510,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.runtime:runtime:1.12.0",
+      "coordinate": "androidx.compose.runtime:runtime:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -510,7 +521,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -521,7 +532,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-geometry-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-geometry-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -532,7 +543,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-geometry:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-geometry:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -543,7 +554,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-graphics-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-graphics-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -554,7 +565,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-graphics:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-graphics:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -565,7 +576,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-text-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-text-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -576,7 +587,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-text:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-text:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -587,7 +598,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-unit-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-unit-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -598,7 +609,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-unit:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-unit:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -609,7 +620,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-util-android:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-util-android:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -620,7 +631,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui-util:1.12.0",
+      "coordinate": "androidx.compose.ui:ui-util:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -631,7 +642,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose.ui:ui:1.12.0",
+      "coordinate": "androidx.compose.ui:ui:1.13.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -642,7 +653,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.compose:compose-bom:2025.10.01",
+      "coordinate": "androidx.compose:compose-bom:2026.12.00",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -664,7 +675,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.core:core-ktx:1.19.0",
+      "coordinate": "androidx.core:core-ktx:1.20.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -675,7 +686,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.core:core-splashscreen:1.0.1",
+      "coordinate": "androidx.core:core-splashscreen:1.2.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -697,7 +708,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.core:core:1.19.0",
+      "coordinate": "androidx.core:core:1.20.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -730,7 +741,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-android:1.1.7",
+      "coordinate": "androidx.datastore:datastore-android:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -741,7 +752,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-core-android:1.1.7",
+      "coordinate": "androidx.datastore:datastore-core-android:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -752,7 +763,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-core-okio-jvm:1.1.7",
+      "coordinate": "androidx.datastore:datastore-core-okio-jvm:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -763,7 +774,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-core-okio:1.1.7",
+      "coordinate": "androidx.datastore:datastore-core-okio:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -774,7 +785,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-core:1.1.7",
+      "coordinate": "androidx.datastore:datastore-core:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -785,7 +796,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences-android:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences-android:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -796,7 +807,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences-core-android:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences-core-android:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -807,7 +818,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences-core:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences-core:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -818,7 +829,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences-external-protobuf:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences-external-protobuf:1.3.0",
       "licenses": [
         {
           "name": "BSD-3-Clause",
@@ -829,7 +840,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences-proto:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences-proto:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -840,7 +851,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore-preferences:1.1.7",
+      "coordinate": "androidx.datastore:datastore-preferences:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -851,7 +862,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.datastore:datastore:1.1.7",
+      "coordinate": "androidx.datastore:datastore:1.3.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -873,7 +884,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.emoji2:emoji2:1.4.0",
+      "coordinate": "androidx.emoji2:emoji2:1.7.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -895,7 +906,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.graphics:graphics-path:1.0.1",
+      "coordinate": "androidx.graphics:graphics-path:1.1.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -939,7 +950,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-common-java8:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-common-java8:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -950,7 +961,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-common-jvm:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-common-jvm:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -961,7 +972,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-common:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-common:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -972,7 +983,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-livedata-core:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-livedata-core:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -983,7 +994,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-process:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-process:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -994,7 +1005,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime-android:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime-android:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1005,7 +1016,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime-compose-android:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime-compose-android:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1016,7 +1027,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime-compose:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime-compose:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1027,7 +1038,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime-ktx-android:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1038,7 +1049,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime-ktx:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime-ktx:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1049,7 +1060,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-runtime:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-runtime:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1060,7 +1071,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-service:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-service:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1071,7 +1082,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-android:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-android:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1082,7 +1093,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1093,7 +1104,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1104,7 +1115,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1115,7 +1126,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.lifecycle:lifecycle-viewmodel:2.10.0",
+      "coordinate": "androidx.lifecycle:lifecycle-viewmodel:2.11.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1126,7 +1137,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-common:1.11.1",
+      "coordinate": "androidx.media3:media3-common:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1137,7 +1148,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-container:1.11.1",
+      "coordinate": "androidx.media3:media3-container:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1148,7 +1159,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-database:1.11.1",
+      "coordinate": "androidx.media3:media3-database:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1159,7 +1170,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-datasource-okhttp:1.11.1",
+      "coordinate": "androidx.media3:media3-datasource-okhttp:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1170,7 +1181,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-datasource:1.11.1",
+      "coordinate": "androidx.media3:media3-datasource:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1181,7 +1192,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-decoder:1.11.1",
+      "coordinate": "androidx.media3:media3-decoder:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1192,7 +1203,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-effect:1.11.1",
+      "coordinate": "androidx.media3:media3-effect:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1203,7 +1214,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-exoplayer-dash:1.11.1",
+      "coordinate": "androidx.media3:media3-exoplayer-dash:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1214,7 +1225,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-exoplayer-hls:1.11.1",
+      "coordinate": "androidx.media3:media3-exoplayer-hls:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1225,7 +1236,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-exoplayer:1.11.1",
+      "coordinate": "androidx.media3:media3-exoplayer:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1236,7 +1247,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-extractor:1.11.1",
+      "coordinate": "androidx.media3:media3-extractor:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1247,7 +1258,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-inspector-frame:1.11.1",
+      "coordinate": "androidx.media3:media3-inspector-frame:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1258,7 +1269,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-session:1.11.1",
+      "coordinate": "androidx.media3:media3-session:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1269,7 +1280,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.media3:media3-ui:1.11.1",
+      "coordinate": "androidx.media3:media3-ui:1.11.2",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1281,6 +1292,50 @@
     },
     {
       "coordinate": "androidx.media:media:1.7.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.navigationevent:navigationevent-android:1.1.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.navigationevent:navigationevent-compose-android:1.1.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.navigationevent:navigationevent-compose:1.1.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.navigationevent:navigationevent:1.1.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1368,7 +1423,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.savedstate:savedstate-android:1.4.0",
+      "coordinate": "androidx.savedstate:savedstate-android:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1379,7 +1434,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.savedstate:savedstate-compose-android:1.4.0",
+      "coordinate": "androidx.savedstate:savedstate-compose-android:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1390,7 +1445,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.savedstate:savedstate-compose:1.4.0",
+      "coordinate": "androidx.savedstate:savedstate-compose:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1401,7 +1456,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.savedstate:savedstate-ktx:1.4.0",
+      "coordinate": "androidx.savedstate:savedstate-ktx:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1412,7 +1467,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.savedstate:savedstate:1.4.0",
+      "coordinate": "androidx.savedstate:savedstate:1.5.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1467,7 +1522,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.startup:startup-runtime:1.1.1",
+      "coordinate": "androidx.startup:startup-runtime:1.2.0",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1489,7 +1544,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "androidx.tracing:tracing:1.2.0",
+      "coordinate": "androidx.tracing:tracing-android:2.0.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
@@ -1497,6 +1552,39 @@
         }
       ],
       "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.tracing:tracing:2.0.1",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://cs.android.com/androidx/platform/frameworks/support",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "http://source.android.com",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "androidx.vectordrawable:vectordrawable:1.1.0",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "http://source.android.com",
       "pom_cached": true
     },
     {
@@ -1544,7 +1632,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "app.miru:miru-chromium-engine:159.0.8154.33",
+      "coordinate": "app.miru:miru-chromium-engine:159.0.8154.33-miru.1",
       "licenses": [
         {
           "name": "BSD-3-Clause (Chromium + Cromite de-Googling patch lineage)",
@@ -1621,36 +1709,47 @@
       "pom_cached": true
     },
     {
-      "coordinate": "com.squareup.okhttp3:okhttp:4.12.0",
+      "coordinate": "com.squareup.okhttp3:okhttp-android:5.5.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
         }
       ],
-      "source": "https://github.com/square/okhttp",
+      "source": "https://github.com/lysine-dev/okhttp",
       "pom_cached": true
     },
     {
-      "coordinate": "com.squareup.okio:okio-jvm:3.6.0",
+      "coordinate": "com.squareup.okhttp3:okhttp:5.5.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
         }
       ],
-      "source": "https://github.com/square/okio/",
+      "source": "https://github.com/lysine-dev/okhttp",
       "pom_cached": true
     },
     {
-      "coordinate": "com.squareup.okio:okio:3.6.0",
+      "coordinate": "com.squareup.okio:okio-jvm:3.18.1",
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
           "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
         }
       ],
-      "source": "https://github.com/square/okio/",
+      "source": "https://github.com/lysine-dev/okio/",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "com.squareup.okio:okio:3.18.1",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://github.com/lysine-dev/okio/",
       "pom_cached": true
     },
     {
@@ -1665,29 +1764,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions-runtime:1.9.22",
-      "licenses": [
-        {
-          "name": "The Apache License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
-        }
-      ],
-      "source": "https://github.com/JetBrains/kotlin",
-      "pom_cached": true
-    },
-    {
-      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-runtime:1.9.22",
-      "licenses": [
-        {
-          "name": "The Apache License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
-        }
-      ],
-      "source": "https://github.com/JetBrains/kotlin",
-      "pom_cached": true
-    },
-    {
-      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.20",
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0",
       "licenses": [
         {
           "name": "Apache-2.0",
@@ -1698,29 +1775,7 @@
       "pom_cached": true
     },
     {
-      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10",
-      "licenses": [
-        {
-          "name": "The Apache License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
-        }
-      ],
-      "source": "https://github.com/JetBrains/kotlin",
-      "pom_cached": true
-    },
-    {
-      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10",
-      "licenses": [
-        {
-          "name": "The Apache License, Version 2.0",
-          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
-        }
-      ],
-      "source": "https://github.com/JetBrains/kotlin",
-      "pom_cached": true
-    },
-    {
-      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.4.20",
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
       "licenses": [
         {
           "name": "Apache-2.0",
@@ -1728,6 +1783,28 @@
         }
       ],
       "source": "https://github.com/JetBrains/kotlin",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "org.jetbrains.kotlinx:atomicfu-jvm:0.28.0",
+      "licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://github.com/Kotlin/kotlinx.atomicfu",
+      "pom_cached": true
+    },
+    {
+      "coordinate": "org.jetbrains.kotlinx:atomicfu:0.28.0",
+      "licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "source": "https://github.com/Kotlin/kotlinx.atomicfu",
       "pom_cached": true
     },
     {

@@ -108,6 +108,15 @@ class ChromiumEngineController internal constructor(
             override fun emitScroll(offsetY: Float) {
                 scrollFlow.tryEmit(offsetY)
             }
+            override fun publishProgress(tabId: String, percent: Int) {
+                // A progress tick changes neither permissions nor the adblock site.
+                val current = mutableState.value
+                val index = current.tabs.indexOfFirst { it.id == tabId }
+                if (index < 0) return
+                val tabs = current.tabs.toMutableList()
+                tabs[index] = tabs[index].copy(progress = percent)
+                mutableState.value = current.copy(tabs = tabs)
+            }
             override fun recordTabAdBlocked(tabId: String, blockedUrl: String) =
                 this@ChromiumEngineController.handleAdBlocked(tabId, blockedUrl)
             override fun resetTabBlockedCount(tabId: String) {
@@ -149,7 +158,7 @@ class ChromiumEngineController internal constructor(
             override var automaticNewTabId: String?
                 get() = this@ChromiumEngineController.automaticNewTabId
                 set(value) { this@ChromiumEngineController.automaticNewTabId = value }
-            override fun ensureNativeTab(record: ChromiumTabRecord) = this@ChromiumEngineController.ensureNativeTab(record)
+            override fun prepareTab(record: ChromiumTabRecord) = this@ChromiumEngineController.prepareTab(record)
             override fun createFreshNativeTab(record: ChromiumTabRecord) = tabBridge.createNativeTab(record.id, record.isPrivate)
             override fun setActiveNativeTab(tab: MiruChromiumTab?) { activeNativeTabFlow.value = tab }
             override fun publishState(selectedTabId: String?, pageNeedsReload: Boolean?) =
@@ -207,7 +216,7 @@ class ChromiumEngineController internal constructor(
         if (initializeStarted) return
         initializeStarted = true
         applicationScope.launch(Dispatchers.Main.immediate) {
-            MiruChromiumRuntime.ensureStarted(applicationContext)
+            MiruChromiumBootstrap.ensureStarted(applicationContext)
             tabBridge.installRuntimeListeners()
             MiruChromiumRuntime.setDownloadListener { url, fileName, mimeType, contentLength, sourcePage, userAgent, cookieHeader, isPrivate, tempPath ->
                 ChromiumDownloadBridge.buildRequest(
@@ -251,12 +260,7 @@ class ChromiumEngineController internal constructor(
                 val restoredSelected = restoredSnapshot.selectedTabId?.takeIf(tabsById::containsKey)
                     ?: tabsById.keys.firstOrNull()
                 val selRec = restoredSelected?.let(tabsById::get)
-                if (selRec != null && !selRec.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-                    ensureNativeTab(selRec).apply {
-                        if (selRec.desktopMode) setDesktopMode(true)
-                        loadUrl(selRec.url)
-                    }
-                }
+                selRec?.let(::prepareTab)
                 activeNativeTabFlow.value = selRec?.nativeTab
                 publishState(selectedTabId = restoredSelected, ready = true)
             } else {
@@ -268,9 +272,7 @@ class ChromiumEngineController internal constructor(
             adblockManager.maybeAutoRefreshLists()
             val selected = mutableState.value.selectedTabId?.let(tabsById::get)
             selected?.let { rec ->
-                if (rec.nativeTab == null && !rec.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-                    ensureNativeTab(rec).loadUrl(rec.url)
-                }
+                prepareTab(rec)
                 activeNativeTabFlow.value = rec.nativeTab
             }
             publishState(ready = true)
@@ -330,6 +332,8 @@ class ChromiumEngineController internal constructor(
             contextMenusController.invalidateTab(selected.id)
             selected.nativeTab?.stopLoading()
             selected.title = ""
+            selected.resetIcon()
+            sessionStore.removeThumbnail(selected.id)
             selected.loading = false
             selected.progress = 0
             selected.secure = false
@@ -337,6 +341,7 @@ class ChromiumEngineController internal constructor(
             activeNativeTabFlow.value = null
             publishState(pageNeedsReload = false)
             permissionsController.syncState()
+            if (!selected.isPrivate) saveSession()
             return
         }
         if (initialized) {
@@ -347,21 +352,30 @@ class ChromiumEngineController internal constructor(
         publishState(pageNeedsReload = false)
     }
 
+    /** Realize just the selected page, including after a close exposes a dormant tab. */
+    private fun prepareTab(record: ChromiumTabRecord) {
+        if (!initialized || record.nativeTab != null || record.url == NEW_TAB_URL) return
+        val saved = record.pendingRestore
+        record.pendingRestore = null
+        val tab = ensureNativeTab(record)
+        if (record.desktopMode) tab.setDesktopMode(true)
+        if (saved != null && saved.historyUrls.size > 1) {
+            tab.restoreHistory(saved.historyUrls.toTypedArray(), saved.historyTitles.toTypedArray(), saved.historyIndex)
+        } else {
+            tab.loadUrl(record.url)
+        }
+    }
+
     override fun selectTab(id: String) {
         val record = tabsById[id] ?: return
-        if (initialized && record.nativeTab == null && !record.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-            ensureNativeTab(record).apply {
-                if (record.desktopMode) setDesktopMode(true)
-                loadUrl(record.url)
-            }
-        }
+        prepareTab(record)
         publishState(selectedTabId = id, pageNeedsReload = false)
         permissionsController.syncState()
         activeNativeTabFlow.value = if (record.url == NEW_TAB_URL) null else record.nativeTab
         if (!record.isPrivate) saveSession()
     }
 
-    override fun closeTab(id: String) = sessionActions.closeTab(id)
+    override fun closeTab(id: String) = sessionActions.closeTabs(setOf(id))
 
     override fun closeTabs(ids: Set<String>) = sessionActions.closeTabs(ids)
 
@@ -433,6 +447,7 @@ class ChromiumEngineController internal constructor(
         selected.desktopMode = enabled
         selected.nativeTab?.setDesktopMode(enabled)
         publishState()
+        if (!selected.isPrivate) saveSession()
     }
 
     override fun consumeToolbarExpansion() {
@@ -615,14 +630,17 @@ class ChromiumEngineController internal constructor(
 
     override fun saveSession() {
         if (!initialized) return
-        val normalTabs = tabsById.values.filter { !it.isPrivate }.map { it.toSavedState() }
-        val selectedNormal = mutableState.value.selectedTabId?.takeIf { id -> normalTabs.any { it.id == id } }
-        applicationScope.launch(Dispatchers.IO) { sessionStore.save(normalTabs, selectedNormal) }
+        val tabs = tabsById.values.mapNotNull { tab -> if (tab.isPrivate) null else tab.sessionState() }
+        if (sessionStore.enqueue(tabs, mutableState.value.selectedTabId)) {
+            applicationScope.launch(Dispatchers.IO) { sessionStore.flush() }
+        }
     }
 
     override fun onTrimMemory(level: Int) {
         websiteIcons.clearMemory()
         sessionStore.clearThumbnails()
+        // The last StateFlow value would otherwise pin every evicted bitmap.
+        if (mutableState.value.tabs.any { it.thumbnail != null }) publishState()
     }
     override fun createSurfaceHost(context: Context): BrowserSurfaceHost = ChromiumSurfaceHost(context, this, applicationScope)
 
@@ -657,8 +675,9 @@ class ChromiumEngineController internal constructor(
         pageNeedsReload: Boolean = adblockState.value.pageNeedsReload,
     ) {
         val resolvedSelected = selectedTabId?.takeIf(tabsById::containsKey) ?: tabsById.keys.firstOrNull()
+        val thumbnails = sessionStore.thumbnailSnapshot()
         val tabList = tabsById.values.map { tab ->
-            tab.toBrowserTab(if (tab.isPrivate) null else sessionStore.getThumbnail(tab.id))
+            tab.toBrowserTab(if (tab.isPrivate) null else thumbnails[tab.id])
         }
         mutableState.value = BrowserSnapshot(tabs = tabList, selectedTabId = resolvedSelected, ready = ready)
         promptsController.syncState()

@@ -1,5 +1,8 @@
 <resources>
-    <string name="menu_download_active">%1$d active</string>
+    <plurals name="menu_download_active">
+        <item quantity="one">%1$d active download</item>
+        <item quantity="other">%1$d active downloads</item>
+    </plurals>
     <string name="menu_forward">Forward</string>
     <string name="menu_bookmark">Bookmark page</string>
     <string name="menu_download_page">Download page</string>

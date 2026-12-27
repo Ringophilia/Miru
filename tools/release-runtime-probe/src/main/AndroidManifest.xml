@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <instrumentation android:name="app.miru.releaseprobe.ReleaseRuntimeProbe" android:targetPackage="app.miru.browser" android:functionalTest="true" />
+    <instrumentation android:name="app.miru.releaseprobe.UpgradeDataProbe" android:targetPackage="app.miru.browser" />
     <application android:label="Miru release verification" />
 </manifest>

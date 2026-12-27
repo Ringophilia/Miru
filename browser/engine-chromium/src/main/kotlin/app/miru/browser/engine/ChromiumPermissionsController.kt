@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import androidx.core.content.edit
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -646,8 +647,8 @@ internal class ChromiumPermissionsController(
             val prefs = context.applicationContext.getSharedPreferences("miru_chromium_autoplay", Context.MODE_PRIVATE)
             return AutoplayPermissions(
                 { prefs.getString(it, null) },
-                { key, value -> prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply() },
-                { prefs.edit().clear().apply() },
+                { key, value -> prefs.edit { if (value == null) remove(key) else putString(key, value) } },
+                { prefs.edit { clear() } },
                 { prefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap() },
             )
         }

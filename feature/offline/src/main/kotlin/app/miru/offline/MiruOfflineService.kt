@@ -24,7 +24,9 @@ class MiruOfflineService : DownloadService(FOREGROUND_ID, 1_000L, CHANNEL, R.str
         val active = downloads.filter { it.state in setOf(Download.STATE_DOWNLOADING, Download.STATE_QUEUED) }
         val progress = active.map { it.percentDownloaded }.filter { it >= 0 }
         return NotificationCompat.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(getString(R.string.offline_title)).setContentText(getString(if(notMetRequirements != 0) R.string.offline_waiting_network else R.string.offline_downloading, active.size))
+            .setContentTitle(getString(R.string.offline_title))
+            .setContentText(if (notMetRequirements != 0) getString(R.string.offline_waiting_network)
+                else resources.getQuantityString(R.plurals.offline_downloading, active.size, active.size))
             // A service notification is removed when the final worker stops. Making it
             // the result group's summary also removes every paused/failed/complete child
             // (Android REASON_GROUP_SUMMARY_CANCELED), including older completed copies.
@@ -67,7 +69,7 @@ internal object OfflineNotifications {
             .setContentTitle(if(item.isPrivate) context.getString(R.string.offline_video) else item.title)
             .setContentText(context.getString(R.string.offline_complete)).setContentIntent(launch(context, item.id))
             .setAutoCancel(true).setOnlyAlertOnce(true).setGroup(MiruOfflineService.GROUP).build()
-        runCatching { manager(context).notify(item.id, RESULT_ID, notification) }
+        post(context, item.id, notification)
     }
     fun stopped(context: Context, item: OfflineItem) {
         if(item.status !in setOf("paused", "failed")) { cancel(context, item.id); return }
@@ -77,7 +79,18 @@ internal object OfflineNotifications {
             .setOnlyAlertOnce(true).setGroup(MiruOfflineService.GROUP).setContentIntent(launch(context, null))
             .addAction(android.R.drawable.ic_media_play, context.getString(R.string.offline_resume), action(context, item.id, OfflineNotificationCommand.RESUME))
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, context.getString(R.string.offline_cancel), action(context, item.id, OfflineNotificationCommand.CANCEL)).build()
-        runCatching { manager(context).notify(item.id, RESULT_ID, notification) }
+        post(context, item.id, notification)
     }
-    fun cancel(context: Context, id: String) { runCatching { manager(context).cancel(id, RESULT_ID) } }
+    private fun post(context: Context, id: String, notification: Notification) {
+        try {
+            manager(context).notify(id, RESULT_ID, notification)
+        } catch (_: SecurityException) {
+            // Playback and offline storage are independent of notification permission.
+        }
+    }
+    fun cancel(context: Context, id: String) {
+        try { manager(context).cancel(id, RESULT_ID) } catch (_: SecurityException) {
+            // The notification is no longer accessible.
+        }
+    }
 }

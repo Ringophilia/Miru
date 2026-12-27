@@ -25,7 +25,9 @@
     <string name="download_network_error">下载失败。请检查网络或回到原网页重新下载。</string>
     <string name="download_deleted">已删除下载记录</string>
     <string name="download_undo">撤销</string>
-    <string name="download_selected">已选 %1$d 项</string>
+    <plurals name="download_selected">
+        <item quantity="other">已选 %1$d 项</item>
+    </plurals>
     <string name="download_back">返回</string>
     <string name="download_delete">删除</string>
     <string name="download_more">更多操作</string>
@@ -51,8 +53,10 @@
     <string name="download_record_only">仅删记录</string>
     <string name="download_confirm_title">下载文件</string>
     <string name="download_filename">文件名</string>
+    <string name="download_folder_denied">无法保留这个文件夹的访问权限，下载位置未更改。</string>
     <string name="download_default_folder">下载/Miru</string>
     <string name="download_choose_folder_required">此 Android 版本需要先选择保存目录。</string>
+    <string name="download_private_title">无痕下载</string>
     <string name="download_private_warning">下载的文件会保留在设备上。</string>
     <string name="download_start">下载</string>
     <string name="download_ask">下载前询问</string>
@@ -71,7 +75,9 @@
     <string name="download_archive">压缩包</string>
     <string name="download_package">安装包</string>
     <string name="download_other">其他</string>
-    <string name="download_progress_speed">%1$s · %2$s/s · 剩余 %3$d 秒</string>
+    <plurals name="download_progress_speed">
+        <item quantity="other">%1$s · %2$s/s · 剩余 %3$d 秒</item>
+    </plurals>
     <string name="download_show_in_files">在文件管理器中显示</string>
     <string name="download_no_file_manager">没有可打开下载目录的应用。</string>
     <string name="download_link_copied">已复制下载链接</string>

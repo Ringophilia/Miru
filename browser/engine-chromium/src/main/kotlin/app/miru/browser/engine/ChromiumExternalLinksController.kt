@@ -1,12 +1,12 @@
 package app.miru.browser.engine
 
+import androidx.core.net.toUri
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -176,7 +176,7 @@ internal class ChromiumExternalLinksController(
                 val parsed = if (linkScheme(uri) in setOf("intent", "android-app")) {
                     Intent.parseUri(uri, Intent.URI_INTENT_SCHEME or Intent.URI_ANDROID_APP_SCHEME)
                 } else {
-                    Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+                    Intent(Intent.ACTION_VIEW, uri.toUri())
                 }
                 val data = parsed.data?.normalizeScheme()?.toString() ?: return@runCatching null
                 val pkg = parsed.`package`?.takeIf { it.matches(packageRegex) }
@@ -186,7 +186,7 @@ internal class ChromiumExternalLinksController(
                     return@runCatching fallback?.let { ExternalPlan(null, data, null, it) }
                 }
                 // Rebuild instead of forwarding arbitrary components, selectors, extras, ClipData, or URI grants.
-                val clean = Intent(Intent.ACTION_VIEW, Uri.parse(data))
+                val clean = Intent(Intent.ACTION_VIEW, data.toUri())
                     .addCategory(Intent.CATEGORY_BROWSABLE)
                     .setPackage(pkg)
                 val pm = context.packageManager
@@ -199,8 +199,8 @@ internal class ChromiumExternalLinksController(
                 if (matches.isEmpty()) return@runCatching ExternalPlan(null, data, null, fallback)
                 val preferred = pm.resolveActivity(clean, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
                 val chosen = matches.firstOrNull {
-                    it.activityInfo.packageName == preferred?.packageName &&
-                        it.activityInfo.name == preferred?.name
+                    preferred != null && it.activityInfo.packageName == preferred.packageName &&
+                        it.activityInfo.name == preferred.name
                 } ?: matches.singleOrNull()
                 if (chosen != null) {
                     clean.component = ComponentName(chosen.activityInfo.packageName, chosen.activityInfo.name)

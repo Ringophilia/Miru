@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -83,6 +86,22 @@ internal fun SuperResQualityPanel(
         onDismiss = onDismiss,
         reducedMotion = reducedMotion,
         footer = {
+            // Keep comparison reachable on short landscape screens without scrolling past all tiers.
+            Row(
+                Modifier.weight(1f).heightIn(min = 48.dp)
+                    .toggleable(
+                        value = compare,
+                        enabled = output.decision.enabled,
+                        role = Role.Switch,
+                        onValueChange = onCompare,
+                    )
+                    .semantics { contentDescription = comparisonDescription },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(comparisonDescription, Modifier.weight(1f), color = Color.White,
+                    style = MaterialTheme.typography.labelLarge)
+                Switch(checked = compare, onCheckedChange = null, enabled = output.decision.enabled)
+            }
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_options_done)) }
         },
     ) {
@@ -170,15 +189,6 @@ internal fun SuperResQualityPanel(
         }
         preferences.superResDeviceCeiling?.let {
             Text(stringResource(R.string.player_superres_limit, stringResource(superResTierLabel(it))), style = MaterialTheme.typography.bodySmall, color = Color(0x99FFFFFF))
-        }
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.player_superres_compare), Modifier.weight(1f), color = Color.White)
-            Switch(
-                compare,
-                onCheckedChange = onCompare,
-                enabled = output.decision.enabled,
-                modifier = Modifier.semantics { contentDescription = comparisonDescription },
-            )
         }
     }
 }

@@ -11,7 +11,6 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.net.toUri
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Locale
@@ -84,7 +85,7 @@ internal object HomeScreenShortcuts {
     }
 
     fun renderShortcutIcon(title: String, url: String, favicon: Bitmap?, accentColor: Int): Bitmap {
-        val bitmap = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(ICON_SIZE_PX, ICON_SIZE_PX)
         val canvas = Canvas(bitmap)
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         canvas.drawRect(0f, 0f, ICON_SIZE_PX.toFloat(), ICON_SIZE_PX.toFloat(), bgPaint)
@@ -127,7 +128,7 @@ internal object HomeScreenShortcuts {
         val iconBitmap = renderShortcutIcon(cleanTitle, url, favicon, accentColor)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse(url.trim())
+            data = url.trim().toUri()
         }
         val shortcut = ShortcutInfoCompat.Builder(context, shortcutIdFor(url))
             .setShortLabel(cleanTitle)

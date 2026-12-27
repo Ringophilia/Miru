@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import androidx.core.content.edit
 import android.content.Context
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -190,11 +191,11 @@ internal class ChromiumPopupBlocker(
             return PopupPermissions(
                 { prefs.getBoolean(it, false) },
                 { key, allowed ->
-                    prefs.edit().apply {
+                    prefs.edit {
                         if (allowed) putBoolean(key, true) else remove(key)
-                    }.apply()
+                    }
                 },
-                { prefs.edit().clear().apply() },
+                { prefs.edit { clear() } },
                 { prefs.all.filterValues { it == true }.keys.toSet() },
             )
         }

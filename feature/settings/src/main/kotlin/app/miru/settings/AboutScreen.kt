@@ -9,7 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -34,7 +34,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -72,21 +72,23 @@ fun AboutScreen(
     adblockVersion: String? = null,
     @Suppress("UNUSED_PARAMETER") nativeAdblock: Boolean = true,
     engineVersion: String? = null,
-    crashLogCount: Int = 0,
+    crashLogCount: Int? = null,
     buildDiagnosticsText: (() -> String)? = null,
-    onClearCrashLogs: (() -> Unit)? = null,
+    onClearCrashLogs: (() -> Int)? = null,
     snackbarHostState: SnackbarHostState? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val localSnackbar = remember { SnackbarHostState() }
     val snackbar = snackbarHostState ?: localSnackbar
-    var localCrashCount by remember(crashLogCount) { mutableIntStateOf(crashLogCount) }
+    var localCrashCount by remember(crashLogCount) { mutableStateOf(crashLogCount) }
+    var clearingLogs by remember { mutableStateOf(false) }
     var licenseListOpen by remember { mutableStateOf(false) }
     var viewingLicense by remember { mutableStateOf<BundledLicenseAsset?>(null) }
     val exportedMessage = stringResource(R.string.local_logs_exported)
     val exportFailedMessage = stringResource(R.string.local_logs_export_failed)
     val clearedMessage = stringResource(R.string.local_logs_cleared)
+    val clearFailedMessage = stringResource(R.string.local_logs_clear_failed)
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain"),
@@ -156,25 +158,33 @@ fun AboutScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(
-                    if (localCrashCount == 0) stringResource(R.string.local_logs_empty)
-                    else stringResource(R.string.local_logs_count, localCrashCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                localCrashCount?.let { count ->
+                    Text(
+                        if (count == 0) stringResource(R.string.local_logs_empty)
+                        else pluralStringResource(R.plurals.local_logs_count, count, count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
+                        enabled = !clearingLogs,
                         onClick = { exportLauncher.launch("miru-local-logs.txt") },
                         modifier = Modifier.testTag("about-export-logs"),
                     ) {
                         Text(stringResource(R.string.local_logs_export))
                     }
-                    if (localCrashCount > 0 && onClearCrashLogs != null) {
+                    if ((localCrashCount ?: 0) > 0 && onClearCrashLogs != null) {
                         TextButton(
+                            enabled = !clearingLogs,
                             onClick = {
-                                onClearCrashLogs()
-                                localCrashCount = 0
-                                scope.launch { snackbar.showMessage(clearedMessage) }
+                                clearingLogs = true
+                                scope.launch {
+                                    val remaining = withContext(Dispatchers.IO) { runCatching(onClearCrashLogs).getOrNull() }
+                                    if (remaining != null) localCrashCount = remaining
+                                    clearingLogs = false
+                                    snackbar.showMessage(if (remaining == 0) clearedMessage else clearFailedMessage)
+                                }
                             },
                             modifier = Modifier.testTag("about-clear-logs"),
                         ) {
@@ -230,7 +240,7 @@ fun AboutScreen(
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     bundledLicenses.forEach { asset ->
                         ListItem(
-                            headlineContent = { Text(stringResource(asset.titleRes)) },
+                            content = { Text(stringResource(asset.titleRes)) },
                             supportingContent = { Text(asset.assetName) },
                             trailingContent = { Icon(Icons.Rounded.ChevronRight, null) },
                             modifier = Modifier

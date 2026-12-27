@@ -58,17 +58,13 @@ class SuperResRenderer(
     private val transform = FloatArray(16)
 
     private var copyProgram = 0
-    private var copyTexLoc = -1
     private var copyStLoc = -1
     private var finalProgram = 0
-    private var finalMainLoc = -1
-    private var finalNativeLoc = -1
     private var finalSplitLoc = -1
     private var finalMainSizeLoc = -1
     private var finalMainPtLoc = -1
     private var finalOutSizeLoc = -1
     private var downsampleProgram = 0
-    private var downsampleTexLoc = -1
     private var downsamplePtLoc = -1
     private var maxTextureSize = 4096
     private var checkErrorNextFrame = true
@@ -82,7 +78,11 @@ class SuperResRenderer(
     @Volatile private var videoHeight = 0
     private var pixelRatio = 1f
 
-    private var input: Target? = null
+    private var prepared: Frame? = null
+    private var filtered = false
+    private var supportsRedTarget = false
+    private var textureBytes = 0L
+    private var filterRuns = 0L
     private val pool = ArrayList<Target>()
 
     @Volatile private var snapshot = SuperResStatus()
@@ -102,8 +102,6 @@ class SuperResRenderer(
     private val releaseLock = Any()
     private var releaseComplete = false
     private val releaseCallbacks = ArrayList<() -> Unit>()
-    private var lastInput = 0L
-    private var lastTargetSize = 0L
     private var timerQueries = IntArray(0)
     private data class TimerSample(val query: Int, val frame: Long, val budgetMs: Double)
     private val pendingTimers = ArrayDeque<TimerSample>()
@@ -146,9 +144,14 @@ class SuperResRenderer(
         try {
             val normalized = next.copy(compareSplit = next.compareSplit.coerceIn(0f, 1f))
             if(normalized == config) return@enqueue
-            if(normalized.copy(compareSplit = config.compareSplit) == config) {
+            if (normalized.shaders == config.shaders && normalized.fit == config.fit) {
+                // Timing changes affect overload detection, not texture dimensions or pixels.
+                val retimed = normalized.playbackSpeed != config.playbackSpeed ||
+                    normalized.frameRateHint != config.frameRateHint
                 config = normalized
-                if(haveFrame && outputAttached) render(false)
+                if (retimed) resetStats()
+                redrawRetainedFrame()
+                if (retimed) publish()
                 return@enqueue
             }
             check(next.shaders.size <= 12) { "着色器链过长" }
@@ -185,7 +188,9 @@ class SuperResRenderer(
     }
 
     fun setCompare(split: Float) = enqueue {
-        config = config.copy(compareSplit = split.coerceIn(0f, 1f))
+        val normalized = split.coerceIn(0f, 1f)
+        if (normalized == config.compareSplit) return@enqueue
+        config = config.copy(compareSplit = normalized)
         // Redraw the retained decoded frame so comparison also follows a drag while paused.
         redrawRetainedFrame()
     }
@@ -249,6 +254,7 @@ class SuperResRenderer(
         if (released.get()) return
         try {
             surfaceTexture.updateTexImage()
+            filtered = false
             haveFrame = true
             if (failed != null || !outputAttached) return
             val timestamp = surfaceTexture.timestamp
@@ -277,7 +283,8 @@ class SuperResRenderer(
         snapshot = SuperResStatus(initialized = initialized, active = initialized && failed == null && outputAttached && presentedOutput,
             inputWidth = videoWidth, inputHeight = videoHeight, outputWidth = outW, outputHeight = outH,
             viewportWidth = viewportWidth, viewportHeight = viewportHeight,
-            imageRect = SuperResPolicy.imageRect(videoWidth, videoHeight, viewportWidth, viewportHeight, config.fit, pixelRatio),
+            imageRect = prepared?.rect ?: SuperResPolicy.imageRect(videoWidth, videoHeight, viewportWidth, viewportHeight, config.fit, pixelRatio),
+            filterRuns = filterRuns, textureBytes = textureBytes,
             gpuMs = avgMs, averageMs = if(measuredFrames > 0) totalMeasuredMs / measuredFrames else 0.0,
             frameIntervalMs = frameBudget(), passes = passes, frames = frames, presentations = presentations, generation = generation,
             timing = if(timerQueries.isEmpty()) SuperResTiming.SYNCHRONIZED_RENDER else SuperResTiming.GPU_QUERY,
@@ -348,6 +355,7 @@ class SuperResRenderer(
         if (maxSizeArr[0] > 0) maxTextureSize = maxSizeArr[0]
 
         val extensions = GLES30.glGetString(GLES30.GL_EXTENSIONS) ?: ""
+        supportsRedTarget = "GL_EXT_color_buffer_float" in extensions
         if ("GL_EXT_disjoint_timer_query" in extensions) {
             val bits = IntArray(1)
             GLES30.glGetQueryiv(GL_TIME_ELAPSED_EXT, GL_QUERY_COUNTER_BITS_EXT, bits, 0)
@@ -376,18 +384,25 @@ class SuperResRenderer(
         inputSurface = Surface(surfaceTexture)
 
         copyProgram = link(SuperResShaders.VERTEX, SuperResShaders.COPY_FRAGMENT)
-        copyTexLoc = GLES30.glGetUniformLocation(copyProgram, "tex")
+        val copyTexLoc = GLES30.glGetUniformLocation(copyProgram, "tex")
         copyStLoc = GLES30.glGetUniformLocation(copyProgram, "st")
         finalProgram = link(SuperResShaders.VERTEX, SuperResShaders.FINAL_FRAGMENT)
-        finalMainLoc = GLES30.glGetUniformLocation(finalProgram, "main_tex")
-        finalNativeLoc = GLES30.glGetUniformLocation(finalProgram, "native_tex")
+        val finalMainLoc = GLES30.glGetUniformLocation(finalProgram, "main_tex")
+        val finalNativeLoc = GLES30.glGetUniformLocation(finalProgram, "native_tex")
         finalSplitLoc = GLES30.glGetUniformLocation(finalProgram, "split")
         finalMainSizeLoc = GLES30.glGetUniformLocation(finalProgram, "main_size")
         finalMainPtLoc = GLES30.glGetUniformLocation(finalProgram, "main_pt")
         finalOutSizeLoc = GLES30.glGetUniformLocation(finalProgram, "out_size")
         downsampleProgram = link(SuperResShaders.VERTEX, SuperResShaders.BOX_FRAGMENT)
-        downsampleTexLoc = GLES30.glGetUniformLocation(downsampleProgram, "main_tex")
+        val downsampleTexLoc = GLES30.glGetUniformLocation(downsampleProgram, "main_tex")
         downsamplePtLoc = GLES30.glGetUniformLocation(downsampleProgram, "main_pt")
+        GLES30.glUseProgram(copyProgram)
+        GLES30.glUniform1i(copyTexLoc, 0)
+        GLES30.glUseProgram(downsampleProgram)
+        GLES30.glUniform1i(downsampleTexLoc, 0)
+        GLES30.glUseProgram(finalProgram)
+        GLES30.glUniform1i(finalMainLoc, 0)
+        GLES30.glUniform1i(finalNativeLoc, 1)
     }
 
     private fun tearDownGl() {
@@ -400,10 +415,7 @@ class SuperResRenderer(
         if (copyProgram != 0) GLES30.glDeleteProgram(copyProgram)
         if (finalProgram != 0) GLES30.glDeleteProgram(finalProgram)
         if (downsampleProgram != 0) GLES30.glDeleteProgram(downsampleProgram)
-        input?.delete()
-        input = null
-        pool.forEach { it.delete() }
-        pool.clear()
+        clearPool()
         if (oesTexture != 0) GLES30.glDeleteTextures(1, intArrayOf(oesTexture), 0)
         if (::surfaceTexture.isInitialized) surfaceTexture.release()
         if (::inputSurface.isInitialized) inputSurface.release()
@@ -454,7 +466,9 @@ class SuperResRenderer(
     private fun clearPool() {
         pool.forEach { it.delete() }
         pool.clear()
-        lastTargetSize = 0
+        textureBytes = 0L
+        prepared = null
+        filtered = false
     }
 
     // endregion
@@ -475,15 +489,14 @@ class SuperResRenderer(
         val pts: List<Pair<String, Int>>,
     )
 
-    private fun newTarget(width: Int, height: Int): Target {
+    private fun newTarget(width: Int, height: Int, red: Boolean): Target {
         check(width in 1..maxTextureSize && height in 1..maxTextureSize) { "渲染尺寸超出设备限制" }
         val ids = IntArray(1)
         GLES30.glGenTextures(1, ids, 0)
         val texture = ids[0]
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture)
-        GLES30.glTexImage2D(
-            GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA16F, width, height, 0,
-            GLES30.GL_RGBA, GLES30.GL_HALF_FLOAT, null)
+        val format = if (red) GLES30.GL_R16F else GLES30.GL_RGBA16F
+        GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, 1, format, width, height)
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
@@ -493,32 +506,110 @@ class SuperResRenderer(
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbo)
         GLES30.glFramebufferTexture2D(
             GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, texture, 0)
-        check(GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER) == GLES30.GL_FRAMEBUFFER_COMPLETE) {
-            "浮点渲染目标不可用"
+        val target = Target(texture, fbo, width, height)
+        if (GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER) != GLES30.GL_FRAMEBUFFER_COMPLETE) {
+            target.delete()
+            if (red) {
+                supportsRedTarget = false
+                return newTarget(width, height, false)
+            }
+            error("浮点渲染目标不可用")
         }
-        return Target(texture, fbo, width, height)
+        return target
     }
 
-    /** Reuses an allocated texture of the same size that no live name refers to. */
-    private fun acquire(width: Int, height: Int, live: Collection<Target>): Target {
-        pool.firstOrNull { it.width == width && it.height == height && live.none { l -> l === it } }
-            ?.let { return it }
-        return newTarget(width, height).also { pool.add(it) }
-    }
+    /** Resolve GL handles once. The decoder, hook chain and viewport have fixed dimensions
+     * until configure, setVideoSize or attachOutput invalidates the plan. */
+    private class Uniform(val location: Int, val x: Float, val y: Float)
+    private class Draw(
+        val program: Int,
+        val target: Target,
+        val textures: IntArray,
+        val uniforms: Array<Uniform>,
+    )
+    private class Frame(
+        val source: Target,
+        val result: Target,
+        val draws: Array<Draw>,
+        val rect: SuperResImageRect,
+        val outWidth: Int,
+        val outHeight: Int,
+    )
 
-    private fun outputSize(width: Int, height: Int): Pair<Int, Int> {
+    private fun prepareFrame(width: Int, height: Int): Frame {
         val rect = SuperResPolicy.imageRect(width, height, viewportWidth, viewportHeight, config.fit, pixelRatio)
         val boxW = rect.width.coerceAtLeast(2f)
         val boxH = rect.height.coerceAtLeast(2f)
         val limit = min(maxTextureSize, 4096).toDouble()
-        // Intermediates are bounded independently of the actual SurfaceView buffer dimensions.
         val factor = min(1.0, min(limit / boxW, limit / boxH))
-        return Pair(max(2, (boxW * factor).roundToInt() and 1.inv()),
-            max(2, (boxH * factor).roundToInt() and 1.inv()))
+        val outW = max(2, (boxW * factor).roundToInt() and 1.inv())
+        val outH = max(2, (boxH * factor).roundToInt() and 1.inv())
+        val plan = SuperResPlan.build(passes, width, height, outW, outH, supportsRedTarget)
+        for (format in plan.textures) {
+            val red = format.singleChannel && supportsRedTarget
+            pool.add(newTarget(format.width, format.height, red))
+            textureBytes += format.width.toLong() * format.height * (if (red && supportsRedTarget) 2 else 8)
+        }
+        val draws = plan.steps.map { step ->
+            val target = pool[step.target]
+            fun texture(name: String) = pool[step.inputs.getValue(name)]
+            val hook = step.hook
+            if (hook == null) {
+                val main = texture("MAIN")
+                Draw(downsampleProgram, target, intArrayOf(main.texture),
+                    arrayOf(Uniform(downsamplePtLoc, 1f / main.width, 1f / main.height)))
+            } else {
+                val program = program(hook)
+                val textures = IntArray(program.samplers.size) { texture(program.samplers[it].first).texture }
+                val uniforms = buildList {
+                    for ((name, location) in program.sizes) {
+                        val t = texture(name)
+                        add(Uniform(location, t.width.toFloat(), t.height.toFloat()))
+                    }
+                    for ((name, location) in program.pts) {
+                        val t = texture(name)
+                        add(Uniform(location, 1f / t.width, 1f / t.height))
+                    }
+                }
+                Draw(program.id, target, textures, uniforms.toTypedArray())
+            }
+        }.toTypedArray()
+        return Frame(pool.first(), pool[plan.result], draws, rect, outW, outH)
     }
 
     private fun invalidateColorAttachment() {
         GLES30.glInvalidateFramebuffer(GLES30.GL_FRAMEBUFFER, 1, INVALIDATE_COLOR_ATTACHMENT, 0)
+    }
+
+    private fun filterFrame(frame: Frame) {
+        val source = frame.source
+        surfaceTexture.getTransformMatrix(transform)
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, source.fbo)
+        invalidateColorAttachment()
+        GLES30.glViewport(0, 0, source.width, source.height)
+        GLES30.glUseProgram(copyProgram)
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
+        GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTexture)
+        GLES30.glUniformMatrix4fv(copyStLoc, 1, false, transform, 0)
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
+
+        for (draw in frame.draws) {
+            val target = draw.target
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, target.fbo)
+            invalidateColorAttachment()
+            GLES30.glViewport(0, 0, target.width, target.height)
+            GLES30.glUseProgram(draw.program)
+            for (unit in draw.textures.indices) {
+                GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + unit)
+                GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, draw.textures[unit])
+            }
+            for (uniform in draw.uniforms) {
+                GLES30.glUniform2f(uniform.location, uniform.x, uniform.y)
+            }
+            GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
+        }
+        filterRuns++
+        filtered = true
     }
 
     private fun render(measure: Boolean) {
@@ -526,107 +617,19 @@ class SuperResRenderer(
         val height = videoHeight
         if (width <= 0 || height <= 0) return
         val started = SystemClock.elapsedRealtimeNanos()
-        val (outW, outH) = outputSize(width, height)
-        val rect = SuperResPolicy.imageRect(width, height, viewportWidth, viewportHeight, config.fit, pixelRatio)
-        val outputKey = (outW.toLong() shl 32) or outH.toLong()
-        if(lastTargetSize != outputKey) {
-            clearPool()
-            lastTargetSize = outputKey
-            checkErrorNextFrame = true
-        }
-        val inputKey = (width.toLong() shl 32) or height.toLong()
-        if (inputKey != lastInput) {
-            lastInput = inputKey
-            resetStats()
-            checkErrorNextFrame = true
-        }
-
-        // Keep the window surface current across all offscreen FBO passes so mobile EGL drivers
-        // (especially ARM Mali) do not flush the GPU command queue twice per frame.
         if (!ensureWindow(viewportWidth, viewportHeight)) return
         makeCurrent(window, "output")
+        val frame = prepared ?: prepareFrame(width, height).also { prepared = it }
         collectTimers()
-        val query = if(measure && frames >= WARMUP_FRAMES) freeTimers.removeFirstOrNull() ?: 0 else 0
+        val query = if (measure && frames >= WARMUP_FRAMES) freeTimers.removeFirstOrNull() ?: 0 else 0
         if (query != 0) GLES30.glBeginQuery(GL_TIME_ELAPSED_EXT, query)
-        val source = input?.takeIf { it.width == width && it.height == height }
-            ?: newTarget(width, height).also { input?.delete(); input = it }
-        surfaceTexture.getTransformMatrix(transform)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, source.fbo)
-        invalidateColorAttachment()
-        GLES30.glViewport(0, 0, width, height)
-        GLES30.glUseProgram(copyProgram)
-        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, oesTexture)
-        GLES30.glUniform1i(copyTexLoc, 0)
-        GLES30.glUniformMatrix4fv(copyStLoc, 1, false, transform, 0)
-        GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
 
-        val textures = HashMap<String, Target>()
-        textures["MAIN"] = source
-        val native = source
-        var ran = 0
-        fun size(name: String): Pair<Int, Int>? = when (name) {
-            "OUTPUT" -> Pair(outW, outH)
-            "NATIVE" -> Pair(native.width, native.height)
-            "HOOKED" -> textures["MAIN"]?.let { Pair(it.width, it.height) }
-            else -> textures[name]?.let { Pair(it.width, it.height) }
-        }
-        for (pass in passes) {
-            val cond = pass.condition?.let { HookShader.eval(it, ::size) }
-            if (pass.condition != null && (cond == null || cond == 0.0)) continue
-            val hooked = textures["MAIN"] ?: continue
-            val bound = pass.binds.map { name ->
-                name to when (name) {
-                    "HOOKED" -> hooked
-                    "NATIVE" -> native
-                    else -> textures[name]
-                }
-            }
-            if (bound.any { it.second == null }) continue
-            val w = pass.width?.let { HookShader.eval(it, ::size) }?.roundToInt() ?: hooked.width
-            val h = pass.height?.let { HookShader.eval(it, ::size) }?.roundToInt() ?: hooked.height
-            if (w <= 0 || h <= 0) continue
-            val target = acquire(w, h, textures.values + native)
-            val program = program(pass)
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, target.fbo)
-            invalidateColorAttachment()
-            GLES30.glViewport(0, 0, w, h)
-            GLES30.glUseProgram(program.id)
-            val byName = bound.associate { it.first to it.second!! }
-            program.samplers.forEachIndexed { unit, (name, location) ->
-                GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + unit)
-                GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, byName.getValue(name).texture)
-                GLES30.glUniform1i(location, unit)
-            }
-            for ((name, location) in program.sizes) {
-                val t = byName.getValue(name)
-                GLES30.glUniform2f(location, t.width.toFloat(), t.height.toFloat())
-            }
-            for ((name, location) in program.pts) {
-                val t = byName.getValue(name)
-                GLES30.glUniform2f(location, 1f / t.width.toFloat(), 1f / t.height.toFloat())
-            }
-            GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
-            textures[pass.target] = target
-            ran++
-        }
-
-        var mainTexture = textures.getValue("MAIN")
-        if (mainTexture.width > outW * 1.5 || mainTexture.height > outH * 1.5) {
-            val reduced = acquire(max(1, mainTexture.width / 2), max(1, mainTexture.height / 2),
-                listOf(mainTexture, native))
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, reduced.fbo)
-            invalidateColorAttachment()
-            GLES30.glViewport(0, 0, reduced.width, reduced.height)
-            GLES30.glUseProgram(downsampleProgram)
-            GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, mainTexture.texture)
-            GLES30.glUniform1i(downsampleTexLoc, 0)
-            GLES30.glUniform2f(downsamplePtLoc, 1f / mainTexture.width.toFloat(), 1f / mainTexture.height.toFloat())
-            GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
-            mainTexture = reduced
-            ran++
-        }
+        // Moving the comparison divider only changes a final uniform. The decoded original
+        // and the last enhanced texture stay live until the next frame or configuration.
+        if (!filtered) filterFrame(frame)
+        val rect = frame.rect
+        val mainTexture = frame.result
+        val native = frame.source
 
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
         GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
@@ -640,10 +643,8 @@ class SuperResRenderer(
         GLES30.glUseProgram(finalProgram)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, mainTexture.texture)
-        GLES30.glUniform1i(finalMainLoc, 0)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, native.texture)
-        GLES30.glUniform1i(finalNativeLoc, 1)
         GLES30.glUniform1f(finalSplitLoc, config.compareSplit)
         GLES30.glUniform2f(finalMainSizeLoc, mainTexture.width.toFloat(), mainTexture.height.toFloat())
         GLES30.glUniform2f(finalMainPtLoc, 1f / mainTexture.width.toFloat(), 1f / mainTexture.height.toFloat())
@@ -669,7 +670,7 @@ class SuperResRenderer(
         if(measure) frames++
         presentedOutput = true
         presentations++
-        publish(ran, outW, outH)
+        publish(frame.draws.size, frame.outWidth, frame.outHeight)
     }
 
     // endregion
@@ -685,7 +686,10 @@ class SuperResRenderer(
             names.map { it to GLES30.glGetUniformLocation(id, "${it}_raw") }.filter { it.second >= 0 },
             names.map { it to GLES30.glGetUniformLocation(id, "${it}_size") }.filter { it.second >= 0 },
             names.map { it to GLES30.glGetUniformLocation(id, "${it}_pt") }.filter { it.second >= 0 },
-        )
+        ).also { program ->
+            GLES30.glUseProgram(program.id)
+            program.samplers.forEachIndexed { unit, (_, location) -> GLES30.glUniform1i(location, unit) }
+        }
     }
 
     private fun compile(type: Int, source: String): Int {

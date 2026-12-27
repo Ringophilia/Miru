@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,7 +81,7 @@ fun MediaSheet(
                     }
                     val host = remember(item.pageUrl) { item.pageUrl.takeIf { it.isNotBlank() }?.let(::siteHost).orEmpty() }
                     ListItem(
-                        headlineContent = {
+                        content = {
                             Text(
                                 item.title.ifBlank { stringResource(R.string.media_number, index + 1) },
                                 maxLines = 2,
@@ -152,7 +153,8 @@ fun MediaSheet(
             }
             if (short.isNotEmpty()) {
                 TextButton(onClick = { showShort = !showShort }) {
-                    Text(stringResource(if (showShort) R.string.media_hide_short else R.string.media_short, short.size))
+                    Text(if (showShort) stringResource(R.string.media_hide_short)
+                        else pluralStringResource(R.plurals.media_short, short.size, short.size))
                 }
             }
         }

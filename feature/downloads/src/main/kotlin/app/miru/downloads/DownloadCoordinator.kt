@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.downloads
 
+import androidx.core.net.toUri
+import app.miru.common.closeOnDiscard
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -28,45 +31,43 @@ import kotlinx.coroutines.sync.withLock
 
 private val Context.downloadPreferences by preferencesDataStore("miru_download_settings")
 
-/** Process-wide owner. Credentials and Gecko response bodies exist only in these in-memory maps. */
-class DownloadCoordinator private constructor(private val context: Context) {
+/** Process-wide owner. Credentials and response bodies exist only in these in-memory maps. */
+class DownloadCoordinator private constructor(private val context: Application) {
     companion object {
         @Volatile private var instance: DownloadCoordinator? = null
-        fun get(context: Context): DownloadCoordinator = instance ?: synchronized(this) { instance ?: DownloadCoordinator(context.applicationContext).also { instance = it } }
+        fun get(context: Context): DownloadCoordinator = instance ?: synchronized(this) {
+            instance ?: DownloadCoordinator(context.applicationContext as Application).also { instance = it }
+        }
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val db = Room.databaseBuilder(context, DownloadDatabase::class.java, "miru-downloads.db").build()
-    private val dao = db.downloads()
-    private val transfer = DownloadTransfer()
+    // Both recovery and observation start on the IO scope. Avoid constructing
+    // Room, its generated DAO and HTTP client in Application.onCreate.
+    private val dao by lazy {
+        Room.databaseBuilder(context, DownloadDatabase::class.java, "miru-downloads.db").build().downloads()
+    }
+    private val transfer by lazy { DownloadTransfer() }
     private val destination = DownloadDestination(context)
     private val credentials = ConcurrentHashMap<String, Map<String,String>>()
     private val bodies = ConcurrentHashMap<String, InputStream>()
     private val active = ConcurrentHashMap<String, Job>()
     private val mutex = Mutex()
-    private val settingsStore = context.downloadPreferences
+    private val settingsStore by lazy { context.downloadPreferences }
     private val mutableSettings = MutableStateFlow(DownloadPreferences())
     val settings: StateFlow<DownloadPreferences> = mutableSettings.asStateFlow()
     val preferences: StateFlow<DownloadPreferences> get() = settings
     private val mutablePendingDeletionIds=MutableStateFlow<Set<String>>(emptySet())
     val pendingDeletionIds:StateFlow<Set<String>> = mutablePendingDeletionIds.asStateFlow()
     private val deletions=ConcurrentHashMap<String,Pair<Set<String>,Job>>()
-    private val speedSamples=mutableMapOf<String,Triple<Long,Long,Long>>()
-    val downloads: StateFlow<List<DownloadItem>> = dao.observe().map { rows ->
-        val now=System.nanoTime()
-        speedSamples.keys.retainAll(rows.map { it.id }.toSet())
-        rows.map { row ->
-            val old=speedSamples[row.id]
-            val speed=if(row.status!="running"||old==null||row.downloadedBytes<old.first)0L else if(now-old.second>=500_000_000)((row.downloadedBytes-old.first)*1_000_000_000/(now-old.second)).coerceAtLeast(0)else old.third
-            if(old==null||now-old.second>=500_000_000||row.status!="running")speedSamples[row.id]=Triple(row.downloadedBytes,now,speed)
-            row.item().copy(speedBytesPerSec=speed)
-        }
+    private val speedSamples = DownloadSpeeds()
+    val downloads: StateFlow<List<DownloadItem>> = flow { emitAll(dao.observe()) }.map { rows ->
+        speedSamples.items(rows, System.nanoTime())
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
     private val manager = context.getSystemService(ConnectivityManager::class.java)
-    private val tempDir = File(context.filesDir, "download-parts").apply { mkdirs() }
+    private val tempDir = File(context.filesDir, "download-parts")
     private val storage = DownloadStorage(context, tempDir)
     @Volatile private var serviceActive = false
     private val recovered = CompletableDeferred<Unit>()
-    // Optional app hook can reacquire Cookie/authorization from Gecko after process death.
+    // Optional app hook can reacquire cookies from the engine after process death.
     var headerResolver: (suspend (DownloadItem) -> Map<String,String>?)? = null
     var openMedia: ((DownloadItem) -> Boolean)? = null
 
@@ -86,7 +87,11 @@ class DownloadCoordinator private constructor(private val context: Context) {
             }
         }
         scope.launch {
-            try { dao.recover(); recovered.complete(Unit) }
+            try {
+                tempDir.mkdirs()
+                dao.recover()
+                recovered.complete(Unit)
+            }
             catch (error: Exception) { recovered.completeExceptionally(error) }
         }
         manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -113,7 +118,7 @@ class DownloadCoordinator private constructor(private val context: Context) {
     /** Restart persisted work while an Activity is visible, when dataSync service starts are allowed. */
     fun onAppForeground() { scope.launch {
         recovered.await()
-        if (dao.pending().isNotEmpty()) startService()
+        if (dao.hasPending()) startService()
     } }
     fun enqueueStream(request: DownloadRequest, stream: InputStream): String = enqueueInternal(request, stream)
     private fun enqueueInternal(request: DownloadRequest, stream: InputStream?): String {
@@ -128,17 +133,27 @@ class DownloadCoordinator private constructor(private val context: Context) {
         }
         return id
     }
-    fun pause(id: String) { scope.launch { dao.status(id,"paused"); transfer.cancel(id); runCatching{bodies.remove(id)?.close()}; active[id]?.cancelAndJoin(); pump() } }
+    fun pause(id: String) { scope.launch { dao.status(id,"paused"); transfer.cancel(id); bodies.remove(id).closeOnDiscard(); active[id]?.cancelAndJoin(); pump() } }
     fun resume(id: String) { scope.launch { dao.status(id,"queued"); startService() } }
-    fun cancel(id: String) { scope.launch { dao.status(id,"cancelled"); transfer.cancel(id); runCatching{bodies.remove(id)?.close()}; active[id]?.cancelAndJoin(); credentials.remove(id); File(tempDir,id).delete(); dao.clearSegments(id); pump() } }
+    fun cancel(id: String) { scope.launch { dao.status(id,"cancelled"); transfer.cancel(id); bodies.remove(id).closeOnDiscard(); active[id]?.cancelAndJoin(); credentials.remove(id); File(tempDir,id).delete(); dao.clearSegments(id); pump() } }
     fun pauseAll() { downloads.value.filter { it.status in setOf("queued","running","waiting_network") }.forEach { pause(it.id) } }
     fun resumeAll() { downloads.value.filter { it.status in setOf("paused","failed","waiting_network") }.forEach { resume(it.id) } }
     fun delete(id: String, deleteFile: Boolean = false) { scope.launch {
-        dao.status(id,"cancelled"); transfer.cancel(id); runCatching{bodies.remove(id)?.close()}; active[id]?.cancelAndJoin(); credentials.remove(id)
+        dao.status(id,"cancelled"); transfer.cancel(id); bodies.remove(id).closeOnDiscard(); active[id]?.cancelAndJoin(); credentials.remove(id)
         val item = dao.get(id)
-        if(deleteFile && item?.destUri != null) runCatching { destination.delete(item.destUri) }
+        if (deleteFile && item?.destUri != null) {
+            try {
+                destination.delete(item.destUri)
+            } catch (_: SecurityException) {
+                // A revoked grant must not make the history entry impossible to remove.
+                Log.w("MiruDownload", "The provider denied deletion of a downloaded file")
+            } catch (_: RuntimeException) {
+                // The provider or the file may already have been removed.
+                Log.w("MiruDownload", "The downloaded file is no longer available")
+            }
+        }
         dao.delete(id); File(tempDir,id).delete(); pump()
-        context.getSystemService(android.app.NotificationManager::class.java).cancel(MiruDownloadService.notificationId(id))
+        context.getSystemService(android.app.NotificationManager::class.java).cancel(id, MiruDownloadService.ITEM_ID)
     } }
     fun stageDelete(items:List<DownloadItem>,deleteFile:Boolean=false):String {
         val startedAt=SystemClock.elapsedRealtime()
@@ -181,9 +196,9 @@ class DownloadCoordinator private constructor(private val context: Context) {
         val mime = if(item.fileName.endsWith(".apk", ignoreCase = true)) "application/vnd.android.package-archive" else item.mimeType
         try {
             if(mime == "application/vnd.android.package-archive" && !context.packageManager.canRequestPackageInstalls()) {
-                context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 android.widget.Toast.makeText(context, R.string.download_install_permission, android.widget.Toast.LENGTH_LONG).show()
-            } else context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            } else context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri.toUri(), mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
         } catch (_: android.content.ActivityNotFoundException) {
             android.widget.Toast.makeText(context, R.string.download_no_viewer, android.widget.Toast.LENGTH_LONG).show()
         } catch (_: SecurityException) {
@@ -195,7 +210,7 @@ class DownloadCoordinator private constructor(private val context: Context) {
         val clean=DownloadLogic.fileName(null,name,item.mimeType)
         try {
             if(item.destUri!=null) {
-                val uri=Uri.parse(item.destUri)
+                val uri=item.destUri.toUri()
                 if(item.directoryUri!=null) androidx.documentfile.provider.DocumentFile.fromSingleUri(context,uri)?.renameTo(clean)
                 else context.contentResolver.update(uri,android.content.ContentValues().apply { put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,clean) },null,null)
             }
@@ -203,14 +218,14 @@ class DownloadCoordinator private constructor(private val context: Context) {
         } catch(_:Exception) { dao.status(id,item.status,"STORAGE") }
     } }
     fun share(item: DownloadItem) { item.destUri?.let { uri ->
-        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type=item.mimeType; putExtra(Intent.EXTRA_STREAM,Uri.parse(uri)); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) },null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type=item.mimeType; putExtra(Intent.EXTRA_STREAM,uri.toUri()); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) },null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } }
     fun showInFileManager(item: DownloadItem): Boolean {
         val candidates = buildList {
             item.directoryUri?.takeIf { it.isNotBlank() }?.let { dir ->
                 add(
                     Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(Uri.parse(dir), android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
+                        setDataAndType(dir.toUri(), android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     },
                 )
@@ -219,7 +234,7 @@ class DownloadCoordinator private constructor(private val context: Context) {
             add(
                 Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(
-                        Uri.parse("content://com.android.externalstorage.documents/root/primary"),
+                        "content://com.android.externalstorage.documents/root/primary".toUri(),
                         android.provider.DocumentsContract.Document.MIME_TYPE_DIR,
                     )
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -304,7 +319,21 @@ class DownloadCoordinator private constructor(private val context: Context) {
                     dao.putSegments(parts)
                     if(remote.size>0) java.io.RandomAccessFile(file,"rw").use { it.setLength(remote.size) }
                 }
-                coroutineScope { parts.map { part -> async { try { transfer.segment(id,item.url,safeHeaders,part,file,remote.ranges,item.etag?.takeUnless { it.startsWith("W/") } ?: item.lastModified,totalSize=remote.size) { bytes -> dao.segmentProgress(id,part.index,bytes); dao.sumProgress(id) } } catch(error:Exception){transfer.cancel(id);throw error} } }.awaitAll() }
+                val validator = item.etag?.takeUnless { it.startsWith("W/") } ?: item.lastModified
+                coroutineScope {
+                    parts.map { part ->
+                        async {
+                            try {
+                                transfer.segment(id, item.url, safeHeaders, part, file, remote.ranges, validator, remote.size) { bytes ->
+                                    dao.checkpoint(id, part.index, bytes)
+                                }
+                            } catch (error: Exception) {
+                                transfer.cancel(id)
+                                throw error
+                            }
+                        }
+                    }.awaitAll()
+                }
                 item=dao.get(id) ?: return
                 if(item.totalBytes < 0) item=item.copy(totalBytes=file.length(),downloadedBytes=file.length())
             }

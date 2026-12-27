@@ -3,7 +3,6 @@
 package app.miru.browser
 
 import android.net.Uri
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -12,11 +11,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import app.miru.downloads.DownloadCoordinator
 import app.miru.downloads.DownloadItem
 import app.miru.downloads.DownloadRequest
@@ -72,8 +72,7 @@ class DownloadsUiTest {
                 compose.onNodeWithText(fileName).assertIsDisplayed()
 
                 compose.onNodeWithText(fileName).performTouchInput { longClick() }
-                compose.onNodeWithText(context.getString(app.miru.downloads.R.string.download_selected, 1)).assertIsDisplayed()
-                // The click-action matcher excludes the decorative delete icon behind each swipe row.
+                compose.onNodeWithText(context.resources.getQuantityString(app.miru.downloads.R.plurals.download_selected, 1, 1)).assertIsDisplayed()
                 compose.onNode(hasContentDescription(label(app.miru.downloads.R.string.download_delete)) and hasClickAction()).performClick()
                 compose.onNodeWithText(label(app.miru.downloads.R.string.download_delete_files)).assertIsDisplayed()
                 compose.onNodeWithText(label(app.miru.downloads.R.string.download_record_only)).performClick()
@@ -88,14 +87,13 @@ class DownloadsUiTest {
                 assertTrue("Undo must leave the original completed record", coordinator.downloads.value.any { it.id == id && it.status == "completed" })
                 compose.waitForIdle()
 
-                // Save outside application-private storage so it survives Gradle's test-package cleanup.
-                val capture = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
-                    "screencap -p /sdcard/Download/miru-m1-downloads.png",
-                )
-                ParcelFileDescriptor.AutoCloseInputStream(capture).use { output ->
-                    val buffer = ByteArray(4096)
-                    while (output.read(buffer) != -1) { /* Drain command output to wait for completion. */ }
-                }
+                compose.onNodeWithTag("file_download_$id").performTouchInput { swipeLeft() }
+                compose.onNodeWithText(label(app.miru.downloads.R.string.download_delete_files)).assertIsDisplayed()
+                compose.onNodeWithText(label(app.miru.downloads.R.string.download_cancel)).performClick()
+                compose.onNodeWithText(fileName).assertIsDisplayed()
+                assertFalse(id in coordinator.pendingDeletionIds.value)
+                compose.waitForIdle()
+                compose.activityRule.scenario.captureValidationWindow("miru-m1-downloads.png")
             } finally {
                 coordinator.delete(id, deleteFile = true)
                 // Also retain the URI for cleanup if an assertion failed after the record-only undo expired.

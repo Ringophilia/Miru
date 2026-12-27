@@ -2,43 +2,61 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.downloads
 
+import androidx.core.net.toUri
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 
 class MiruDownloadService : Service() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private lateinit var coordinator:DownloadCoordinator
     private lateinit var notifications:NotificationManager
-    private val previousStatus=mutableMapOf<String,String>()
-    private val createdAt=System.currentTimeMillis()
+    private val updates = DownloadNotificationUpdates(System.currentTimeMillis())
     companion object { const val CHANNEL="miru_downloads"; const val GROUP="miru_download_group"; const val FOREGROUND_ID=3000
-        internal fun notificationId(id:String)=4000+(id.hashCode() and 0x0fffffff)
+        internal const val ITEM_ID = 4000
     }
     override fun onCreate() {
         super.onCreate(); coordinator=DownloadCoordinator.get(this); notifications=getSystemService(NotificationManager::class.java)
         notifications.createNotificationChannel(NotificationChannel(CHANNEL,getString(R.string.downloads_title),NotificationManager.IMPORTANCE_LOW))
-        val notification=NotificationCompat.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(getString(R.string.downloads_title)).setContentText(getString(R.string.download_preparing)).setOngoing(true).setGroup(GROUP).setGroupSummary(true).build()
+        // Removing a group summary also cancels its children. Paused and completed downloads
+        // must still have working actions after this temporary foreground service exits.
+        val notification = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(getString(R.string.downloads_title))
+            .setContentText(getString(R.string.download_preparing))
+            .setOngoing(true).build()
         ServiceCompat.startForeground(this,FOREGROUND_ID,notification,if(Build.VERSION.SDK_INT>=29)ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0)
         coordinator.serviceStarted()
-        scope.launch { coordinator.downloads.collect { items ->
-            items.forEach { item ->
-                if(item.status in setOf("running","queued","waiting_network","paused","completed","failed")) {
-                    if(item.status!="completed" || (previousStatus[item.id]!="completed" && (item.completedAt?:0)>=createdAt)) updateNotification(item)
-                } else notifications.cancel(notificationId(item.id))
-                previousStatus[item.id]=item.status
+        scope.launch {
+            var receivedRows = false
+            coordinator.downloads.collectLatest { items ->
+                if (items.isNotEmpty()) receivedRows = true
+                val now = SystemClock.elapsedRealtime()
+                items.forEach { item ->
+                    when (updates.next(item, now)) {
+                        DownloadNotificationUpdates.Action.SHOW -> updateNotification(item)
+                        DownloadNotificationUpdates.Action.CANCEL -> notifications.cancel(item.id, ITEM_ID)
+                        DownloadNotificationUpdates.Action.NONE -> Unit
+                    }
+                }
+                // A new or resumed job cancels the idle grace period immediately.
+                if (receivedRows && items.none { it.active }) {
+                    delay(750)
+                    if (coordinator.downloads.value.none { it.active }) {
+                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        stopSelf()
+                    }
+                }
             }
-            if(items.isNotEmpty() && items.none { it.status in setOf("running","queued","waiting_network") }) {
-                delay(750)
-                if(coordinator.downloads.value.none { it.status in setOf("running","queued","waiting_network") }) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
-            }
-        } }
+        }
     }
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         val id=intent?.getStringExtra("id")
@@ -48,10 +66,21 @@ class MiruDownloadService : Service() {
     override fun onTimeout(startId:Int,fgsType:Int) { coordinator.pauseAll(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
     override fun onDestroy() { scope.cancel(); coordinator.serviceStopped(); super.onDestroy() }
     override fun onBind(intent:Intent?):IBinder?=null
-    private fun action(id:String,action:String)=PendingIntent.getService(this,(id+action).hashCode(),Intent(this,MiruDownloadService::class.java).setAction(action).putExtra("id",id),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun action(id: String, action: String): PendingIntent {
+        val command = Intent(this, MiruDownloadService::class.java).setAction(action).putExtra("id", id)
+        // Two UUIDs can have the same hash. Intent identity does not include extras.
+        command.data = Uri.Builder().scheme("miru-download").authority("action").appendPath(id).build()
+        return PendingIntent.getForegroundService(
+            this, 0, command, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
     private fun updateNotification(item:DownloadItem) {
-        val active=item.status in setOf("queued","running","waiting_network")
-        val builder=NotificationCompat.Builder(this,CHANNEL).setSmallIcon(if(item.status=="completed")android.R.drawable.stat_sys_download_done else android.R.drawable.stat_sys_download).setContentTitle(item.fileName).setOnlyAlertOnce(true).setGroup(GROUP).setOngoing(active)
+        val active = item.active
+        val builder = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(if (item.status == "completed") android.R.drawable.stat_sys_download_done else android.R.drawable.stat_sys_download)
+            .setContentTitle(if (item.isPrivate) getString(R.string.download_private_title) else item.fileName)
+            .setOnlyAlertOnce(true).setGroup(GROUP).setOngoing(active)
+        if (item.isPrivate) builder.setVisibility(NotificationCompat.VISIBILITY_SECRET).setLocalOnly(true)
         builder.setContentText(downloadStatusLabel(this,item))
         if(active) {
             builder.setProgress(100,if(item.totalBytes>0)(100*item.downloadedBytes/item.totalBytes).toInt() else 0,item.totalBytes<=0)
@@ -59,10 +88,14 @@ class MiruDownloadService : Service() {
             builder.addAction(android.R.drawable.ic_menu_close_clear_cancel,getString(R.string.download_cancel),action(item.id,"cancel"))
         } else if(item.status in setOf("paused","failed")) builder.addAction(android.R.drawable.ic_media_play,getString(R.string.download_resume),action(item.id,"resume"))
         if(item.status=="completed" && item.destUri!=null) {
-            val open=Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(item.destUri),item.mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            builder.setContentIntent(PendingIntent.getActivity(this,notificationId(item.id),open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true)
+            val open=Intent(Intent.ACTION_VIEW).setDataAndType(item.destUri.toUri(),item.mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            builder.setContentIntent(PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true)
         }
-        runCatching { notifications.notify(notificationId(item.id),builder.build()) }
+        try {
+            notifications.notify(item.id, ITEM_ID, builder.build())
+        } catch (_: SecurityException) {
+            // Notification permission can be revoked while a download is running.
+        }
     }
 }
 
@@ -71,7 +104,13 @@ internal fun downloadStatusLabel(context:android.content.Context,item:DownloadIt
     return when(item.status) {
     "running" -> {
         val progress="${formatDownloadBytes(item.downloadedBytes)} / ${if(item.totalBytes>=0)formatDownloadBytes(item.totalBytes) else context.getString(R.string.download_unknown_size)}"
-        if(item.speedBytesPerSec>0&&item.totalBytes>item.downloadedBytes)context.getString(R.string.download_progress_speed,progress,formatDownloadBytes(item.speedBytesPerSec),(item.totalBytes-item.downloadedBytes)/item.speedBytesPerSec)else progress
+        if (item.speedBytesPerSec > 0 && item.totalBytes > item.downloadedBytes) {
+            val seconds = 1 + (item.totalBytes - item.downloadedBytes - 1) / item.speedBytesPerSec
+            context.resources.getQuantityString(
+                R.plurals.download_progress_speed, seconds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                progress, formatDownloadBytes(item.speedBytesPerSec), seconds,
+            )
+        } else progress
     }
     "completed" -> context.getString(R.string.download_completed)
     "paused" -> context.getString(R.string.download_paused)

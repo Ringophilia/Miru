@@ -6,11 +6,13 @@ package app.miru.history
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +45,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private enum class ClearRange(val label: Int) { HOUR(R.string.history_range_hour), TODAY(R.string.history_range_today), ALL(R.string.history_range_all) }
@@ -57,9 +63,20 @@ fun HistoryScreen(
     onOpenInNewTab: (url: String, private: Boolean) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val filter = query.trim()
+    val focus = LocalFocusManager.current
+    val goBack = {
+        focus.clearFocus()
+        if (query.isNotEmpty()) query = "" else onBack()
+    }
+    BackHandler(enabled = query.isNotEmpty(), onBack = goBack)
+    val browseScroll = rememberLazyListState()
+    val scroll = if (filter.isEmpty()) browseScroll else key(filter) { rememberLazyListState() }
     // Keep the previous results while a new query runs, so typing does not blank the list.
-    var entries by remember { mutableStateOf<List<HistoryEntry>?>(null) }
-    LaunchedEffect(query) { library.history.observe(query).collect { entries = it } }
+    var sections by remember(library) { mutableStateOf<List<Pair<LocalDate, List<HistoryEntry>>>?>(null) }
+    LaunchedEffect(library, filter) {
+        library.history.observe(filter).map(::groupByDay).flowOn(Dispatchers.Default).collect { sections = it }
+    }
     var clearing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val reducedMotion = animationsReduced()
@@ -78,27 +95,27 @@ fun HistoryScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.history_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.history_back)) } },
+                navigationIcon = { IconButton(onClick = goBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.history_back)) } },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             MiruSearchField(query, { query = it }, stringResource(R.string.history_search), stringResource(R.string.history_clear_search), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            val list = entries
+            val list = sections
             when {
-                list == null -> Unit
+                list == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 list.isEmpty() -> EmptyState(stringResource(if (query.isBlank()) R.string.history_empty else R.string.history_no_results))
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (query.isBlank()) item(key = "clear") {
                         ListItem(
-                            headlineContent = { Text(stringResource(R.string.history_clear), color = MaterialTheme.colorScheme.primary) },
+                            content = { Text(stringResource(R.string.history_clear), color = MaterialTheme.colorScheme.primary) },
                             leadingContent = { Icon(Icons.Outlined.DeleteSweep, null, tint = MaterialTheme.colorScheme.primary) },
                             modifier = Modifier.clickable { clearing = true },
                         )
                     }
-                    groupByDay(list).forEach { (day, items) ->
-                        item(key = "day-$day") { DayHeader(day) }
-                        items(items, key = { it.url }) { entry ->
+                    list.forEach { (day, items) ->
+                        item(key = "day-$day", contentType = "day") { DayHeader(day) }
+                        items(items, key = { it.url }, contentType = { "visit" }) { entry ->
                             HistoryRow(
                                 entry, { onOpen(entry.url) }, onOpenInNewTab, { delete(entry) },
                                 Modifier.animateItem(fadeInSpec = fadeSpec, placementSpec = placeSpec, fadeOutSpec = fadeSpec),
@@ -146,7 +163,8 @@ private fun HistoryRow(entry: HistoryEntry, onOpen: () -> Unit, onOpenInNewTab: 
     val context = LocalContext.current
     val dismiss = rememberSwipeToDismissBoxState()
     LaunchedEffect(dismiss.currentValue) { if (dismiss.currentValue == SwipeToDismissBoxValue.EndToStart) onDelete() }
-    val title = entry.title.ifBlank { siteHost(entry.url) }
+    val host = remember(entry.url) { siteHost(entry.url) }
+    val title = entry.title.ifBlank { host }
     val time = remember(entry.lastVisited) { DateFormat.getTimeFormat(context).format(entry.lastVisited) }
     var menu by remember { mutableStateOf(false) }
     SwipeToDismissBox(
@@ -160,8 +178,8 @@ private fun HistoryRow(entry: HistoryEntry, onOpen: () -> Unit, onOpenInNewTab: 
         },
     ) {
         ListItem(
-            headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            supportingContent = { Text("${siteHost(entry.url)} · $time", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            content = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = { Text("$host · $time", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingContent = { SiteIcon(entry.url, entry.title) },
             trailingContent = {
                 Box {

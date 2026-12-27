@@ -19,8 +19,10 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -64,11 +66,15 @@ class SuperResIntegrationTest {
             compose.onNodeWithTag("player_video_output").performTouchInput { click() }
         compose.waitUntil(3_000) { compose.onAllNodesWithTag("player_quality").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("player_quality").performClick()
+        // The comparison toggle must stay visible in the fixed footer, even in landscape.
         compose.onNodeWithContentDescription(context.getString(app.miru.player.R.string.player_superres_compare))
-            .performScrollTo().assertIsDisplayed().performClick()
+            .assertIsDisplayed().assertIsEnabled().assertIsOff().assertHasClickAction().performClick()
         try {
             compose.waitUntil(8_000) { compose.onAllNodesWithTag("player_superres_comparison").fetchSemanticsNodes().size == 1 }
         } catch(error: Throwable) {
+            if (context.packageName == "app.miru.browser.validation") {
+                scenario.captureValidationWindow("miru-compare-failure.png")
+            }
             throw AssertionError("Comparison UI missing after explicitly enabling it; routing=${view.state()}, latestRender=${view.status()}, " +
                 "qualityDialogs=${compose.onAllNodesWithContentDescription(context.getString(app.miru.player.R.string.player_superres_compare)).fetchSemanticsNodes().size}", error)
         }
@@ -79,8 +85,10 @@ class SuperResIntegrationTest {
         compose.waitUntil(8_000) { view.status().presentations > presentations }
         val original = copyEventually(view.surfaceView)
         val originalCount = view.status().presentations
+        val processed = view.status().filterRuns
         compose.onNodeWithTag("player_superres_comparison").performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
         compose.waitUntil(8_000) { view.status().presentations > originalCount }
+        assertEquals("Moving the paused divider must reuse both images", processed, view.status().filterRuns)
         var enhanced: Bitmap? = null
         try {
             compose.waitUntil(8_000) {

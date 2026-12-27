@@ -3,6 +3,7 @@
 package app.miru.browser.engine
 
 import app.miru.adblock.rust.RustAdblockEngine
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,10 +21,52 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.coroutines.CoroutineContext
 
 class ChromiumPhaseC2UnitTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
+
+    @Test fun startupReadsEachListOnceAndBurstCountersAreWrittenByOneIoWorker() {
+        val work = ArrayDeque<Runnable>()
+        val io = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) { work.addLast(block) }
+        }
+        fun drain() { while (work.isNotEmpty()) work.removeFirst().run() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val root = tempFolder.newFolder("adblock-io")
+        val config = File(root, "adblock/config.json")
+        val reads = mutableListOf<String>()
+        try {
+            val manager = ChromiumAdblockManager(
+                filesDir = root,
+                defaultLocaleLanguage = "zh",
+                assetReader = { reads += it; File("src/main/assets", it).readText() },
+                scope = scope,
+                runtimeSink = RecordingAdblockSink(),
+                ioDispatcher = io,
+            )
+            manager.initializeSync()
+            assertTrue(reads.isNotEmpty())
+            assertEquals(reads.distinct(), reads)
+            drain()
+            repeat(120) { manager.recordBlocked() }
+            manager.setEnabled(false)
+            manager.setSiteAllowed("trusted.example", true)
+            assertEquals(120L, manager.totalBlocked)
+            assertFalse(manager.isEnabled)
+            assertFalse(config.exists())
+            assertEquals(1, work.size)
+            drain()
+            val saved = JSONObject(config.readText())
+            assertEquals(120L, saved.getLong("totalBlocked"))
+            assertFalse(saved.getBoolean("enabled"))
+            assertEquals("trusted.example", saved.getJSONArray("allowedHosts").getString(0))
+        } finally {
+            scope.cancel()
+            drain()
+        }
+    }
 
     @Test
     fun adblockManagerLoadsBundledListsCachesSnapshotAndBlocksTrackers() {
@@ -76,13 +119,18 @@ class ChromiumPhaseC2UnitTest {
             val restarted = ChromiumAdblockManager(
                 filesDir = filesDir,
                 defaultLocaleLanguage = "en",
-                assetReader = { error("Should reuse cached snapshot on unchanged config!") },
+                // The cache key includes the current bundled rules as well as user rules.
+                assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
                 runtimeSink = sink2,
                 ioDispatcher = Dispatchers.Unconfined,
             )
             restarted.initializeSync()
             assertEquals(1, sink2.snapshots.size)
+            RustAdblockEngine.fromSnapshot(sink2.snapshots.single()).use { engine ->
+                assertTrue(engine.checkNetworkRequest("https://www.google-analytics.com/analytics.js", "https://example.com/", "script").blocked)
+                assertTrue(engine.cosmeticResources("https://example.com/").hideSelectors.contains("#picked-banner"))
+            }
             assertTrue(restarted.isSiteAllowed("sub.trusted.example"))
             assertEquals(listOf("example.com###picked-banner"), restarted.state.value.customRules)
             assertEquals(listOf("trusted.example"), sink2.allowedHosts.toList())

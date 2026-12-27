@@ -137,7 +137,7 @@ class PlayerActivity : ComponentActivity() {
         stateObserverJob?.cancel()
         stateObserverJob = scope.launch {
             controller.state.collect { state ->
-                if (!orientationSet && !orientationLocked && state.width > 0 && state.height > 0) {
+                if (!orientationSet && !orientationLocked && canRotateWindow() && state.width > 0 && state.height > 0) {
                     orientationSet = true
                     requestedOrientation = if (state.width >= state.height) {
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -173,8 +173,8 @@ class PlayerActivity : ComponentActivity() {
                     return@launch
                 }
                 val previous = activePlayback
-                previous?.save(captureThumbnail = true)
                 previous?.setSessionService(null)
+                // release() already snapshots the outgoing position and frame.
                 previous?.release()
                 request = next
                 attachController(PlayerController(this@PlayerActivity, next, scope) { returnToWeb() })
@@ -198,13 +198,18 @@ class PlayerActivity : ComponentActivity() {
         Toast.makeText(this, R.string.player_web_required, Toast.LENGTH_LONG).show()
         finish()
     }
+    // Multi-window and large adaptive displays can ignore orientation requests.
+    // Never trap Back in landscape if the system has kept the window in place.
+    private fun canRotateWindow(): Boolean = !isInMultiWindowMode && !isInPictureInPictureMode &&
+        (Build.VERSION.SDK_INT < 36 || resources.configuration.smallestScreenWidthDp < 600)
+
     private fun handleBack() {
         playback.save(captureThumbnail = true)
-        if(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            orientationSet = true
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-        }
-        else if(playback.state.value.playing && playback.preferences.value.autoPip && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) enterPip()
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+            canRotateWindow() && !orientationLocked && requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        ) {
+            toggleOrientation()
+        } else if (playback.state.value.playing && playback.preferences.value.autoPip && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) enterPip()
         else finish()
     }
     private fun toggleOrientation() {
@@ -247,7 +252,10 @@ class PlayerActivity : ComponentActivity() {
     private fun canAutoEnterPip(): Boolean = playback.state.value.playing && playback.preferences.value.autoPip &&
         !failed && !subtitlePickerOpen && !backgroundEnabled()
     override fun onUserLeaveHint() { super.onUserLeaveHint(); if(activePlayback != null && canAutoEnterPip()) enterPip() }
-    override fun onPictureInPictureModeChanged(inPictureInPictureMode: Boolean, newConfig: Configuration) { super.onPictureInPictureModeChanged(inPictureInPictureMode, newConfig); pip = inPictureInPictureMode }
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        pip = isInPictureInPictureMode
+    }
     override fun onStart() {
         super.onStart()
         if (activePlayback == null) return

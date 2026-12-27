@@ -11,7 +11,7 @@ $manifest=Join-Path $evidence ($RunName+'.json')
 if((Test-Path -LiteralPath $run) -or (Test-Path -LiteralPath $manifest)) { throw 'Use a fresh probe build name' }
 New-Item -ItemType Directory -Path $run -Force | Out-Null
 function Get-ProbeSources {
-    @('settings.gradle.kts','build.gradle.kts','gradle.properties','src/main/AndroidManifest.xml','src/main/java/app/miru/releaseprobe/ReleaseRuntimeProbe.java') | ForEach-Object {
+    @('settings.gradle.kts','build.gradle.kts','gradle.properties','src/main/AndroidManifest.xml','src/main/java/app/miru/releaseprobe/ReleaseRuntimeProbe.java','src/main/java/app/miru/releaseprobe/UpgradeDataProbe.java') | ForEach-Object {
         [ordered]@{path=$_;sha256=(Get-FileHash -LiteralPath (Join-Path $project $_)).Hash.ToLowerInvariant()}
     }
     @('app/src/androidTest/assets/media/seek-preview/colors.mp4','app/src/androidTest/assets/media/cached-ranges/av-colors.mp4') | ForEach-Object {

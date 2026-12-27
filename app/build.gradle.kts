@@ -5,27 +5,29 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+val isolatedDebug = providers.gradleProperty("miru.isolatedDebug").orNull == "true"
+
 android {
     namespace = "app.miru.browser"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "app.miru.browser"
+        manifestPlaceholders["miruAppLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 37
         versionCode = 33
         versionName = "2.0.0-beta.1"
-        // Miru's application UI supports Chinese and English; web content keeps Chromium's locales.
-        resourceConfigurations += listOf("en", "zh")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
     androidResources {
+        // Chromium keeps its own web content locales.
+        localeFilters += listOf("en", "zh")
         noCompress += listOf("pak", "dat", "bin")
     }
-    sourceSets["main"].jniLibs.srcDir(rootProject.file("native/android-jniLibs"))
+    sourceSets["main"].jniLibs.directories += rootProject.file("native/android-jniLibs").absolutePath
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // 发布签名读取未提交的 keystore.properties；缺省时用调试密钥，仅供本机安装。
     val releaseKeys = rootProject.file("keystore.properties").takeIf { it.exists() }
@@ -40,6 +42,10 @@ android {
     }
     buildTypes {
         debug {
+            if (isolatedDebug) {
+                applicationIdSuffix = ".validation"
+                manifestPlaceholders["miruAppLabel"] = "Miru Test"
+            }
             // x86_64 供模拟器与设备测试。
             ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
@@ -62,7 +68,6 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("release")) { it.packaging.jniLibs.useLegacyPackaging.set(true) }
 }
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:data"))
@@ -84,7 +89,7 @@ dependencies {
     implementation(project(":feature:player"))
     implementation(project(":feature:offline"))
     implementation(libs.androidx.core.ktx)
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation(libs.okhttp)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -98,13 +103,15 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation("androidx.room:room-runtime:2.8.5")
+    // Older Compose test dependencies resolve Espresso 3.5, which fails on API 37.
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.room.runtime)
     // Independent P11 sample-index capability probe; no production mapper/UI change.
-    androidTestImplementation("androidx.media3:media3-extractor:1.11.1") {
+    androidTestImplementation(libs.media3.extractor) {
         exclude(group = "com.google.errorprone", module = "error_prone_annotations")
     }
     // P6 capability probe only; this is not a production extraction engine decision.
-    androidTestImplementation("androidx.media3:media3-inspector-frame:1.11.1") {
+    androidTestImplementation(libs.media3.inspector.frame) {
         // Compile-time annotations are already supplied by the tested application's
         // graph. Do not upgrade its consistent runtime graph just for this probe.
         exclude(group = "com.google.errorprone", module = "error_prone_annotations")

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.miru.design.MiruValueSlider
 import app.miru.browser.engine.FormDateInput
 import app.miru.browser.engine.FormDateType
 import app.miru.browser.engine.normalizedFormColor
@@ -94,7 +95,7 @@ internal fun BrowserColorEditor(value: String, onChange: (String) -> Unit) {
         val name = stringResource(id)
         val component = (rgb shr shift) and 255
         Text("$name $component", style = MaterialTheme.typography.bodyMedium)
-        Slider(component.toFloat(), onValueChange = { selected ->
+        MiruValueSlider(component.toFloat(), onValueChange = { selected ->
             val next = (rgb and (255 shl shift).inv()) or (selected.roundToInt().coerceIn(0, 255) shl shift)
             onChange("#%06x".format(Locale.ROOT, next))
         }, valueRange = 0f..255f, steps = 254, modifier = Modifier.semantics { contentDescription = name })

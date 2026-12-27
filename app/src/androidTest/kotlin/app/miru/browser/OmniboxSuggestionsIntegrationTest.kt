@@ -60,6 +60,59 @@ class OmniboxSuggestionsIntegrationTest {
         } finally { runBlocking { container.library.history.delete(url);container.library.history.delete(origin.url.replace("127.0.0.1","localhost")+"/") } }
     }
 
+    @Test fun changingInputDropsOldBookmarksAndKeepsOnlyOneRowPerVisitedPage() = fixture { origin ->
+        val saved = origin.url + "/saved"
+        val visited = origin.url + "/visited"
+        val library = container.library
+        try {
+            runBlocking {
+                container.settings.setSearchSuggestions(false)
+                library.bookmarks.add(saved, "Saved local result")
+                library.history.recordVisit(saved, title = "Saved duplicate history")
+                library.history.recordVisit(visited, title = "Recent local result")
+                library.history.suggest("local")
+                library.history.recordVisit(visited)
+            }
+            openEditor()
+            editor().performTextInput("local")
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Saved local result").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithText("Recent local result").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onAllNodesWithText("Saved duplicate history").assertCountEquals(0)
+            compose.onAllNodesWithText("Recent local result").assertCountEquals(1)
+            editor().performTextReplacement("recent")
+            compose.onAllNodesWithText("Saved local result").assertCountEquals(0)
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Recent local result").fetchSemanticsNodes().size == 1 }
+        } finally {
+            runBlocking {
+                library.bookmarks.remove(saved)
+                library.history.delete(saved)
+                library.history.delete(visited)
+            }
+        }
+    }
+
+    @Test fun historySearchKeyDismissesKeyboardAndBackClearsTheFilterFirst() = fixture { origin ->
+        val url = origin.url + "/needle"
+        try {
+            runBlocking { container.library.history.recordVisit(url, title = "History needle") }
+            openEditor()
+            editor().performTextInput("miru://history")
+            editor().performImeAction()
+            val field = compose.onNodeWithContentDescription(label(app.miru.history.R.string.history_search))
+            field.performClick().performTextInput("needle")
+            field.performImeAction()
+            field.assertIsNotFocused()
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("History needle").fetchSemanticsNodes().size == 1 }
+            compose.onNodeWithContentDescription(label(app.miru.history.R.string.history_back)).performClick()
+            compose.onNodeWithText(label(app.miru.history.R.string.history_clear)).assertIsDisplayed()
+            compose.onNodeWithContentDescription(label(app.miru.history.R.string.history_clear_search)).assertDoesNotExist()
+        } finally {
+            runBlocking { container.library.history.delete(url) }
+        }
+    }
+
     @Test fun onlineSuggestionsFillSearchAndRespectSettingsAndPrivateTabs() = fixture { origin ->
         openEditor();editor().performTextInput("hello")
         compose.waitUntil(5000) { compose.onAllNodesWithText("hello one").fetchSemanticsNodes().isNotEmpty() }

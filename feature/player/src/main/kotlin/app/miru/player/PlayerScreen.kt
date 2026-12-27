@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,7 +56,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -72,6 +71,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
+import app.miru.design.MiruValueSlider
 import app.miru.design.MiruMotion
 import app.miru.design.animationsReduced
 import app.miru.superres.SuperResFit
@@ -101,7 +101,7 @@ fun PlayerScreen(
     val seekPreview by controller.seekPreview.state.collectAsState()
     val cues by controller.subtitleCues.collectAsState()
     val preferences by controller.preferences.collectAsState()
-    val activity = LocalContext.current as Activity
+    val activity = checkNotNull(LocalActivity.current)
     val view = LocalView.current
     val configuration = LocalConfiguration.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -394,7 +394,7 @@ fun PlayerScreen(
                                     // Clear first: Material3 can finish both Stop and Cancel and
                                     // repeated callbacks must never issue another seek.
                                     cancelSeek()
-                                    if (commit) controller.seek(target!!)
+                                    if (commit) controller.seek(target)
                                 }
                             },
                         )
@@ -622,13 +622,13 @@ private fun TracksSidePanel(
         HorizontalDivider(color = Color(0x1FFFFFFF))
         val sizeLabel = stringResource(R.string.player_subtitle_size)
         Text(stringResource(R.string.player_subtitle_size_value, preferences.subtitleSizeSp.toInt()), color = Color.White)
-        Slider(preferences.subtitleSizeSp, onValueChange = { controller.subtitleStyle(sizeSp = it) }, valueRange = 12f..40f, steps = 27, modifier = Modifier.semantics { contentDescription = sizeLabel })
+        MiruValueSlider(preferences.subtitleSizeSp, onValueChange = { controller.subtitleStyle(sizeSp = it) }, valueRange = 12f..40f, steps = 27, modifier = Modifier.semantics { contentDescription = sizeLabel })
         val marginLabel = stringResource(R.string.player_subtitle_margin)
         Text(stringResource(R.string.player_level_value, marginLabel, (preferences.subtitleBottomMargin * 100).toInt()), color = Color.White)
-        Slider(preferences.subtitleBottomMargin, onValueChange = { controller.subtitleStyle(bottomMargin = it) }, valueRange = 0f..0.3f, modifier = Modifier.semantics { contentDescription = marginLabel })
+        MiruValueSlider(preferences.subtitleBottomMargin, onValueChange = { controller.subtitleStyle(bottomMargin = it) }, valueRange = 0f..0.3f, modifier = Modifier.semantics { contentDescription = marginLabel })
         val backgroundLabel = stringResource(R.string.player_subtitle_background)
         Text(stringResource(R.string.player_level_value, backgroundLabel, (preferences.subtitleBackgroundOpacity * 100).toInt()), color = Color.White)
-        Slider(preferences.subtitleBackgroundOpacity, onValueChange = { controller.subtitleStyle(backgroundOpacity = it) }, modifier = Modifier.semantics { contentDescription = backgroundLabel })
+        MiruValueSlider(preferences.subtitleBackgroundOpacity, onValueChange = { controller.subtitleStyle(backgroundOpacity = it) }, modifier = Modifier.semantics { contentDescription = backgroundLabel })
     }
 }
 
@@ -680,7 +680,7 @@ private fun PlaybackOptionsSidePanel(
         }
         HorizontalDivider(color = Color(0x1FFFFFFF))
         Text(stringResource(R.string.player_level_value, brightnessLabel, (brightness * 100).toInt()), color = Color.White)
-        Slider(
+        MiruValueSlider(
             brightness,
             onValueChange = { value ->
                 brightness = value
@@ -689,12 +689,14 @@ private fun PlaybackOptionsSidePanel(
             modifier = Modifier.semantics { contentDescription = brightnessLabel },
         )
         Text(stringResource(R.string.player_level_value, volumeLabel, (volume * 100).toInt()), color = Color.White)
-        Slider(
+        MiruValueSlider(
             volume,
             onValueChange = { value ->
                 volume = value
                 runCatching {
-                    audio?.setStreamVolume(AudioManager.STREAM_MUSIC, (value * (audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 1)).toInt(), 0)
+                    val manager = checkNotNull(audio)
+                    val maximum = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                    manager.setStreamVolume(AudioManager.STREAM_MUSIC, (value * maximum).toInt(), 0)
                 }.onFailure {
                     volume = readVolume().coerceIn(0f, 1f)
                     if (!volumeFailureShown) {

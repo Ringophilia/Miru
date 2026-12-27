@@ -21,14 +21,15 @@
     <string name="retry">重试</string>
     <string name="connection_secure">连接已加密</string>
     <string name="connection_info">请确认当前网址，避免在不受信任的页面输入敏感信息。</string>
-    <string name="adblock_unavailable">此预览版本尚未接入广告拦截。</string>
     <string name="find_in_page">在网页中查找</string>
     <string name="find_count">%1$d/%2$d</string>
     <string name="previous_match">上一个匹配</string>
     <string name="next_match">下一个匹配</string>
     <string name="close_find">关闭页内查找</string>
     <string name="closed_tab_named">已关闭「%1$s」</string>
-    <string name="closed_tabs_count">已关闭 %1$d 个标签页</string>
+    <plurals name="closed_tabs_count">
+        <item quantity="other">已关闭 %1$d 个标签页</item>
+    </plurals>
     <string name="bookmark_added">已添加书签</string>
     <string name="bookmark_removed">已移除书签</string>
     <string name="edit">编辑</string>

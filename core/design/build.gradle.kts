@@ -3,12 +3,11 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 android {
     namespace = "app.miru.design"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
     compileOptions {
@@ -16,18 +15,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-kotlin {
-    jvmToolchain(21)
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
-}
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 dependencies {
     api(project(":core:common"))
     implementation(libs.androidx.core.ktx)
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.material.icons.extended)
-    api("androidx.compose.ui:ui")
-    api("androidx.compose.foundation:foundation")
-    api("androidx.compose.animation:animation")
+    api(libs.androidx.compose.ui)
+    api(libs.androidx.compose.foundation)
+    api(libs.androidx.compose.animation)
     testImplementation(libs.junit)
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import java.text.NumberFormat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.miru.design.AnchoredMenu
@@ -34,12 +35,12 @@ fun MiruMenu(
     onAction: (MenuAction) -> Unit,
     onBookmark: ((Boolean?) -> Unit) -> Unit,
     enabledActions: Set<MenuAction>,
+    modifier: Modifier = Modifier,
     canGoForward: Boolean = false,
     loading: Boolean = false,
     desktopMode: Boolean = false,
     bookmarked: Boolean = false,
     bookmarkUrl: String = "",
-    modifier: Modifier = Modifier,
     activeDownloads: Int = 0,
     blockedCount: Int = 0,
     totalBlockedCount: Long = 0L,
@@ -85,7 +86,7 @@ fun MiruMenu(
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         }
                         Text(
-                            stringResource(R.string.menu_download_active, activeDownloads),
+                            pluralStringResource(R.plurals.menu_download_active, activeDownloads, activeDownloads),
                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         )
                     }

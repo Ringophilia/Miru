@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -65,7 +66,7 @@ fun NativeAdblockSheet(
                 Column(Modifier.weight(1f)) {
                     Text(host, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     Text(
-                        stringResource(R.string.blocked_on_page, state.pageBlockedCount),
+                        pluralStringResource(R.plurals.blocked_on_page, state.pageBlockedCount, state.pageBlockedCount),
                         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -112,8 +113,9 @@ fun NativeAdblockSheet(
             }
             if (state.totalBlockedCount > 0L) {
                 Text(
-                    stringResource(
-                        R.string.native_total_blocked_with_saved,
+                    pluralStringResource(
+                        R.plurals.native_total_blocked_with_saved,
+                        state.totalBlockedCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         state.totalBlockedCount,
                         AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
                     ),
@@ -161,7 +163,7 @@ fun NativeAdblockRulesScreen(
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             val switchLabel = stringResource(R.string.global_switch)
             ListItem(
-                headlineContent = { Text(switchLabel) },
+                content = { Text(switchLabel) },
                 supportingContent = { Text(stringResource(R.string.native_engine_summary, state.engineVersion.ifBlank { "adblock-rust" })) },
                 leadingContent = { Icon(Icons.Outlined.Shield, null) },
                 trailingContent = {
@@ -175,8 +177,9 @@ fun NativeAdblockRulesScreen(
             if (state.updatingLists) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             if (state.totalBlockedCount > 0L) {
                 Text(
-                    text = stringResource(
-                        R.string.native_total_blocked_with_saved,
+                    text = pluralStringResource(
+                        R.plurals.native_total_blocked_with_saved,
+                        state.totalBlockedCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         state.totalBlockedCount,
                         AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
                     ),
@@ -189,8 +192,8 @@ fun NativeAdblockRulesScreen(
             SectionHeading(stringResource(R.string.native_filter_lists))
             state.filterLists.forEach { list ->
                 ListItem(
-                    headlineContent = { Text(list.title) },
-                    supportingContent = { Text(stringResource(R.string.native_rule_count, list.ruleCount)) },
+                    content = { Text(list.title) },
+                    supportingContent = { Text(pluralStringResource(R.plurals.native_rule_count, list.ruleCount, list.ruleCount)) },
                     trailingContent = {
                         Switch(
                             checked = list.enabled,
@@ -213,7 +216,7 @@ fun NativeAdblockRulesScreen(
             } else {
                 state.allowedHosts.forEach { allowedHost ->
                     ListItem(
-                        headlineContent = { Text(allowedHost) },
+                        content = { Text(allowedHost) },
                         trailingContent = {
                             IconButton(onClick = { onRemoveAllowedHost(allowedHost) }) {
                                 Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.native_remove_rule))
@@ -250,7 +253,7 @@ fun NativeAdblockRulesScreen(
             }
             state.customRules.forEach { rule ->
                 ListItem(
-                    headlineContent = { Text(rule, style = MaterialTheme.typography.bodyMedium) },
+                    content = { Text(rule, style = MaterialTheme.typography.bodyMedium) },
                     trailingContent = {
                         IconButton(onClick = { onRemoveCustomRule(rule) }) {
                             Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.native_remove_rule))

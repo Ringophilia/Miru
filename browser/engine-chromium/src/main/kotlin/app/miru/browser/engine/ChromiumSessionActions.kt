@@ -31,61 +31,15 @@ internal class ChromiumSessionActions(
         val contextMenus: ChromiumContextMenusController
         val notifications: ChromiumNotificationsController
         var automaticNewTabId: String?
-        fun ensureNativeTab(record: ChromiumTabRecord): MiruChromiumTab
+        fun prepareTab(record: ChromiumTabRecord)
         fun createFreshNativeTab(record: ChromiumTabRecord): MiruChromiumTab
         fun setActiveNativeTab(tab: MiruChromiumTab?)
         fun publishState(selectedTabId: String? = null, pageNeedsReload: Boolean? = null)
         fun saveSession()
     }
 
-    fun closeTab(id: String) {
-        val index = host.tabsById.keys.indexOf(id).takeIf { it >= 0 } ?: return
-        val wasSelected = host.selectedTabId == id
-        val removed = host.tabsById.remove(id) ?: return
-        host.prompts.invalidateTab(id)
-        host.permissions.invalidateTab(id)
-        host.contextMenus.invalidateTab(id)
-        if (!removed.url.equals(NEW_TAB_URL, ignoreCase = true) || removed.isPrivate) {
-            host.sessionStore.recordClosedNormalTabs(
-                listOf(ChromiumSessionStore.SavedTabEntry(removed.toSavedState(), index)),
-                selectedTabId = removed.id.takeIf { wasSelected },
-            )
-        }
-        host.sessionStore.removeThumbnail(id)
-        removed.nativeTab?.destroy()
-        removed.nativeTab = null
-        host.tabBlockedCounts.remove(id)
-        host.tabBlockedLog.clearTab(id)
-        if (host.tabsById.isEmpty()) {
-            val replacementId = UUID.randomUUID().toString()
-            host.tabsById[replacementId] = ChromiumTabRecord(id = replacementId, isPrivate = false, url = NEW_TAB_URL)
-            host.automaticNewTabId = replacementId
-        } else if (id == host.automaticNewTabId) {
-            host.automaticNewTabId = null
-        }
-        host.mediaManager.retainTabs(host.tabsById.keys.toSet())
-        val nextSelected = if (wasSelected) host.tabsById.keys.last() else host.selectedTabId
-        val activeRec = nextSelected?.let(host.tabsById::get)
-        if (removed.isPrivate && host.tabsById.values.none { it.isPrivate }) {
-            if (host.isInitialized) MiruChromiumRuntime.destroyOffTheRecordProfile()
-        }
-        host.notifications.onPrivateTabsStateChanged(host.tabsById.values.any { it.isPrivate })
-        host.publishState(selectedTabId = nextSelected, pageNeedsReload = false)
-        host.permissions.syncState()
-        host.setActiveNativeTab(if (activeRec?.url == NEW_TAB_URL) null else activeRec?.nativeTab)
-    }
-
     fun closeAllTabs(isPrivate: Boolean) {
-        val prevSelected = host.selectedTabId
-        val entries = host.tabsById.entries.mapIndexedNotNull { index, (_, rec) ->
-            rec.takeIf { it.isPrivate == isPrivate && (!it.url.equals(NEW_TAB_URL, ignoreCase = true) || isPrivate) }
-                ?.let { ChromiumSessionStore.SavedTabEntry(it.toSavedState(), index) }
-        }
-        if (entries.isNotEmpty()) {
-            host.sessionStore.recordClosedNormalTabs(entries, prevSelected?.takeIf { host.tabsById[it]?.isPrivate == isPrivate })
-        }
-        val toRemove = host.tabsById.values.filter { it.isPrivate == isPrivate }.map { it.id }
-        removeTabsAndSelectFallback(toRemove, destroyOtr = isPrivate)
+        closeTabs(host.tabsById.values.filter { it.isPrivate == isPrivate }.mapTo(mutableSetOf()) { it.id })
     }
 
     fun closeTabs(ids: Set<String>) {
@@ -95,17 +49,13 @@ internal class ChromiumSessionActions(
         }
         if (matching.isEmpty()) return
         val prevSelected = host.selectedTabId
-        val undoEntries = matching.mapNotNull { (index, rec) ->
-            rec.takeIf { !it.url.equals(NEW_TAB_URL, ignoreCase = true) || it.isPrivate }
-                ?.let { ChromiumSessionStore.SavedTabEntry(it.toSavedState(), index) }
+        // Include blank tabs as well: Undo must never pop a previous close
+        // just because this batch contained only new-tab pages.
+        val undoEntries = matching.map { (index, rec) ->
+            ChromiumSessionStore.SavedTabEntry(rec.toSavedState(), index)
         }
-        if (undoEntries.isNotEmpty()) {
-            host.sessionStore.recordClosedNormalTabs(
-                undoEntries,
-                selectedTabId = prevSelected?.takeIf { it in ids },
-            )
-        }
-        val removedIds = matching.map { it.second.id }
+        host.sessionStore.recordClosedNormalTabs(undoEntries, prevSelected?.takeIf { it in ids })
+        val removedIds = matching.mapTo(mutableSetOf()) { it.second.id }
         val removedAnyPrivate = matching.any { it.second.isPrivate }
         val remainingPrivate = host.tabsById.values.any { it.isPrivate && it.id !in ids }
         removeTabsAndSelectFallback(removedIds, destroyOtr = removedAnyPrivate && !remainingPrivate)
@@ -130,17 +80,28 @@ internal class ChromiumSessionActions(
 
     fun closePrivateTabsPermanently() {
         host.sessionStore.removePrivateUndoBatches()
-        val toRemove = host.tabsById.values.filter { it.isPrivate }.map { it.id }
+        val toRemove = host.tabsById.values.filter { it.isPrivate }.mapTo(mutableSetOf()) { it.id }
         removeTabsAndSelectFallback(toRemove, destroyOtr = true)
     }
 
-    private fun removeTabsAndSelectFallback(ids: List<String>, destroyOtr: Boolean) {
+    private fun removeTabsAndSelectFallback(ids: Set<String>, destroyOtr: Boolean) {
+        val selected = host.selectedTabId?.let(host.tabsById::get)
+        val next = selected?.let { current ->
+            if (current.id !in ids) current else {
+                val group = host.tabsById.values.filter { it.isPrivate == current.isPrivate }
+                val index = group.indexOfFirst { it.id == current.id }
+                group.drop(index + 1).firstOrNull { it.id !in ids }
+                    ?: group.take(index).lastOrNull { it.id !in ids }
+            }
+        }
+        if (host.automaticNewTabId in ids) host.automaticNewTabId = null
         ids.forEach { id ->
             host.prompts.invalidateTab(id)
             host.permissions.invalidateTab(id)
             host.contextMenus.invalidateTab(id)
             host.tabsById.remove(id)?.let { rec ->
                 host.sessionStore.removeThumbnail(id)
+                rec.resetIcon()
                 rec.nativeTab?.destroy()
                 rec.nativeTab = null
                 host.tabBlockedCounts.remove(id)
@@ -153,10 +114,11 @@ internal class ChromiumSessionActions(
             host.automaticNewTabId = replacementId
         }
         host.mediaManager.retainTabs(host.tabsById.keys.toSet())
-        val nextSelected = host.selectedTabId?.takeIf(host.tabsById::containsKey)
+        val nextSelected = next?.id?.takeIf(host.tabsById::containsKey)
             ?: host.tabsById.values.lastOrNull { !it.isPrivate }?.id
             ?: host.tabsById.keys.last()
         val activeRec = host.tabsById[nextSelected]
+        activeRec?.let(host::prepareTab)
         if (destroyOtr && host.isInitialized) MiruChromiumRuntime.destroyOffTheRecordProfile()
         host.notifications.onPrivateTabsStateChanged(host.tabsById.values.any { it.isPrivate })
         host.publishState(selectedTabId = nextSelected, pageNeedsReload = false)
@@ -172,7 +134,6 @@ internal class ChromiumSessionActions(
             host.tabsById.remove(autoId)
         }
         host.automaticNewTabId = null
-        val restoredStates = linkedMapOf<String, ChromiumSessionStore.SavedTabState>()
         batch.tabs.sortedBy { it.index }.forEach { entry ->
             if (existing.any { it.id == entry.state.id }) return@forEach
             val restored = ChromiumTabRecord(
@@ -182,7 +143,7 @@ internal class ChromiumSessionActions(
                 title = entry.state.title,
                 desktopMode = entry.state.desktopMode,
             )
-            restoredStates[restored.id] = entry.state
+            restored.pendingRestore = entry.state.takeIf { it.historyUrls.size > 1 }
             existing.add(entry.index.coerceIn(0, existing.size), restored)
         }
         host.tabsById.clear()
@@ -191,27 +152,12 @@ internal class ChromiumSessionActions(
             ?: batch.tabs.lastOrNull()?.state?.id?.takeIf(host.tabsById::containsKey)
             ?: host.selectedTabId
         val selectedRec = nextSelected?.let(host.tabsById::get)
-        if (host.isInitialized && selectedRec != null &&
-            (!selectedRec.url.equals(NEW_TAB_URL, ignoreCase = true) ||
-                (restoredStates[selectedRec.id]?.historyUrls?.size ?: 0) > 1)
-        ) {
-            val saved = restoredStates[selectedRec.id]
-            val nativeTab = host.ensureNativeTab(selectedRec)
-            if (selectedRec.desktopMode) nativeTab.setDesktopMode(true)
-            if (saved != null && saved.historyUrls.size > 1) {
-                nativeTab.restoreHistory(
-                    saved.historyUrls.toTypedArray(),
-                    saved.historyTitles.toTypedArray(),
-                    saved.historyIndex,
-                )
-            } else if (!selectedRec.url.equals(NEW_TAB_URL, ignoreCase = true)) {
-                nativeTab.loadUrl(selectedRec.url)
-            }
-        }
+        selectedRec?.let(host::prepareTab)
         host.notifications.onPrivateTabsStateChanged(host.tabsById.values.any { it.isPrivate })
         host.publishState(selectedTabId = nextSelected, pageNeedsReload = false)
         host.permissions.syncState()
         host.setActiveNativeTab(if (selectedRec?.url == NEW_TAB_URL) null else selectedRec?.nativeTab)
+        if (batch.tabs.any { !it.state.isPrivate }) host.saveSession()
     }
 
     suspend fun clearBrowsingData(request: BrowsingDataClearRequest): BrowsingDataClearResult =
@@ -225,7 +171,10 @@ internal class ChromiumSessionActions(
                     request = request.copy(types = nonFormTypes),
                     initialized = host.isInitialized,
                     hasPrivateTabs = host.tabsById.values.any { it.isPrivate },
-                    onClearMemoryCaches = { host.sessionStore.clearThumbnails() },
+                    onClearMemoryCaches = {
+                        host.sessionStore.clearThumbnails()
+                        host.publishState()
+                    },
                     onClearSiteSettings = { host.permissions.clearAllSiteSettings { } },
                 )
             } else {
@@ -237,7 +186,7 @@ internal class ChromiumSessionActions(
             if (BrowsingDataType.FORM_DATA in selected) {
                 val capturedIds = host.tabsById.keys.toList()
                 val capturedUrls = host.tabsById.mapValues { it.value.url }
-                withContext(Dispatchers.IO) { host.sessionStore.flushForFormClear() }
+                withContext(Dispatchers.IO) { host.sessionStore.flush() }
                 val stillMatching = host.tabsById.keys.toList() == capturedIds &&
                     capturedUrls.all { (id, url) -> host.tabsById[id]?.url == url }
                 if (!stillMatching) {
@@ -250,6 +199,7 @@ internal class ChromiumSessionActions(
                     rec.canGoBack = false
                     rec.canGoForward = false
                     rec.lastRecordedUrl = null
+                    rec.pendingRestore = null
                     host.prompts.invalidateTab(rec.id)
                     host.permissions.invalidateTab(rec.id)
                     host.contextMenus.invalidateTab(rec.id)
@@ -261,7 +211,7 @@ internal class ChromiumSessionActions(
                         rec.nativeTab = replacement
                         old?.destroy()
                         rec.title = ""
-                        rec.icon = null
+                        rec.resetIcon()
                         rec.loading = true
                         rec.progress = 0
                         if (rec.desktopMode) replacement.setDesktopMode(true)

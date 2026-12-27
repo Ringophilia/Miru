@@ -1,5 +1,7 @@
 <resources>
-    <string name="menu_download_active">%1$d 项进行中</string>
+    <plurals name="menu_download_active">
+        <item quantity="other">%1$d 项进行中</item>
+    </plurals>
     <string name="menu_forward">前进</string>
     <string name="menu_bookmark">添加书签</string>
     <string name="menu_download_page">下载此页</string>

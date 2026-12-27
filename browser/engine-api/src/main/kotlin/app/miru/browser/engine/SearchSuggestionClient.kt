@@ -11,7 +11,9 @@ import java.net.URI
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.CookieJar
@@ -31,16 +33,20 @@ fun faviconUrl(url: String): String? = runCatching {
 class SearchSuggestionClient(
     private val endpoint: (SearchEngine, String) -> String = SearchSuggestionPolicy::url,
 ) : Closeable {
-    private val client = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).cache(null)
-        .followRedirects(false).retryOnConnectionFailure(false)
-        .connectTimeout(2, TimeUnit.SECONDS).readTimeout(2, TimeUnit.SECONDS).callTimeout(3, TimeUnit.SECONDS).build()
+    private val client = lazy {
+        OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).cache(null)
+            .followRedirects(false).retryOnConnectionFailure(false)
+            .connectTimeout(2, TimeUnit.SECONDS).readTimeout(2, TimeUnit.SECONDS).callTimeout(3, TimeUnit.SECONDS).build()
+    }
 
     suspend fun fetch(input: String, engine: SearchEngine, enabled: Boolean, isPrivate: Boolean): List<String> {
         if (!SearchSuggestionPolicy.mayRequest(input, engine, enabled, isPrivate)) return emptyList()
         val query = input.trim()
-        val request = Request.Builder().url(endpoint(engine, query)).header("Accept", "application/json").build()
+        val call = withContext(Dispatchers.IO) {
+            val request = Request.Builder().url(endpoint(engine, query)).header("Accept", "application/json").build()
+            client.value.newCall(request)
+        }
         return suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) { if (continuation.isActive) continuation.resume(emptyList()) }
@@ -48,7 +54,7 @@ class SearchSuggestionClient(
                     val result = runCatching {
                         response.use {
                             if (!it.isSuccessful) return@use emptyList<String>()
-                            val body = it.body ?: return@use emptyList<String>()
+                            val body = it.body
                             val bytes = ByteArrayOutputStream()
                             body.byteStream().use { input ->
                                 val buffer = ByteArray(4096)
@@ -61,9 +67,9 @@ class SearchSuggestionClient(
                             if (bytes.size() > 65536) return@use emptyList<String>()
                             val charset = body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
                             val suggestions = JSONArray(bytes.toString(charset.name())).optJSONArray(1) ?: return@use emptyList<String>()
-                            (0 until suggestions.length()).mapNotNull { index -> suggestions.opt(index) as? String }
+                            (0 until suggestions.length()).asSequence().mapNotNull { index -> suggestions.opt(index) as? String }
                                 .map(String::trim).filter { value -> value.isNotEmpty() && value.length <= 200 && !value.any(Char::isISOControl) && !value.equals(query, true) }
-                                .distinctBy { value -> value.lowercase(Locale.ROOT) }.take(5)
+                                .distinctBy { value -> value.lowercase(Locale.ROOT) }.take(5).toList()
                         }
                     }.getOrDefault(emptyList())
                     if (continuation.isActive) continuation.resume(result)
@@ -73,8 +79,9 @@ class SearchSuggestionClient(
     }
 
     override fun close() {
-        client.dispatcher.cancelAll()
-        client.connectionPool.evictAll()
-        client.dispatcher.executorService.shutdown()
+        if (!client.isInitialized()) return
+        client.value.dispatcher.cancelAll()
+        client.value.connectionPool.evictAll()
+        client.value.dispatcher.executorService.shutdown()
     }
 }

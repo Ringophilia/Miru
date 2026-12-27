@@ -11,7 +11,10 @@
     <string name="tabs_private_preview">Incognito preview is hidden</string>
     <string name="tabs_miru">Miru</string>
     <string name="tabs_select_multiple">Select tabs</string>
-    <string name="tabs_selected_count">%1$d selected</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d tab selected</item>
+        <item quantity="other">%1$d tabs selected</item>
+    </plurals>
     <string name="tabs_select_all">Select all</string>
     <string name="tabs_deselect_all">Clear selection</string>
     <string name="tabs_close_selected">Close selected tabs</string>

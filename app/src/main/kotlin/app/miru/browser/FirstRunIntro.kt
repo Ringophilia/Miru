@@ -5,6 +5,7 @@ package app.miru.browser
 import android.content.Context
 import android.app.role.RoleManager
 import android.os.Build
+import androidx.core.net.toUri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -53,7 +54,7 @@ internal fun FirstRunGate(container: AppContainer, onDefaultBrowser: () -> Unit,
 internal fun isDefaultBrowser(context: Context): Boolean = if (Build.VERSION.SDK_INT >= 29) {
     context.getSystemService(RoleManager::class.java)?.let { it.isRoleAvailable(RoleManager.ROLE_BROWSER) && it.isRoleHeld(RoleManager.ROLE_BROWSER) } == true
 } else {
-    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"))
+    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, "https://example.com".toUri())
     context.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName
 }
 

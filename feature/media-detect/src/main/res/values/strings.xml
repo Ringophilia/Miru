@@ -7,7 +7,9 @@
     <string name="media_copy_link">复制链接</string>
     <string name="media_link_copied">已复制链接</string>
     <string name="media_web_only">此媒体需要在网页中播放</string>
-    <string name="media_short">其他 %1$d 个短视频</string>
+    <plurals name="media_short">
+        <item quantity="other">其他 %1$d 个短视频</item>
+    </plurals>
     <string name="media_hide_short">收起短视频</string>
     <string name="media_probe_loading">正在识别清晰度…</string>
     <string name="media_probe_unknown">清晰度未知</string>

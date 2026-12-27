@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import androidx.core.net.toUri
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,7 +10,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import app.miru.browser.engine.api.R
@@ -180,7 +180,7 @@ internal class ChromiumNotificationsController(
         val targetClass = if (action == ACTION_OPEN) activityClass!! else receiverClass!!
         val intent = Intent(appContext, targetClass)
             .setAction(action)
-            .setData(Uri.parse("miru-notification://${entry.token}/$index"))
+            .setData("miru-notification://${entry.token}/$index".toUri())
             .putExtra("actionIndex", index)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return if (action == ACTION_OPEN) {

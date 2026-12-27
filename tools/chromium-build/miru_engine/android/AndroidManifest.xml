@@ -4,10 +4,36 @@
     package="app.miru.chromium.engine">
 
     <application
-        android:zygotePreloadName="org.chromium.content_public.app.ZygotePreload">
+        android:zygotePreloadName="org.chromium.content_public.app.ZygotePreload"
+        android:zygotePreloadNativeLib="libmiru_chromium.so">
         <meta-data
             android:name="org.chromium.content.browser.NUM_SANDBOXED_SERVICES"
             android:value="10" />
+        <!-- Android 17+ can launch native renderers with or without the app zygote.
+             Earlier releases continue to bind the Java services below. -->
+        <service
+            android:name="org.chromium.content.app.NativeOnlySandboxedProcessService0"
+            android:nativeService="true"
+            android:process=":sandboxed_process0"
+            android:useAppZygote="true"
+            android:isolatedProcess="true"
+            android:exported="false">
+            <property android:name="android.app.PROPERTY_NATIVE_SERVICE_LIBRARY_NAME"
+                android:value="libmiru_chromium.so" />
+            <property android:name="android.app.PROPERTY_NATIVE_SERVICE_FUNCTION_NAME"
+                android:value="NativeChildProcessService_onCreate" />
+        </service>
+        <service
+            android:name="org.chromium.content.app.NativeOnlySandboxedProcessService1"
+            android:nativeService="true"
+            android:process=":sandboxed_process1"
+            android:isolatedProcess="true"
+            android:exported="false">
+            <property android:name="android.app.PROPERTY_NATIVE_SERVICE_LIBRARY_NAME"
+                android:value="libmiru_chromium.so" />
+            <property android:name="android.app.PROPERTY_NATIVE_SERVICE_FUNCTION_NAME"
+                android:value="NativeChildProcessService_onCreate" />
+        </service>
         <service
             android:name="org.chromium.content.app.SandboxedProcessService0"
             android:process=":sandboxed_process0"

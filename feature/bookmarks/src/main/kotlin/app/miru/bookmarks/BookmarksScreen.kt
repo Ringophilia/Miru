@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -60,12 +61,19 @@ fun BookmarksScreen(
     val current = foldersById[selectedFolderId]
     val currentId = current?.id ?: MOBILE_BOOKMARKS_FOLDER_ID
     val parentId = current?.parentId
-    val searching = query.isNotBlank()
-    val children = if (searching) emptyList() else folders.filter { it.parentId == currentId }
+    val filter = query.trim()
+    val searching = filter.isNotEmpty()
+    val children = remember(folders, currentId, searching) {
+        if (searching) emptyList() else folders.filter { it.parentId == currentId }
+    }
     val queryFolder = currentId.takeUnless { searching }
-    val bookmarks by produceState<List<Bookmark>?>(null, library, queryFolder, query) {
-        value = null
-        library.bookmarks.observe(query, queryFolder).collect { value = it }
+    val folderScroll = key(currentId) { rememberLazyListState() }
+    val scroll = if (searching) key(filter) { rememberLazyListState() } else folderScroll
+    // Keep search results visible between keystrokes, never across folders.
+    val bookmarks by key(library, queryFolder) {
+        produceState<List<Bookmark>?>(null, filter) {
+            library.bookmarks.observe(filter, queryFolder).collect { value = it }
+        }
     }
     var editing by remember { mutableStateOf<Bookmark?>(null) }
     var namingFolder by remember { mutableStateOf(false) }
@@ -121,7 +129,7 @@ fun BookmarksScreen(
             MiruSearchField(query, { query = it }, stringResource(R.string.bookmarks_search), stringResource(R.string.bookmarks_clear_search), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             val list = bookmarks
             when {
-                list == null -> Unit
+                list == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 list.isEmpty() && children.isEmpty() -> Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(Icons.Outlined.StarBorder, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(16.dp))
@@ -136,8 +144,8 @@ fun BookmarksScreen(
                         textAlign = TextAlign.Center,
                     )
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                    items(children, key = { "folder-${it.id}" }) { folder ->
+                else -> LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 24.dp)) {
+                    items(children, key = { "folder-${it.id}" }, contentType = { "folder" }) { folder ->
                         BookmarkFolderRow(
                             folder,
                             onOpen = { selectedFolderId = folder.id; focus.clearFocus() },
@@ -147,7 +155,7 @@ fun BookmarksScreen(
                             modifier = Modifier.animateItem(fadeInSpec = fadeSpec, placementSpec = placeSpec, fadeOutSpec = fadeSpec),
                         )
                     }
-                    items(list, key = { "bookmark-${it.id}" }) { bookmark ->
+                    items(list, key = { "bookmark-${it.id}" }, contentType = { "bookmark" }) { bookmark ->
                         BookmarkRow(
                             bookmark,
                             folder = if (searching) folderLabel(bookmark.folderId, foldersById, mobileFolder) else null,
@@ -210,13 +218,14 @@ fun BookmarksScreen(
 @Composable
 private fun BookmarkRow(bookmark: Bookmark, folder: String?, onOpen: () -> Unit, onOpenInNewTab: (String, Boolean) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val title = bookmark.title.ifBlank { siteHost(bookmark.url) }
+    val host = remember(bookmark.url) { siteHost(bookmark.url) }
+    val title = bookmark.title.ifBlank { host }
     var menu by remember { mutableStateOf(false) }
     ListItem(
-        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        content = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Column {
-                Text(siteHost(bookmark.url), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(host, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (folder != null) Text(folder, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
@@ -274,7 +283,7 @@ fun BookmarkEditDialog(bookmark: Bookmark, library: BrowsingLibrary, onDismiss: 
                     supportingText = if (invalid) { { Text(stringResource(R.string.bookmarks_invalid_url)) } } else null,
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.bookmarks_folder)) },
+                    content = { Text(stringResource(R.string.bookmarks_folder)) },
                     supportingContent = { Text(folderLabel(folderId, foldersById, mobileFolder), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     leadingContent = { Icon(Icons.Outlined.Folder, null) },
                     modifier = Modifier.clickable(enabled = folders.isNotEmpty()) { choosingFolder = true },

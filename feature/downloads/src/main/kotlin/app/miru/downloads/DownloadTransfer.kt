@@ -67,20 +67,43 @@ internal class DownloadTransfer(private val client: OkHttpClient = OkHttpClient.
                             if(received!=null&&received!=validator)throw IOException("RANGE_CHANGED")
                         }
                     }
-                    val body = response.body ?: throw IOException("EMPTY_BODY")
+                    val body = response.body
                     RandomAccessFile(file, "rw").use { target ->
                         if(!ranged) target.setLength(0)
                         target.seek(if(ranged) from else 0)
                         body.byteStream().use { input ->
                             val buffer = ByteArray(64 * 1024)
+                            var buffered = 0
                             var checkpointAt = System.nanoTime()
                             while(true) {
                                 ensureActive()
-                                val read = input.read(buffer)
-                                if(read < 0) break
-                                if(part.end >= 0 && downloaded + read > part.end - part.start + 1) throw IOException("INVALID_LENGTH")
-                                target.write(buffer, 0, read); downloaded += read
-                                if(System.nanoTime() - checkpointAt > 250_000_000) { onProgress(downloaded); checkpointAt = System.nanoTime() }
+                                val read = try {
+                                    input.read(buffer, buffered, buffer.size - buffered)
+                                } catch (failure: IOException) {
+                                    // Preserve the validated partial tail across a retry.
+                                    if (buffered > 0) {
+                                        target.write(buffer, 0, buffered)
+                                        downloaded += buffered
+                                    }
+                                    throw failure
+                                }
+                                if (read > 0) buffered += read
+                                if (part.end >= 0 && downloaded + buffered > part.end - part.start + 1) {
+                                    throw IOException("INVALID_LENGTH")
+                                }
+                                val checkpoint = System.nanoTime() - checkpointAt >= 250_000_000L
+                                // Network reads may be just one packet. Batch them, including
+                                // the short tail, and only persist offsets actually written.
+                                if (buffered > 0 && (read < 0 || buffered == buffer.size || checkpoint)) {
+                                    target.write(buffer, 0, buffered)
+                                    downloaded += buffered
+                                    buffered = 0
+                                }
+                                if (read < 0) break
+                                if (checkpoint) {
+                                    onProgress(downloaded)
+                                    checkpointAt = System.nanoTime()
+                                }
                             }
                             if(part.end >= 0 && downloaded != part.end - part.start + 1) throw IOException("INCOMPLETE_BODY")
                         }

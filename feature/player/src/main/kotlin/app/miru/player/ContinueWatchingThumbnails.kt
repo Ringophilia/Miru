@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.player
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.PixelCopy
 import android.view.SurfaceView
+import app.miru.common.replaceAtomically
 import java.io.File
-import java.io.FileOutputStream
+import java.io.IOException
 
 /**
  * Stores compact 16:9 JPEG frames for non-private Continue Watching cards under
@@ -39,12 +41,12 @@ internal object ContinueWatchingThumbnails {
         return file.takeIf { it.isFile && it.length() > 0L }?.absolutePath
     }
 
-    internal fun capture(context: Context, key: String, surfaceView: SurfaceView?) {
-        val targetFile = fileFor(context, key) ?: return
-        val view = surfaceView ?: return
-        val surface = runCatching { view.holder.surface }.getOrNull() ?: return
-        if (!surface.isValid || view.width <= 0 || view.height <= 0) return
-        val bitmap = runCatching { Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888) }.getOrNull() ?: return
+    internal fun capture(context: Context, key: String, surfaceView: SurfaceView?): Boolean {
+        val targetFile = fileFor(context, key) ?: return false
+        val view = surfaceView ?: return false
+        val surface = runCatching { view.holder.surface }.getOrNull() ?: return false
+        if (!surface.isValid || view.width <= 0 || view.height <= 0) return false
+        val bitmap = runCatching { createBitmap(WIDTH, HEIGHT) }.getOrNull() ?: return false
         val started = runCatching {
             PixelCopy.request(
                 view,
@@ -63,38 +65,36 @@ internal object ContinueWatchingThumbnails {
             true
         }.getOrDefault(false)
         if (!started && !bitmap.isRecycled) bitmap.recycle()
+        return started
     }
 
     internal fun delete(context: Context, key: String) {
-        runCatching { fileFor(context, key)?.delete() }
+        fileFor(context, key)?.let(::deleteThumbnail)
     }
 
-    internal fun clearAll(context: Context) {
-        runCatching {
-            directory(context).listFiles()?.forEach { it.delete() }
+    internal fun clearAll(context: Context) = pruneExcept(context, emptySet())
+
+    internal fun pruneExcept(context: Context, keepKeys: Set<String>) {
+        val allowed = keepKeys.mapTo(HashSet()) { "$it.jpg" }
+        directory(context).listFiles()?.forEach { file ->
+            if (file.name !in allowed) deleteThumbnail(file)
         }
     }
 
-    internal fun pruneExcept(context: Context, keepKeys: Set<String>) {
-        runCatching {
-            val allowed = keepKeys.map { "$it.jpg" }.toHashSet()
-            directory(context).listFiles()?.forEach { file ->
-                if (file.name !in allowed) file.delete()
-            }
+    private fun deleteThumbnail(file: File) {
+        if (!file.delete() && file.exists()) {
+            android.util.Log.w("MiruThumbnails", "Could not delete playback thumbnail")
         }
     }
 
     private fun writeAtomically(target: File, bitmap: Bitmap) {
-        runCatching {
-            target.parentFile?.mkdirs()
-            val temp = File(target.parentFile, "${target.name}.tmp")
-            FileOutputStream(temp).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 78, out)
+        try {
+            target.replaceAtomically { out ->
+                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 78, out)) throw IOException("JPEG encoding failed")
             }
-            if (!temp.renameTo(target)) {
-                temp.copyTo(target, overwrite = true)
-                temp.delete()
-            }
+        } catch (_: IOException) {
+            // The previous preview remains valid. A later frame can refresh it.
+            android.util.Log.w("MiruThumbnails", "Could not save playback thumbnail")
         }
     }
 }

@@ -11,7 +11,9 @@
     <string name="tabs_private_preview">无痕标签预览已隐藏</string>
     <string name="tabs_miru">Miru</string>
     <string name="tabs_select_multiple">选择多个标签</string>
-    <string name="tabs_selected_count">已选 %1$d 个标签</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="other">已选 %1$d 个标签</item>
+    </plurals>
     <string name="tabs_select_all">全选</string>
     <string name="tabs_deselect_all">取消全选</string>
     <string name="tabs_close_selected">关闭所选标签</string>

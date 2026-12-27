@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser.engine
 
+import app.miru.common.closeOnDiscard
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -79,7 +80,7 @@ class UploadStagingLease internal constructor(
         return suspendCancellableCoroutine { continuation ->
             val thisInput = AtomicReference<ClosingInput?>()
             // This handler runs without the copy lock, so cancellation can unblock a blocked read.
-            continuation.invokeOnCancellation { runCatching { thisInput.get()?.close() } }
+            continuation.invokeOnCancellation { cause -> thisInput.get().closeOnDiscard(cause) }
             try {
                 val result = synchronized(lock) {
                     continuation.context.ensureActive()
@@ -135,7 +136,9 @@ class UploadStagingLease internal constructor(
                     }
                 }
                 // Cancellation can win after copying but before the suspended caller receives the file.
-                continuation.resume(result) { _, file, _ -> runCatching { discard(file.toPath().parent) } }
+                continuation.resume(result) { cause, file, _ ->
+                    try { discard(file.toPath().parent) } catch (cleanup: Exception) { cause.addSuppressed(cleanup) }
+                }
             } catch (failure: Throwable) { continuation.resumeWithException(failure) }
         }
     }
@@ -143,7 +146,7 @@ class UploadStagingLease internal constructor(
     override fun close() {
         closed.set(true)
         // Do this before taking the lock: a provider read may be holding it indefinitely.
-        runCatching { input.get()?.close() }
+        input.get().closeOnDiscard()
         synchronized(lock) {
             if (cleaned) return
             validateUploadDirectory(root)
