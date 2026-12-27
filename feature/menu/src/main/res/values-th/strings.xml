@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="other">กำลังดาวน์โหลด %1$d รายการ</item>
+    </plurals>
+    <string name="menu_forward">ไปข้างหน้า</string>
+    <string name="menu_bookmark">บุ๊กมาร์กหน้านี้</string>
+    <string name="menu_download_page">ดาวน์โหลดหน้าเว็บ</string>
+    <string name="menu_page_info">ข้อมูลหน้าเว็บ</string>
+    <string name="menu_reload">โหลดซ้ำ</string>
+    <string name="menu_stop">หยุดโหลด</string>
+    <string name="menu_new_tab">แท็บใหม่</string>
+    <string name="menu_new_incognito">แท็บส่วนตัวใหม่</string>
+    <string name="menu_history">ประวัติ</string>
+    <string name="menu_downloads">ดาวน์โหลด</string>
+    <string name="menu_bookmarks">บุ๊กมาร์ก</string>
+    <string name="menu_share">แชร์…</string>
+    <string name="menu_find">ค้นหาในหน้าเว็บ</string>
+    <string name="menu_add_to_home">เพิ่มไปยังหน้าจอหลัก</string>
+    <string name="menu_desktop_site">เว็บไซต์เวอร์ชันเดสก์ท็อป</string>
+    <string name="menu_adblock">การบล็อกโฆษณา</string>
+    <string name="menu_settings">การตั้งค่า</string>
+    <string name="menu_quit">ออก</string>
+    <string name="menu_bookmark_remove">ลบบุ๊กมาร์ก</string>
+    <string name="menu_adblock_page_and_total">%1$s · รวม %2$s</string>
+    <string name="menu_adblock_total">รวม %1$s</string>
+</resources>

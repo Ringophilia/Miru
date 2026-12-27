@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">초해상도 벤치마크</string>
+    <string name="superres_benchmark_detail">기기에 있는 3초 길이의 720p 동영상을 실제 1080p로 출력해 Anime4K의 세 단계를 모두 테스트합니다. 각 단계에서 60프레임 이상을 렌더링합니다. 테스트 중에는 앱을 화면에 띄워 두세요.</string>
+    <string name="superres_benchmark_preview">1080p 초해상도 벤치마크 미리보기</string>
+    <string name="superres_benchmark_preparing">미리보기 준비 중…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60프레임</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/프레임 · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">GPU 하드웨어 타이머</string>
+    <string name="superres_benchmark_sync_timer">동기화된 렌더링 시간</string>
+    <string name="superres_benchmark_fast">고속</string>
+    <string name="superres_benchmark_balanced">균형</string>
+    <string name="superres_benchmark_quality">고화질</string>
+    <string name="superres_benchmark_recommendation">추천 설정은 ‘%1$s’입니다. 프레임당 처리 시간이 16ms 미만인 단계 중 화질이 가장 높습니다.</string>
+    <string name="superres_benchmark_no_recommendation">모든 단계에서 프레임당 16ms 이상 걸렸습니다. 초해상도를 꺼 두는 것이 좋습니다.</string>
+    <string name="superres_benchmark_limitations">GPU 하드웨어 타이머가 없는 기기에서는 동기화된 렌더링 시간을 표시합니다. 결과는 현재 기기와 온도에 따라 달라지며 실제 기기에서의 성능 검증을 대체할 수 없습니다.</string>
+    <string name="superres_benchmark_hot">기기 온도가 너무 높습니다. 기기가 식은 후 다시 테스트하세요.</string>
+    <string name="superres_benchmark_timeout">유효한 렌더링 프레임이 충분히 확보되기 전에 시간이 초과되었습니다.</string>
+    <string name="superres_benchmark_release_timeout">렌더러가 제때 해제되지 않아 벤치마크를 중지했습니다.</string>
+    <string name="superres_benchmark_decode_failed">기기에 있는 테스트 동영상을 디코딩할 수 없습니다.</string>
+    <string name="superres_benchmark_render_failed">초해상도 렌더링에 실패해 결과가 생성되지 않았습니다.</string>
+    <string name="superres_benchmark_interrupted">벤치마크가 중단되었습니다. 다시 열어 시도하세요.</string>
+    <string name="superres_benchmark_apply">추천 단계 적용</string>
+    <string name="superres_benchmark_cancel">벤치마크 취소</string>
+    <string name="superres_benchmark_close">닫기</string>
+</resources>

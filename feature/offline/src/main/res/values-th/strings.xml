@@ -1,0 +1,16 @@
+<resources>
+    <string name="offline_title">วิดีโอออฟไลน์</string>
+    <string name="offline_video">วิดีโอออฟไลน์</string>
+    <plurals name="offline_downloading">
+        <item quantity="other">กำลังดาวน์โหลดวิดีโอ %1$d รายการ</item>
+    </plurals>
+    <string name="offline_waiting_network">กำลังรอเครือข่าย</string>
+    <string name="offline_complete">วิดีโอออฟไลน์พร้อมเล่นแล้ว</string>
+    <string name="offline_paused">หยุดไว้ชั่วคราว</string>
+    <string name="offline_failed">ดาวน์โหลดไม่สำเร็จ แตะเพื่อดู</string>
+    <string name="offline_auth_required">กลับไปที่หน้าเดิมแล้วเข้าสู่ระบบอีกครั้ง</string>
+    <string name="offline_pause_all">หยุดทั้งหมดชั่วคราว</string>
+    <string name="offline_cancel_all">ยกเลิกทั้งหมด</string>
+    <string name="offline_resume">ดำเนินการต่อ</string>
+    <string name="offline_cancel">ยกเลิก</string>
+</resources>

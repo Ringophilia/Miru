@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">Video trên trang này</string>
+    <string name="media_empty">Chưa tìm thấy nội dung có thể phát</string>
+    <string name="media_number">Video %1$d</string>
+    <string name="media_play">Phát bằng Miru</string>
+    <string name="media_download">Tải video này xuống</string>
+    <string name="media_copy_link">Sao chép liên kết</string>
+    <string name="media_link_copied">Đã sao chép liên kết</string>
+    <string name="media_web_only">Phát nội dung này trên trang web</string>
+    <plurals name="media_short">
+        <item quantity="other">%1$d video ngắn khác</item>
+    </plurals>
+    <string name="media_hide_short">Ẩn video ngắn</string>
+    <string name="media_probe_loading">Đang kiểm tra chất lượng video…</string>
+    <string name="media_probe_unknown">Chưa rõ chất lượng</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="toolbar_page_progress">ページの読み込み状況</string>
+    <string name="toolbar_media">このページの動画</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">動画 %d 本</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">広告ブロックを完全に適用するにはページを再読み込みしてください</string>
+    <string name="toolbar_search_hint">検索またはアドレスを入力</string>
+    <string name="toolbar_copy_link">リンクをコピー</string>
+    <string name="toolbar_paste_and_go">貼り付けて開く</string>
+    <string name="toolbar_share_link">リンクを共有</string>
+    <string name="toolbar_link_copied">リンクをコピーしました</string>
+    <string name="toolbar_cancel_edit">編集をキャンセル</string>
+    <string name="toolbar_clear_input">入力内容を消去</string>
+    <string name="toolbar_site_info">サイト情報</string>
+    <string name="toolbar_adblock">広告ブロック</string>
+    <string name="toolbar_adblock_unavailable">広告ブロックはまだ有効になっていません</string>
+    <string name="toolbar_menu">メニューを開く</string>
+    <string name="toolbar_tabs">タブを切り替える</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="other">タブ %d 個</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">%d 件をブロック</item>
+    </plurals>
+</resources>

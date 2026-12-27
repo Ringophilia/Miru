@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">このページの動画</string>
+    <string name="media_empty">再生可能なメディアはまだ見つかっていません</string>
+    <string name="media_number">動画 %1$d</string>
+    <string name="media_play">Miru で再生</string>
+    <string name="media_download">この動画をダウンロード</string>
+    <string name="media_copy_link">リンクをコピー</string>
+    <string name="media_link_copied">リンクをコピーしました</string>
+    <string name="media_web_only">このメディアはウェブページで再生してください</string>
+    <plurals name="media_short">
+        <item quantity="other">他の短い動画 %1$d 本</item>
+    </plurals>
+    <string name="media_hide_short">短い動画を非表示</string>
+    <string name="media_probe_loading">動画の画質を確認しています…</string>
+    <string name="media_probe_unknown">画質不明</string>
+</resources>

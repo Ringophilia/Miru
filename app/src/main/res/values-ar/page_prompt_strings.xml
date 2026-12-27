@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">رسالة من الصفحة</string>
+    <string name="page_prompt_unknown_origin">المصدر غير متاح</string>
+    <string name="page_prompt_embedded">الصفحة الحالية: \u2068%1$s\u2069</string>
+    <string name="page_prompt_confirm">حسنًا</string>
+    <string name="page_prompt_cancel">إلغاء</string>
+    <string name="page_prompt_input">ردّك</string>
+    <string name="page_prompt_stop_dialogs">منع هذه الصفحة من عرض المزيد من مربّعات الحوار</string>
+    <string name="page_prompt_leave_title">هل تريد مغادرة هذه الصفحة؟</string>
+    <string name="page_prompt_leave_detail">قد تفقد التغييرات غير المحفوظة.</string>
+    <string name="page_prompt_leave">مغادرة</string>
+    <string name="page_prompt_stay">البقاء في الصفحة</string>
+    <string name="page_prompt_repost_title">هل تريد إعادة إرسال هذا النموذج؟</string>
+    <string name="page_prompt_repost_detail">سيؤدي هذا الإجراء إلى إعادة إرسال البيانات التي قدّمتها سابقًا.</string>
+    <string name="page_prompt_resubmit">إعادة الإرسال</string>
+    <string name="page_prompt_auth_title">المصادقة على الموقع</string>
+    <string name="page_prompt_proxy_title">المصادقة على الخادم الوكيل</string>
+    <string name="page_prompt_username">اسم المستخدم</string>
+    <string name="page_prompt_password">كلمة المرور</string>
+    <string name="page_prompt_auth_failed">فشلت المصادقة. تحقّق من اسم المستخدم وكلمة المرور.</string>
+    <string name="page_prompt_auth_unencrypted">هذا الاتصال غير مشفّر.</string>
+    <string name="page_prompt_auth_cross_origin">طلب المصادقة صادر عن مورد مضمّن.</string>
+</resources>

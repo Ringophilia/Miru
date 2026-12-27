@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Marque-pages</string>
+    <string name="bookmarks_back">Retour</string>
+    <string name="bookmarks_search">Rechercher dans les marque-pages</string>
+    <string name="bookmarks_clear_search">Effacer la recherche</string>
+    <string name="bookmarks_empty">Appuyez sur l’étoile du menu pour ajouter une page aux marque-pages.</string>
+    <string name="bookmarks_no_results">Aucun marque-page trouvé</string>
+    <string name="bookmarks_more">Autres actions : %1$s</string>
+    <string name="bookmarks_open_new_tab">Ouvrir dans un nouvel onglet</string>
+    <string name="bookmarks_open_private">Ouvrir dans un onglet privé</string>
+    <string name="bookmarks_edit">Modifier le marque-page</string>
+    <string name="bookmarks_copy">Copier le lien</string>
+    <string name="bookmarks_delete">Supprimer</string>
+    <string name="bookmarks_deleted">Marque-page supprimé</string>
+    <string name="bookmarks_undo">Annuler</string>
+    <string name="bookmarks_name">Nom</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Saisissez une URL http ou https valide</string>
+    <string name="bookmarks_cancel">Annuler</string>
+    <string name="bookmarks_save">Enregistrer</string>
+    <string name="bookmarks_mobile_folder">Marque-pages mobiles</string>
+    <string name="bookmarks_folder">Dossier</string>
+    <string name="bookmarks_new_folder">Nouveau dossier</string>
+    <string name="bookmarks_rename_folder">Renommer le dossier</string>
+    <string name="bookmarks_move_folder">Déplacer le dossier</string>
+    <string name="bookmarks_choose_folder">Choisir un dossier</string>
+    <string name="bookmarks_delete_folder">Supprimer le dossier</string>
+    <string name="bookmarks_delete_folder_detail">Les marque-pages et les sous-dossiers de « %1$s » seront déplacés dans le dossier parent.</string>
+    <string name="bookmarks_empty_folder">Ce dossier est vide</string>
+</resources>

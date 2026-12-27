@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Qualité ✦</string>
+    <string name="player_superres">Super-résolution</string>
+    <string name="player_superres_off">Désactivée</string>
+    <string name="player_superres_auto">Auto</string>
+    <string name="player_superres_anime">Animation</string>
+    <string name="player_superres_general">Général</string>
+    <string name="player_superres_fast">Rapide</string>
+    <string name="player_superres_balanced">Équilibré</string>
+    <string name="player_superres_quality">Qualité</string>
+    <string name="player_superres_tier">Niveau de traitement</string>
+    <string name="player_superres_compare">Comparer avec l’original</string>
+    <string name="player_superres_split">Position de la séparation entre l’original et la version améliorée</string>
+    <string name="player_superres_original">Original</string>
+    <string name="player_superres_enhanced">Amélioré</string>
+    <string name="player_superres_source">Source  %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Sortie  %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU  %1$.1f ms/image (limite : %2$.1f ms)</string>
+    <string name="player_superres_render_time">Rendu  %1$.1f ms/image (mesure synchronisée)</string>
+    <string name="player_superres_waiting">En attente de la vidéo décodée et des statistiques de rendu…</string>
+    <string name="player_superres_failed">Super-résolution désactivée : %1$s</string>
+    <string name="player_superres_reduced">Super-résolution réduite à %1$s</string>
+    <string name="player_superres_disabled_heat">L’appareil est chaud. Super-résolution en pause</string>
+    <string name="player_superres_disabled_load">L’appareil est très sollicité. Super-résolution désactivée pour cette lecture</string>
+    <string name="player_superres_limit">Limite stable de l’appareil : %1$s</string>
+    <string name="player_superres_benchmark">Tester les performances de l’appareil</string>
+    <string name="player_superres_bypass_off">Affichage direct de la vidéo décodée</string>
+    <string name="player_superres_bypass_native">La résolution d’origine est proche de celle de sortie. Aucun traitement en mode auto</string>
+    <string name="player_superres_bypass_hdr">Sortie directe pour les vidéos HDR</string>
+    <string name="player_superres_bypass_secure">Sortie directe pour les contenus protégés</string>
+    <string name="player_superres_bypass_speed">Vitesse supérieure à 1,5×. Super-résolution en pause</string>
+    <string name="player_superres_bypass_pip">Super-résolution en pause en mode Image dans l’image</string>
+    <string name="player_superres_bypass_error">Retour à la sortie directe pour cette lecture</string>
+</resources>

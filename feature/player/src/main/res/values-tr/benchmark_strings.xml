@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Süper çözünürlük testi</string>
+    <string name="superres_benchmark_detail">3 saniyelik yerel bir 720p klibi gerçek 1080p çıkışla kullanarak Anime4K’nın üç düzeyini de test edin. Her düzeyde en az 60 kare işlenir. Uygulamayı ön planda tutun.</string>
+    <string name="superres_benchmark_preview">1080p süper çözünürlük testi önizlemesi</string>
+    <string name="superres_benchmark_preparing">Önizleme hazırlanıyor…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 kare</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/kare · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">donanımsal GPU zamanlayıcısı</string>
+    <string name="superres_benchmark_sync_timer">eşzamanlı işleme süresi</string>
+    <string name="superres_benchmark_fast">Hızlı</string>
+    <string name="superres_benchmark_balanced">Dengeli</string>
+    <string name="superres_benchmark_quality">Kalite</string>
+    <string name="superres_benchmark_recommendation">Önerilen: %1$s. Kare başına 16 ms’nin altında ölçülen en yüksek düzey.</string>
+    <string name="superres_benchmark_no_recommendation">Hiçbir düzeyde kare başına 16 ms’nin altına inilemedi. Süper çözünürlüğü kapalı tutmanız önerilir.</string>
+    <string name="superres_benchmark_limitations">Donanımsal GPU zamanlayıcısı olmayan cihazlarda eşzamanlı işleme süresi gösterilir. Sonuçlar bu cihaza ve anlık sıcaklığa bağlıdır. Gerçek cihazlarda yapılan performans kabul testlerinin yerini tutmaz.</string>
+    <string name="superres_benchmark_hot">Cihaz çok sıcak. Testi tekrarlamadan önce soğumasını bekleyin.</string>
+    <string name="superres_benchmark_timeout">Yeterli sayıda geçerli kare işlenmeden test zaman aşımına uğradı.</string>
+    <string name="superres_benchmark_release_timeout">İşleyici kaynakları zamanında serbest bırakmadı. Test durduruldu.</string>
+    <string name="superres_benchmark_decode_failed">Yerel test videosunun kodu çözülemedi.</string>
+    <string name="superres_benchmark_render_failed">Süper çözünürlükle işleme başarısız oldu. Sonuç oluşturulamadı.</string>
+    <string name="superres_benchmark_interrupted">Test kesintiye uğradı. Tekrar denemek için testi yeniden açın.</string>
+    <string name="superres_benchmark_apply">Önerilen düzeyi uygula</string>
+    <string name="superres_benchmark_cancel">Testi iptal et</string>
+    <string name="superres_benchmark_close">Kapat</string>
+</resources>

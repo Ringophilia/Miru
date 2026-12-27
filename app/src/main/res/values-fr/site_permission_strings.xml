@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Lire du contenu protégé</string>
+    <string name="site_protected_media_detail">Autorisez ce site à lire du contenu protégé par DRM et, si nécessaire, à contacter un service de licences. Votre choix sera enregistré et modifiable dans les autorisations du site. La lecture dépend de la compatibilité de l’appareil et de la licence du site.</string>
+    <string name="site_protected_media_private">Votre choix ne sera mémorisé que pour cette session privée. Le site et le service de licences pourront toujours identifier l’appareil de lecture. La lecture dépend de la compatibilité de l’appareil et de la licence du site.</string>
+    <string name="site_autoplay_title">Lecture automatique</string>
+    <string name="site_autoplay_allow_all">Tout autoriser</string>
+    <string name="site_autoplay_block_audible">Bloquer le son</string>
+    <string name="site_autoplay_block_all">Tout bloquer</string>
+    <string name="site_autoplay_detail">Contrôlez les contenus qui démarrent avant que vous lanciez la lecture. Toute modification recharge ce site.</string>
+    <string name="site_permission_notifications">Notifications</string>
+    <string name="site_notification_remember">Votre choix sera mémorisé pour ce site. Vous pouvez le modifier dans les autorisations du site. Android doit également autoriser les notifications.</string>
+    <string name="site_notification_private_notice">Votre choix ne sera mémorisé que pour cette session privée. Les notifications système masquent le site et le message et disparaissent à la fermeture de tous les onglets privés.</string>
+    <string name="site_permission_title">Autorisations du site</string>
+    <string name="site_permission_request">Accorder ces autorisations au site ?</string>
+    <string name="site_permission_camera">Caméra</string>
+    <string name="site_permission_microphone">Microphone</string>
+    <string name="site_permission_location">Position</string>
+    <string name="site_permission_allow">Autoriser</string>
+    <string name="site_permission_block">Bloquer</string>
+    <string name="site_permission_ask">Toujours demander</string>
+    <string name="site_permission_remember">Mémoriser mon choix pour ce site</string>
+    <string name="site_permission_private_remember">Mémoriser pour cette session privée</string>
+    <string name="site_permission_embedded">Intégré à %1$s</string>
+    <string name="site_permission_private">Les autorisations privées ne sont conservées que pendant cette session privée.</string>
+    <string name="site_permission_system_missing">Refusé par Android</string>
+    <string name="site_permission_settings">Ouvrir les paramètres des autorisations système</string>
+    <string name="site_permission_reset">Réinitialiser les autorisations de ce site</string>
+    <string name="site_permission_reload_notice">La modification des autorisations recharge les pages ouvertes de ce site.</string>
+    <string name="site_permission_failed">Impossible de mettre à jour les autorisations. Réessayez.</string>
+    <string name="site_permission_settings_title">Autorisation système requise</string>
+    <string name="site_permission_settings_detail">Android n’a pas accordé les autorisations nécessaires. Modifiez-les dans les paramètres système de Miru, puis revenez sur la page et réessayez.</string>
+    <string name="site_permission_change">Modifier l’autorisation « %1$s »</string>
+</resources>

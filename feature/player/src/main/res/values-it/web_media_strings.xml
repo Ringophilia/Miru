@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_web_hold">Tieni premuti i video web per velocizzare la riproduzione</string>
+    <string name="player_auto_takeover">Apri automaticamente in Miru i video in riproduzione sul web</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Uygulama dili</string>
+    <string name="app_language_system">Sistem varsayılanı</string>
+    <string name="app_language_unavailable">Bu cihazda dil ayarları kullanılamıyor.</string>
+</resources>

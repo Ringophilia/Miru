@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Поиск или адрес</string>
+    <string name="ntp_incognito_title">Приватный режим</string>
+    <string name="ntp_incognito_description">В приватном режиме не сохраняются история просмотров, файлы cookie и данные форм. Скачанные файлы остаются на устройстве.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Википедия</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Добавить</string>
+    <string name="ntp_shortcut_add_title">Добавить ярлык</string>
+    <string name="ntp_shortcut_edit">Изменить ярлык</string>
+    <string name="ntp_shortcut_open_new_tab">Открыть в новой вкладке</string>
+    <string name="ntp_shortcut_open_incognito">Открыть в приватной вкладке</string>
+    <string name="ntp_shortcut_remove">Убрать</string>
+    <string name="ntp_shortcut_removed">Ярлык удалён</string>
+    <string name="ntp_undo">Отменить</string>
+    <string name="ntp_shortcut_name">Название</string>
+    <string name="ntp_shortcut_url">Адрес</string>
+    <string name="ntp_shortcut_invalid_url">Введите действительный адрес с протоколом http или https</string>
+    <string name="ntp_cancel">Отмена</string>
+    <string name="ntp_save">Сохранить</string>
+    <string name="ntp_shortcut_save_failed">Не удалось сохранить ярлык. Повторите попытку.</string>
+    <string name="ntp_voice_search">Голосовой поиск</string>
+    <string name="ntp_continue_watching">Продолжить просмотр</string>
+    <string name="ntp_continue_watching_offline">Офлайн-видео</string>
+    <string name="ntp_continue_watching_remove">Убрать из раздела «Продолжить просмотр»</string>
+    <string name="ntp_continue_watching_removed">Удалено из раздела «Продолжить просмотр»</string>
+</resources>

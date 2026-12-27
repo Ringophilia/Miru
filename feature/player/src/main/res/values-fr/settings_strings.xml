@@ -1,0 +1,39 @@
+<resources>
+    <string name="player_confirm_clear">Effacer maintenant</string>
+    <string name="player_settings">Lecteur</string>
+    <string name="player_cache_group">Cache et reprise</string>
+    <string name="player_cache_limit">Limite du cache de lecture</string>
+    <string name="player_prebuffer">Durée du préchargement</string>
+    <string name="player_megabytes">%1$d Mo</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="many">%1$d secondes</item>
+        <item quantity="other">%1$d secondes</item>
+    </plurals>
+    <string name="player_buffer_detail">Les paramètres de mise en mémoire tampon s’appliqueront à la prochaine ouverture d’une vidéo. Sur les réseaux à consommation limitée, le préchargement est limité à 30 secondes si l’économiseur de données du système est activé.</string>
+    <string name="player_cache_used">Cache de lecture utilisé</string>
+    <string name="player_clear_progress">Progression de la lecture</string>
+    <string name="player_private_cache_detail">La lecture privée n’utilise pas le cache disque et ne consulte ni n’enregistre la progression de la lecture.</string>
+    <string name="player_gestures">Gestes de lecture</string>
+    <string name="player_double_tap">Durée du saut par double appui</string>
+    <string name="player_hold">Vitesse lors d’un appui prolongé</string>
+    <string name="player_drag_range">Durée du saut par balayage sur toute la largeur</string>
+    <string name="player_center_double_tap">Appuyer deux fois au centre pour lire ou suspendre</string>
+    <string name="player_brightness_gesture">Balayer à gauche de l’écran pour régler la luminosité</string>
+    <string name="player_volume_gesture">Balayer à droite de l’écran pour régler le volume</string>
+    <string name="player_haptics">Retour haptique des gestes</string>
+    <string name="player_behavior">Comportement de lecture</string>
+    <string name="player_default_speed">Vitesse de lecture par défaut</string>
+    <string name="player_remember_progress">Mémoriser la position de lecture</string>
+    <string name="player_default_aspect">Format d’image par défaut</string>
+    <string name="player_default_decoder">Décodeur par défaut</string>
+    <string name="player_auto_pip">Activer automatiquement le mode Image dans l’image</string>
+    <string name="player_clear">Effacer</string>
+    <string name="player_cancel">Annuler</string>
+    <string name="player_clear_cache_title">Vider le cache de lecture ?</string>
+    <string name="player_clear_cache_detail">Seuls les fichiers temporaires de diffusion en continu seront supprimés. Les téléchargements seront conservés. Les vidéos en cours de lecture pourront être remises en cache.</string>
+    <string name="player_clear_progress_title">Effacer toute la progression de lecture ?</string>
+    <string name="player_clear_progress_detail">Les vidéos démarreront au début. La progression des vidéos en cours de lecture continuera d’être enregistrée.</string>
+    <string name="player_data_cleared">Données effacées</string>
+    <string name="player_settings_failed">Impossible de terminer l’opération. Réessayez plus tard.</string>
+</resources>

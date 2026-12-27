@@ -1,0 +1,29 @@
+<resources>
+    <string name="toolbar_page_progress">Sayfa yükleme ilerlemesi</string>
+    <string name="toolbar_media">Bu sayfadaki videolar</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Reklam engellemeyi tam olarak uygulamak için sayfayı yeniden yükleyin</string>
+    <string name="toolbar_search_hint">Arayın veya adres girin</string>
+    <string name="toolbar_copy_link">Bağlantıyı kopyala</string>
+    <string name="toolbar_paste_and_go">Yapıştır ve git</string>
+    <string name="toolbar_share_link">Bağlantıyı paylaş</string>
+    <string name="toolbar_link_copied">Bağlantı kopyalandı</string>
+    <string name="toolbar_cancel_edit">Düzenlemeyi iptal et</string>
+    <string name="toolbar_clear_input">Metni temizle</string>
+    <string name="toolbar_site_info">Site bilgileri</string>
+    <string name="toolbar_adblock">Reklam engelleme</string>
+    <string name="toolbar_adblock_unavailable">Reklam engelleme henüz etkin değil</string>
+    <string name="toolbar_menu">Menüyü aç</string>
+    <string name="toolbar_tabs">Sekme değiştir</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d sekme</item>
+        <item quantity="other">%d sekme</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="one">%d öğe engellendi</item>
+        <item quantity="other">%d öğe engellendi</item>
+    </plurals>
+</resources>

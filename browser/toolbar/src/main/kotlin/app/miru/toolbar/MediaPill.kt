@@ -82,7 +82,7 @@ internal fun MediaPill(count: Int, enabled: Boolean, reducedMotion: Boolean, onC
                     scaleY = scale
                 }.testTag("toolbar-media-icon"))
             AnimatedToolbarCount(number.toString(), reducedMotion) { label, modifier ->
-                Text(label, modifier.clearAndSetSemantics { testTag = "toolbar-media-count-$label" }, style = MaterialTheme.typography.labelMedium)
+                Text(toolbarNumber(label), modifier.clearAndSetSemantics { testTag = "toolbar-media-count-$label" }, style = MaterialTheme.typography.labelMedium)
             }
         }
     }) { children, constraints ->

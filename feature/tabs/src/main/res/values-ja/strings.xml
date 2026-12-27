@@ -1,0 +1,23 @@
+<resources>
+    <string name="tabs_new">新しいタブ</string>
+    <string name="tabs_regular">タブ</string>
+    <string name="tabs_incognito">プライベート</string>
+    <string name="tabs_menu">タブメニュー</string>
+    <string name="tabs_close_all">すべてのタブを閉じる</string>
+    <string name="tabs_dismiss">ブラウジングに戻る</string>
+    <string name="tabs_empty">タブはありません</string>
+    <string name="tabs_empty_incognito">プライベートタブはありません</string>
+    <string name="tabs_close_named">「%1$s」を閉じる</string>
+    <string name="tabs_private_preview">プライベートタブのプレビューは非表示です</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">タブを選択</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="other">タブ %1$d 個を選択中</item>
+    </plurals>
+    <string name="tabs_select_all">すべて選択</string>
+    <string name="tabs_deselect_all">選択を解除</string>
+    <string name="tabs_close_selected">選択したタブを閉じる</string>
+    <string name="tabs_exit_selection">選択を終了</string>
+    <string name="tabs_move_earlier">前に移動</string>
+    <string name="tabs_move_later">後ろに移動</string>
+</resources>

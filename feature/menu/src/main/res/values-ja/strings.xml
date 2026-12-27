@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="other">%1$d 件をダウンロード中</item>
+    </plurals>
+    <string name="menu_forward">進む</string>
+    <string name="menu_bookmark">ブックマークに追加</string>
+    <string name="menu_download_page">ページをダウンロード</string>
+    <string name="menu_page_info">ページ情報</string>
+    <string name="menu_reload">再読み込み</string>
+    <string name="menu_stop">読み込みを停止</string>
+    <string name="menu_new_tab">新しいタブ</string>
+    <string name="menu_new_incognito">新しいプライベートタブ</string>
+    <string name="menu_history">履歴</string>
+    <string name="menu_downloads">ダウンロード</string>
+    <string name="menu_bookmarks">ブックマーク</string>
+    <string name="menu_share">共有…</string>
+    <string name="menu_find">ページ内検索</string>
+    <string name="menu_add_to_home">ホーム画面に追加</string>
+    <string name="menu_desktop_site">PC 版サイト</string>
+    <string name="menu_adblock">広告ブロック</string>
+    <string name="menu_settings">設定</string>
+    <string name="menu_quit">終了</string>
+    <string name="menu_bookmark_remove">ブックマークを削除</string>
+    <string name="menu_adblock_page_and_total">%1$s · 合計 %2$s</string>
+    <string name="menu_adblock_total">合計 %1$s</string>
+</resources>

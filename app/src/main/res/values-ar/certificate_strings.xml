@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">عرض الشهادة</string>
+    <string name="certificate_title">شهادة الموقع الإلكتروني</string>
+    <string name="certificate_unavailable">لا تتوفر شهادة لهذه الصفحة</string>
+    <string name="certificate_unverified">لم يتم التحقق من هذا الاتصال</string>
+    <string name="certificate_domain">الموقع الإلكتروني</string>
+    <string name="certificate_subject">صادرة إلى</string>
+    <string name="certificate_issuer">صادرة عن</string>
+    <string name="certificate_from">صالحة من</string>
+    <string name="certificate_until">صالحة حتى</string>
+    <string name="certificate_serial">الرقم التسلسلي</string>
+    <string name="certificate_sha256">بصمة SHA-256</string>
+</resources>

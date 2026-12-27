@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">本頁影片</string>
+    <string name="media_empty">暫未檢測到可播放的媒體</string>
+    <string name="media_number">影片 %1$d</string>
+    <string name="media_play">用 Miru 播放</string>
+    <string name="media_download">下載此影片</string>
+    <string name="media_copy_link">複製連結</string>
+    <string name="media_link_copied">已複製連結</string>
+    <string name="media_web_only">此媒體需要在網頁中播放</string>
+    <plurals name="media_short">
+        <item quantity="other">其他 %1$d 個短影片</item>
+    </plurals>
+    <string name="media_hide_short">收起短影片</string>
+    <string name="media_probe_loading">正在識別清晰度…</string>
+    <string name="media_probe_unknown">清晰度未知</string>
+</resources>

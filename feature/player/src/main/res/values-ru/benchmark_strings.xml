@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Тест сверхразрешения</string>
+    <string name="superres_benchmark_detail">Проверьте все три уровня Anime4K на локальном ролике 720p длительностью 3 секунды с выводом в реальном разрешении 1080p. На каждом уровне обрабатывается не менее 60 кадров. Не сворачивайте приложение.</string>
+    <string name="superres_benchmark_preview">Предпросмотр теста сверхразрешения в 1080p</string>
+    <string name="superres_benchmark_preparing">Подготовка предпросмотра…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d из 60 кадров</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f мс/кадр · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">аппаратный таймер GPU</string>
+    <string name="superres_benchmark_sync_timer">синхронизированное время отрисовки</string>
+    <string name="superres_benchmark_fast">Быстрый</string>
+    <string name="superres_benchmark_balanced">Сбалансированный</string>
+    <string name="superres_benchmark_quality">Качество</string>
+    <string name="superres_benchmark_recommendation">Рекомендуемый уровень: %1$s. Это самый высокий уровень, на котором обработка кадра заняла менее 16 мс.</string>
+    <string name="superres_benchmark_no_recommendation">Ни на одном уровне время обработки кадра не опустилось ниже 16 мс. Рекомендуем оставить сверхразрешение выключенным.</string>
+    <string name="superres_benchmark_limitations">На устройствах без аппаратного таймера GPU отображается синхронизированное время отрисовки. Результаты зависят от устройства и его текущей температуры и не заменяют приёмочные испытания производительности на реальных устройствах.</string>
+    <string name="superres_benchmark_hot">Устройство перегрелось. Дайте ему остыть перед повторным тестом.</string>
+    <string name="superres_benchmark_timeout">Время теста истекло до обработки достаточного количества пригодных для измерения кадров.</string>
+    <string name="superres_benchmark_release_timeout">Модуль отрисовки не освободил ресурсы вовремя. Тест остановлен.</string>
+    <string name="superres_benchmark_decode_failed">Не удалось декодировать локальный тестовый ролик.</string>
+    <string name="superres_benchmark_render_failed">Ошибка отрисовки со сверхразрешением. Результат не получен.</string>
+    <string name="superres_benchmark_interrupted">Тест прерван. Откройте его снова, чтобы повторить попытку.</string>
+    <string name="superres_benchmark_apply">Применить рекомендуемый уровень</string>
+    <string name="superres_benchmark_cancel">Отменить тест</string>
+    <string name="superres_benchmark_close">Закрыть</string>
+</resources>

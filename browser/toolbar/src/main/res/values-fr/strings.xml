@@ -1,0 +1,32 @@
+<resources>
+    <string name="toolbar_page_progress">Progression du chargement de la page</string>
+    <string name="toolbar_media">Vidéos sur cette page</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="one">%d vidéo</item>
+        <item quantity="many">%d vidéos</item>
+        <item quantity="other">%d vidéos</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Actualisez la page pour appliquer pleinement le blocage des publicités</string>
+    <string name="toolbar_search_hint">Rechercher ou saisir une adresse</string>
+    <string name="toolbar_copy_link">Copier le lien</string>
+    <string name="toolbar_paste_and_go">Coller et ouvrir</string>
+    <string name="toolbar_share_link">Partager le lien</string>
+    <string name="toolbar_link_copied">Lien copié</string>
+    <string name="toolbar_cancel_edit">Annuler la modification</string>
+    <string name="toolbar_clear_input">Effacer la saisie</string>
+    <string name="toolbar_site_info">Informations sur le site</string>
+    <string name="toolbar_adblock">Blocage des publicités</string>
+    <string name="toolbar_adblock_unavailable">Le blocage des publicités n’est pas encore activé</string>
+    <string name="toolbar_menu">Ouvrir le menu</string>
+    <string name="toolbar_tabs">Changer d’onglet</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d onglet</item>
+        <item quantity="many">%d onglets</item>
+        <item quantity="other">%d onglets</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="one">%d élément bloqué</item>
+        <item quantity="many">%d éléments bloqués</item>
+        <item quantity="other">%d éléments bloqués</item>
+    </plurals>
+</resources>

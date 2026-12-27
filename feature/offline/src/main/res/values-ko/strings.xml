@@ -1,0 +1,16 @@
+<resources>
+    <string name="offline_title">오프라인 동영상</string>
+    <string name="offline_video">오프라인 동영상</string>
+    <plurals name="offline_downloading">
+        <item quantity="other">동영상 %1$d개 다운로드 중</item>
+    </plurals>
+    <string name="offline_waiting_network">네트워크 연결 대기 중</string>
+    <string name="offline_complete">오프라인 동영상이 준비되었습니다</string>
+    <string name="offline_paused">일시중지됨</string>
+    <string name="offline_failed">다운로드 실패. 탭하여 확인하세요</string>
+    <string name="offline_auth_required">원래 페이지로 돌아가 다시 로그인하세요</string>
+    <string name="offline_pause_all">모두 일시중지</string>
+    <string name="offline_cancel_all">모두 취소</string>
+    <string name="offline_resume">재개</string>
+    <string name="offline_cancel">취소</string>
+</resources>

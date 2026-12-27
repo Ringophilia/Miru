@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Favoritos</string>
+    <string name="bookmarks_back">Voltar</string>
+    <string name="bookmarks_search">Pesquisar nos favoritos</string>
+    <string name="bookmarks_clear_search">Limpar pesquisa</string>
+    <string name="bookmarks_empty">Toque na estrela do menu para adicionar uma página aos favoritos.</string>
+    <string name="bookmarks_no_results">Nenhum favorito encontrado</string>
+    <string name="bookmarks_more">Mais ações: %1$s</string>
+    <string name="bookmarks_open_new_tab">Abrir em nova aba</string>
+    <string name="bookmarks_open_private">Abrir em aba privada</string>
+    <string name="bookmarks_edit">Editar favorito</string>
+    <string name="bookmarks_copy">Copiar link</string>
+    <string name="bookmarks_delete">Excluir</string>
+    <string name="bookmarks_deleted">Favorito excluído</string>
+    <string name="bookmarks_undo">Desfazer</string>
+    <string name="bookmarks_name">Nome</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Digite um URL http ou https válido</string>
+    <string name="bookmarks_cancel">Cancelar</string>
+    <string name="bookmarks_save">Salvar</string>
+    <string name="bookmarks_mobile_folder">Favoritos do celular</string>
+    <string name="bookmarks_folder">Pasta</string>
+    <string name="bookmarks_new_folder">Nova pasta</string>
+    <string name="bookmarks_rename_folder">Renomear pasta</string>
+    <string name="bookmarks_move_folder">Mover pasta</string>
+    <string name="bookmarks_choose_folder">Escolher pasta</string>
+    <string name="bookmarks_delete_folder">Excluir pasta</string>
+    <string name="bookmarks_delete_folder_detail">Os favoritos e as subpastas de “%1$s” serão movidos para a pasta superior.</string>
+    <string name="bookmarks_empty_folder">Esta pasta está vazia</string>
+</resources>

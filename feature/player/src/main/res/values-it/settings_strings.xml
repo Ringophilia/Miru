@@ -1,0 +1,39 @@
+<resources>
+    <string name="player_confirm_clear">Cancella ora</string>
+    <string name="player_settings">Lettore</string>
+    <string name="player_cache_group">Cache e ripresa</string>
+    <string name="player_cache_limit">Limite cache di riproduzione</string>
+    <string name="player_prebuffer">Durata precaricamento</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d secondo</item>
+        <item quantity="many">%1$d secondi</item>
+        <item quantity="other">%1$d secondi</item>
+    </plurals>
+    <string name="player_buffer_detail">Le impostazioni del buffer si applicano alla successiva apertura di un video. Sulle reti a consumo con il risparmio dati di sistema attivo, il precaricamento è limitato a 30 secondi.</string>
+    <string name="player_cache_used">Cache di riproduzione usata</string>
+    <string name="player_clear_progress">Avanzamento riproduzione</string>
+    <string name="player_private_cache_detail">La riproduzione privata non usa la cache su disco e non legge né salva l’avanzamento della riproduzione.</string>
+    <string name="player_gestures">Gesti di riproduzione</string>
+    <string name="player_double_tap">Durata del salto con doppio tocco</string>
+    <string name="player_hold">Velocità con pressione prolungata</string>
+    <string name="player_drag_range">Salto con scorrimento da bordo a bordo</string>
+    <string name="player_center_double_tap">Tocca due volte al centro per riprodurre o mettere in pausa</string>
+    <string name="player_brightness_gesture">Scorri sul lato sinistro per regolare la luminosità</string>
+    <string name="player_volume_gesture">Scorri sul lato destro per regolare il volume</string>
+    <string name="player_haptics">Feedback aptico dei gesti</string>
+    <string name="player_behavior">Comportamento di riproduzione</string>
+    <string name="player_default_speed">Velocità di riproduzione predefinita</string>
+    <string name="player_remember_progress">Ricorda la posizione di riproduzione</string>
+    <string name="player_default_aspect">Proporzioni predefinite</string>
+    <string name="player_default_decoder">Decodificatore predefinito</string>
+    <string name="player_auto_pip">Attiva automaticamente il Picture in Picture</string>
+    <string name="player_clear">Cancella</string>
+    <string name="player_cancel">Annulla</string>
+    <string name="player_clear_cache_title">Svuotare la cache di riproduzione?</string>
+    <string name="player_clear_cache_detail">Verranno rimossi solo i file temporanei dello streaming. I download verranno conservati. I video in riproduzione potrebbero essere salvati di nuovo nella cache.</string>
+    <string name="player_clear_progress_title">Cancellare tutti i progressi di riproduzione?</string>
+    <string name="player_clear_progress_detail">I video ripartiranno dall’inizio. L’avanzamento dei video in riproduzione continuerà a essere salvato.</string>
+    <string name="player_data_cleared">Dati cancellati</string>
+    <string name="player_settings_failed">Impossibile completare l’operazione. Riprova più tardi.</string>
+</resources>

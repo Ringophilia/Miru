@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">Khi tải trang, chưa thể xác nhận tính năng chặn quảng cáo đã sẵn sàng. Hãy tải lại trang để áp dụng đầy đủ tính năng này.</string>
+    <string name="protection_unconfirmed">Tải lại trang này để xác nhận trạng thái chặn</string>
+    <string name="reload">Tải lại trang</string>
+    <string name="title">Chặn quảng cáo</string>
+    <string name="back">Quay lại</string>
+    <string name="global_switch">Chặn quảng cáo</string>
+    <string name="enabled">uBlock Origin %1$s · Bật</string>
+    <string name="disabled">uBlock Origin %1$s · Tắt</string>
+    <string name="installing">Đang chuẩn bị uBlock Origin…</string>
+    <string name="failed">Không thể khởi động tính năng chặn quảng cáo. Nhấn Thử lại.</string>
+    <string name="retry">Thử lại</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">Đã chặn %1$d yêu cầu trên trang này</item>
+    </plurals>
+    <string name="site_controls">Chặn quảng cáo trên trang web này</string>
+    <string name="site_controls_detail">Mở bảng điều khiển uBlock Origin và dùng nút nguồn để bật hoặc tắt tính năng chặn cho trang web này. Tải lại để áp dụng.</string>
+    <string name="close_and_reload">Đóng bảng điều khiển và tải lại trang</string>
+    <string name="popup_hint">Nút nguồn điều khiển tính năng chặn trên trang web này. Trang sẽ tải lại khi bạn đóng bảng điều khiển.</string>
+    <string name="advanced">Bộ lọc và cài đặt nâng cao</string>
+    <string name="advanced_detail">Mở trang quản lý uBlock Origin</string>
+    <string name="exceptions">Trang web ngoại lệ</string>
+    <string name="exceptions_detail">Xem và chỉnh sửa các trang web đáng tin cậy trong uBlock Origin</string>
+    <string name="privacy">Sử dụng uBlock Origin có chữ ký chính thức. Tiện ích quản lý và cập nhật các danh sách bộ lọc. Miru không tải lên lịch sử duyệt web hay số liệu thống kê chặn.</string>
+    <string name="native_site_toggle">Chặn quảng cáo trên trang web này</string>
+    <string name="native_site_toggle_detail">Tự động tải lại trang sau khi thay đổi</string>
+    <string name="native_element_picker">Chặn phần tử trên trang</string>
+    <string name="native_filter_lists">Danh sách bộ lọc và quy tắc tùy chỉnh</string>
+    <string name="native_engine_summary">Bộ xử lý quy tắc gốc (%1$s) · Hoạt động ngay khi mở ứng dụng</string>
+    <string name="native_update_lists">Cập nhật danh sách bộ lọc</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">%1$d quy tắc</item>
+    </plurals>
+    <string name="native_no_exceptions">Chưa có trang web ngoại lệ</string>
+    <string name="native_custom_rules">Quy tắc lọc tùy chỉnh</string>
+    <string name="native_custom_rule_hint">Ví dụ: ||ads.example.com^ hoặc example.com##.banner</string>
+    <string name="native_add_rule">Thêm</string>
+    <string name="native_remove_rule">Xóa</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">Đã chặn %1$d yêu cầu · Tiết kiệm khoảng %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">Tên miền bị chặn trên trang này (%1$d)</string>
+    <string name="native_blocked_log_expand">Mở rộng danh sách yêu cầu bị chặn</string>
+    <string name="native_blocked_log_collapse">Thu gọn danh sách yêu cầu bị chặn</string>
+    <string name="native_allow_blocked_host">Cho phép</string>
+</resources>

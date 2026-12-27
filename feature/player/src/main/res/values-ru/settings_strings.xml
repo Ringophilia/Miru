@@ -1,0 +1,40 @@
+<resources>
+    <string name="player_confirm_clear">Очистить сейчас</string>
+    <string name="player_settings">Плеер</string>
+    <string name="player_cache_group">Кеш и возобновление</string>
+    <string name="player_cache_limit">Лимит кеша воспроизведения</string>
+    <string name="player_prebuffer">Длительность предзагрузки</string>
+    <string name="player_megabytes">%1$d МБ</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
+    <string name="player_buffer_detail">Настройки буфера вступят в силу при следующем открытии видео. В лимитных сетях при включённой системной экономии трафика предзагрузка ограничена 30 секундами.</string>
+    <string name="player_cache_used">Использовано кеша воспроизведения</string>
+    <string name="player_clear_progress">Прогресс просмотра</string>
+    <string name="player_private_cache_detail">В приватном режиме плеер не использует дисковый кеш, не читает и не сохраняет прогресс просмотра.</string>
+    <string name="player_gestures">Жесты плеера</string>
+    <string name="player_double_tap">Перемотка двойным нажатием</string>
+    <string name="player_hold">Скорость при удержании</string>
+    <string name="player_drag_range">Перемотка жестом на всю ширину экрана</string>
+    <string name="player_center_double_tap">Двойное нажатие по центру для воспроизведения и паузы</string>
+    <string name="player_brightness_gesture">Регулировать яркость движением по левой части экрана</string>
+    <string name="player_volume_gesture">Регулировать громкость движением по правой части экрана</string>
+    <string name="player_haptics">Виброотклик при жестах</string>
+    <string name="player_behavior">Настройки воспроизведения</string>
+    <string name="player_default_speed">Скорость по умолчанию</string>
+    <string name="player_remember_progress">Запоминать позицию воспроизведения</string>
+    <string name="player_default_aspect">Соотношение сторон по умолчанию</string>
+    <string name="player_default_decoder">Декодер по умолчанию</string>
+    <string name="player_auto_pip">Автоматически включать режим «Картинка в картинке»</string>
+    <string name="player_clear">Очистить</string>
+    <string name="player_cancel">Отмена</string>
+    <string name="player_clear_cache_title">Очистить кеш воспроизведения?</string>
+    <string name="player_clear_cache_detail">Будут удалены только временные файлы потокового видео. Загрузки сохранятся. Воспроизводимые видео могут снова попасть в кеш.</string>
+    <string name="player_clear_progress_title">Сбросить весь прогресс просмотра?</string>
+    <string name="player_clear_progress_detail">Видео будут начинаться сначала. Для воспроизводимых видео прогресс продолжит сохраняться.</string>
+    <string name="player_data_cleared">Очищено</string>
+    <string name="player_settings_failed">Не удалось завершить операцию. Повторите попытку позже.</string>
+</resources>

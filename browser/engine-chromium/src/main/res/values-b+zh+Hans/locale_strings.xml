@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">点按要屏蔽的页面元素</string>
+    <string name="picker_cancel">取消</string>
+    <string name="picker_block">屏蔽</string>
+    <string name="filter_core">EasyList（通用广告拦截）</string>
+    <string name="filter_privacy">EasyPrivacy（隐私跟踪拦截）</string>
+    <string name="filter_hosts">Peter Lowe 广告与追踪列表</string>
+    <string name="filter_mobile">AdGuard 移动端广告规则</string>
+    <string name="filter_trackers">HaGeZi 综合追踪与广告规则</string>
+    <string name="filter_annoyances">AdGuard 弹窗与 Cookie 提示拦截</string>
+    <string name="filter_cn">中文区域规则（EasyList China）</string>
+</resources>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">Сообщение страницы</string>
+    <string name="page_prompt_unknown_origin">Источник недоступен</string>
+    <string name="page_prompt_embedded">Текущая страница: %1$s</string>
+    <string name="page_prompt_confirm">ОК</string>
+    <string name="page_prompt_cancel">Отмена</string>
+    <string name="page_prompt_input">Ваш ответ</string>
+    <string name="page_prompt_stop_dialogs">Запретить этой странице открывать другие диалоговые окна</string>
+    <string name="page_prompt_leave_title">Покинуть страницу?</string>
+    <string name="page_prompt_leave_detail">Несохранённые изменения могут быть потеряны.</string>
+    <string name="page_prompt_leave">Покинуть</string>
+    <string name="page_prompt_stay">Остаться на странице</string>
+    <string name="page_prompt_repost_title">Отправить форму ещё раз?</string>
+    <string name="page_prompt_repost_detail">Ранее отправленные данные будут отправлены повторно.</string>
+    <string name="page_prompt_resubmit">Отправить ещё раз</string>
+    <string name="page_prompt_auth_title">Аутентификация на сайте</string>
+    <string name="page_prompt_proxy_title">Аутентификация на прокси-сервере</string>
+    <string name="page_prompt_username">Имя пользователя</string>
+    <string name="page_prompt_password">Пароль</string>
+    <string name="page_prompt_auth_failed">Ошибка аутентификации. Проверьте имя пользователя и пароль.</string>
+    <string name="page_prompt_auth_unencrypted">Соединение не зашифровано.</string>
+    <string name="page_prompt_auth_cross_origin">Запрос на аутентификацию поступил от встроенного ресурса.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">การแจ้งเตือนจากเว็บไซต์</string>
+    <string name="web_notification_private_title">การแจ้งเตือนจากเว็บไซต์ในแท็บส่วนตัว</string>
+    <string name="web_notification_private_text">แตะเพื่อกลับไปท่องเว็บแบบส่วนตัว</string>
+</resources>

@@ -199,7 +199,7 @@ fun MiruToolbar(
                     Surface(shape = RoundedCornerShape(5.dp), border = androidx.compose.foundation.BorderStroke(1.7.dp, MaterialTheme.colorScheme.onSurface)) {
                         Box(Modifier.size(23.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                if (state.tabCount > 99) ":D" else state.tabCount.toString(),
+                                if (state.tabCount > 99) ":D" else toolbarNumber(state.tabCount.toString()),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 modifier = Modifier,
                             )

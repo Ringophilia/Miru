@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Langue de l’application</string>
+    <string name="app_language_system">Langue du système</string>
+    <string name="app_language_unavailable">Impossible d’ouvrir les paramètres de langue sur cet appareil.</string>
+</resources>

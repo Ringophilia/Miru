@@ -9,7 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -66,14 +66,14 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
             Text(stringResource(R.string.player_private_cache_detail), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PlayerGroup(R.string.player_gestures)
             PlayerSetting(stringResource(R.string.player_double_tap), pluralStringResource(R.plurals.player_seconds, options.doubleTapSeconds, options.doubleTapSeconds)) { dialog = "seek" }
-            PlayerSetting(stringResource(R.string.player_hold), "${options.holdSpeed}x") { dialog = "hold" }
+            PlayerSetting(stringResource(R.string.player_hold), playerSpeedLabel(options.holdSpeed)) { dialog = "hold" }
             PlayerSetting(stringResource(R.string.player_drag_range), pluralStringResource(R.plurals.player_seconds, options.dragRangeSeconds, options.dragRangeSeconds)) { dialog = "drag" }
             PlayerSwitch(R.string.player_center_double_tap, options.centerDoubleTap) { value -> change { it.copy(centerDoubleTap = value) } }
             PlayerSwitch(R.string.player_brightness_gesture, options.brightnessGesture) { value -> change { it.copy(brightnessGesture = value) } }
             PlayerSwitch(R.string.player_volume_gesture, options.volumeGesture) { value -> change { it.copy(volumeGesture = value) } }
             PlayerSwitch(R.string.player_haptics, options.haptics) { value -> change { it.copy(haptics = value) } }
             PlayerGroup(R.string.player_behavior)
-            PlayerSetting(stringResource(R.string.player_default_speed), "${options.defaultSpeed}x") { dialog = "default-speed" }
+            PlayerSetting(stringResource(R.string.player_default_speed), playerSpeedLabel(options.defaultSpeed)) { dialog = "default-speed" }
             PlayerSetting(stringResource(R.string.player_default_aspect), stringResource(fitLabel(options.defaultVideoFit))) { dialog = "default-fit" }
             PlayerSetting(stringResource(R.string.player_default_decoder), stringResource(decoderLabel(options.defaultDecoder))) { dialog = "default-decoder" }
             PlayerSwitch(R.string.player_remember_progress, options.rememberProgress) { value -> change { it.copy(rememberProgress = value) } }
@@ -90,9 +90,9 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
         "cache" -> PlayerChoice(stringResource(R.string.player_cache_limit), listOf(128, 256, 512, 1024, 2048, 4096, 8192), options.cacheMb, { cacheSizeLabel(it) }, { value -> change { it.copy(cacheMb = value) }; dialog = null }, { dialog = null })
         "buffer" -> PlayerChoice(stringResource(R.string.player_prebuffer), listOf(15, 30, 60, 120, 180, 300), options.bufferSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(bufferSeconds = value) }; dialog = null }, { dialog = null })
         "seek" -> PlayerChoice(stringResource(R.string.player_double_tap), listOf(5, 10, 15, 30), options.doubleTapSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(doubleTapSeconds = value) }; dialog = null }, { dialog = null })
-        "hold" -> PlayerChoice(stringResource(R.string.player_hold), listOf(1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 2.75f, 3f), options.holdSpeed, { "${it}x" }, { value -> change { it.copy(holdSpeed = value) }; dialog = null }, { dialog = null })
+        "hold" -> PlayerChoice(stringResource(R.string.player_hold), listOf(1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 2.75f, 3f), options.holdSpeed, { playerSpeedLabel(it) }, { value -> change { it.copy(holdSpeed = value) }; dialog = null }, { dialog = null })
         "drag" -> PlayerChoice(stringResource(R.string.player_drag_range), listOf(60, 90, 120, 180, 300), options.dragRangeSeconds, { pluralStringResource(R.plurals.player_seconds, it, it) }, { value -> change { it.copy(dragRangeSeconds = value) }; dialog = null }, { dialog = null })
-        "default-speed" -> PlayerChoice(stringResource(R.string.player_default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 2f), options.defaultSpeed, { "${it}x" }, { value -> change { it.copy(defaultSpeed = value) }; dialog = null }, { dialog = null })
+        "default-speed" -> PlayerChoice(stringResource(R.string.player_default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 2f), options.defaultSpeed, { playerSpeedLabel(it) }, { value -> change { it.copy(defaultSpeed = value) }; dialog = null }, { dialog = null })
         "default-fit" -> PlayerChoice(stringResource(R.string.player_default_aspect), SuperResFit.entries.toList(), options.defaultVideoFit, { stringResource(fitLabel(it)) }, { value -> change { it.copy(defaultVideoFit = value) }; dialog = null }, { dialog = null })
         "default-decoder" -> PlayerChoice(stringResource(R.string.player_default_decoder), listOf("auto", "hardware", "software"), options.defaultDecoder, { stringResource(decoderLabel(it)) }, { value -> change { it.copy(defaultDecoder = value) }; dialog = null }, { dialog = null })
         "clear-cache", "clear-progress" -> {
@@ -115,7 +115,7 @@ fun PlayerSettingsScreen(repository: PlayerPreferencesRepository, snackbar: Snac
 }
 
 @Composable private fun PlayerGroup(label: Int) { Text(stringResource(label), Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
-@Composable private fun PlayerSetting(title: String, value: String, onClick: () -> Unit) { ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Outlined.ChevronRight, null) }, modifier = Modifier.clickable(onClick = onClick)) }
+@Composable private fun PlayerSetting(title: String, value: String, onClick: () -> Unit) { ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null) }, modifier = Modifier.clickable(onClick = onClick)) }
 @Composable private fun PlayerSwitch(label: Int, value: Boolean, onChange: (Boolean) -> Unit) {
     val title = stringResource(label)
     ListItem(content = { Text(title) }, trailingContent = { Switch(value, onChange, Modifier.semantics { contentDescription = title }) })

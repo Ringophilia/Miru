@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">リンク</string>
+    <string name="context_image_label">画像</string>
+    <string name="context_video_label">動画</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">新しいタブで開く</string>
+    <string name="context_private_tab">プライベートタブで開く</string>
+    <string name="context_copy_link">リンクのアドレスをコピー</string>
+    <string name="context_copy_text">リンクのテキストをコピー</string>
+    <string name="context_download_link">リンク先をダウンロード</string>
+    <string name="context_share_link">リンクを共有</string>
+    <string name="context_open_image">新しいタブで画像を開く</string>
+    <string name="context_download_image">画像をダウンロード</string>
+    <string name="context_copy_image">画像をコピー</string>
+    <string name="context_share_image">画像を共有</string>
+    <string name="context_play_video">Miru プレーヤーで再生</string>
+    <string name="context_download_video">動画をダウンロード</string>
+    <string name="context_copy_video">動画のアドレスをコピー</string>
+    <string name="context_preparing_image">画像を準備しています…</string>
+    <string name="context_copied">コピーしました</string>
+    <string name="context_expired">ページが変わりました。もう一度長押ししてください</string>
+    <string name="context_action_failed">現在この操作はできません</string>
+    <string name="context_image_failed">画像を読み込めません。もう一度試すか、ダウンロードしてください。</string>
+</resources>

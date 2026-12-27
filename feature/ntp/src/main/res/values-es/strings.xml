@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Buscar o introducir dirección</string>
+    <string name="ntp_incognito_title">Navegación privada</string>
+    <string name="ntp_incognito_description">La navegación privada no guarda el historial de navegación, las cookies ni los datos de formularios. Los archivos descargados permanecen en el dispositivo.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipedia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Añadir</string>
+    <string name="ntp_shortcut_add_title">Añadir acceso directo</string>
+    <string name="ntp_shortcut_edit">Editar acceso directo</string>
+    <string name="ntp_shortcut_open_new_tab">Abrir en una pestaña nueva</string>
+    <string name="ntp_shortcut_open_incognito">Abrir en pestaña privada</string>
+    <string name="ntp_shortcut_remove">Quitar</string>
+    <string name="ntp_shortcut_removed">Acceso directo eliminado</string>
+    <string name="ntp_undo">Deshacer</string>
+    <string name="ntp_shortcut_name">Nombre</string>
+    <string name="ntp_shortcut_url">Dirección</string>
+    <string name="ntp_shortcut_invalid_url">Introduce una dirección http o https válida</string>
+    <string name="ntp_cancel">Cancelar</string>
+    <string name="ntp_save">Guardar</string>
+    <string name="ntp_shortcut_save_failed">No se pudo guardar el acceso directo. Vuelve a intentarlo.</string>
+    <string name="ntp_voice_search">Búsqueda por voz</string>
+    <string name="ntp_continue_watching">Seguir viendo</string>
+    <string name="ntp_continue_watching_offline">Vídeo sin conexión</string>
+    <string name="ntp_continue_watching_remove">Quitar de Seguir viendo</string>
+    <string name="ntp_continue_watching_removed">Eliminado de Seguir viendo</string>
+</resources>

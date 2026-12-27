@@ -55,7 +55,7 @@ class PlayerHoldSpeedIntegrationTest {
             expectHoldSpeed(activity, 2f)
             touch.release()
             waitForSpeed(activity, 1.25f)
-            compose.onNodeWithText(context.getString(R.string.player_hold_feedback, 2f)).assertDoesNotExist()
+            compose.onNodeWithText(holdLabel(2f)).assertDoesNotExist()
             assertEquals(brightness, activity.window.attributes.screenBrightness, .001f)
             val advance = activity.playback.state.value.position - positionBefore
             val elapsed = SystemClock.uptimeMillis() - startedAt
@@ -83,15 +83,20 @@ class PlayerHoldSpeedIntegrationTest {
             touch.down()
             SystemClock.sleep(ViewConfiguration.getLongPressTimeout().toLong() + 150)
             assertEquals(1.25f, activity.playback.state.value.speed)
-            compose.onNodeWithText(context.getString(R.string.player_hold_feedback, 2.5f)).assertDoesNotExist()
+            compose.onNodeWithText(holdLabel(2.5f)).assertDoesNotExist()
         } finally {
             touch.cancel()
         }
     }
 
+    private fun holdLabel(speed: Float): String {
+        val digits = if (speed * 10f % 1f == 0f) "%.1f" else "%.2f"
+        return context.getString(R.string.player_hold_feedback, digits.format(context.resources.configuration.locales[0], speed))
+    }
+
     private fun expectHoldSpeed(activity: PlayerActivity, speed: Float) {
         waitForSpeed(activity, speed)
-        compose.onNodeWithText(context.getString(R.string.player_hold_feedback, speed)).assertIsDisplayed()
+        compose.onNodeWithText(holdLabel(speed)).assertIsDisplayed()
     }
 
     private fun waitForSpeed(activity: PlayerActivity, speed: Float) {

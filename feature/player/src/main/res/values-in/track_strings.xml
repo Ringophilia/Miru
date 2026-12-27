@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Subtitel dan audio</string>
+    <string name="player_audio_tracks">Trek audio</string>
+    <string name="player_no_audio_tracks">Tidak ada trek audio yang dapat dipilih</string>
+    <string name="player_track_number">Trek %1$d</string>
+    <string name="player_subtitles">Subtitel</string>
+    <string name="player_subtitle_off">Subtitel nonaktif</string>
+    <string name="player_local_subtitle">Subtitel lokal</string>
+    <string name="player_subtitle_import">Muat subtitel lokal</string>
+    <string name="player_subtitle_loading">Membaca subtitel…</string>
+    <string name="player_subtitle_loaded">Dimuat: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT, dan ASS teks biasa · Maksimal 2 MB</string>
+    <string name="player_subtitle_import_error">Subtitel tidak dapat dibaca. Pilih file SRT, VTT, atau ASS yang valid.</string>
+    <string name="player_subtitle_size">Ukuran subtitel</string>
+    <string name="player_subtitle_size_value">Ukuran subtitel %1$d sp</string>
+    <string name="player_subtitle_margin">Margin bawah subtitel</string>
+    <string name="player_subtitle_background">Opasitas latar subtitel</string>
+    <string name="player_source_resolution">Sumber %1$s · %2$d×%3$d</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">فيديو بلا إنترنت · \u2068%1$s\u2069</string>
+    <string name="download_removing">جارٍ إزالة المحتوى المحفوظ بلا إنترنت</string>
+    <string name="download_delete_offline">هل تريد حذف الفيديوهات المحفوظة بلا إنترنت؟</string>
+    <string name="download_delete_offline_detail">سيتم حذف الفيديوهات المحفوظة بلا إنترنت وسجلّات تنزيلها. يمكنك التراجع خلال 6 ثوانٍ.</string>
+    <string name="download_keep_ordinary_files">الاحتفاظ بالملفات العادية التي تم تنزيلها</string>
+    <string name="download_clear_completed_offline">سيتم حذف سجلّات التنزيلات المكتملة والفيديوهات المحفوظة بلا إنترنت. ستبقى الملفات العادية التي نزّلتها على الجهاز.</string>
+    <string name="offline_download_title">تنزيل الفيديو للمشاهدة بلا إنترنت</string>
+    <string name="offline_video_name">اسم الفيديو</string>
+    <string name="offline_quality_title">اختيار الجودة</string>
+    <string name="offline_quality_unavailable">ما من خيارات جودة متاحة للتنزيل</string>
+    <string name="offline_download_detail">يمكنك المشاهدة بلا إنترنت من «التنزيلات ← الفيديوهات». يعتمد حجم التنزيل على مدة الفيديو وجودته.</string>
+    <string name="offline_private_warning">هذا الفيديو من علامة تبويب خاصة. سيبقى الفيديو وسجلّ تنزيله على هذا الجهاز بعد إغلاق علامات التبويب الخاصة.</string>
+    <string name="offline_private_acknowledgement">أدرك أن الفيديو الذي أنزّله سيبقى على هذا الجهاز</string>
+</resources>

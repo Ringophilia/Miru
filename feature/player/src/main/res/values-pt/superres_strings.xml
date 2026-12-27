@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Qualidade ✦</string>
+    <string name="player_superres">Super-resolução</string>
+    <string name="player_superres_off">Desativada</string>
+    <string name="player_superres_auto">Automática</string>
+    <string name="player_superres_anime">Animação</string>
+    <string name="player_superres_general">Geral</string>
+    <string name="player_superres_fast">Rápido</string>
+    <string name="player_superres_balanced">Equilibrado</string>
+    <string name="player_superres_quality">Qualidade</string>
+    <string name="player_superres_tier">Nível de processamento</string>
+    <string name="player_superres_compare">Comparar com o original</string>
+    <string name="player_superres_split">Posição da divisão entre o original e o aprimorado</string>
+    <string name="player_superres_original">Original</string>
+    <string name="player_superres_enhanced">Aprimorado</string>
+    <string name="player_superres_source">Origem  %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Saída  %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU  %1$.1f ms/quadro (limite: %2$.1f ms)</string>
+    <string name="player_superres_render_time">Renderização  %1$.1f ms/quadro (medição sincronizada)</string>
+    <string name="player_superres_waiting">Aguardando o vídeo decodificado e as estatísticas de renderização…</string>
+    <string name="player_superres_failed">Super-resolução desativada: %1$s</string>
+    <string name="player_superres_reduced">Super-resolução reduzida para %1$s</string>
+    <string name="player_superres_disabled_heat">O dispositivo está quente. Super-resolução pausada</string>
+    <string name="player_superres_disabled_load">Dispositivo sobrecarregado. Super-resolução desativada para esta reprodução</string>
+    <string name="player_superres_limit">Limite estável do dispositivo: %1$s</string>
+    <string name="player_superres_benchmark">Testar desempenho do dispositivo</string>
+    <string name="player_superres_bypass_off">Exibindo o vídeo decodificado diretamente</string>
+    <string name="player_superres_bypass_native">A resolução original é próxima à de saída. O modo automático pula o processamento</string>
+    <string name="player_superres_bypass_hdr">Vídeos HDR usam saída direta</string>
+    <string name="player_superres_bypass_secure">Conteúdo protegido usa saída direta</string>
+    <string name="player_superres_bypass_speed">Velocidade acima de 1,5×. Super-resolução pausada</string>
+    <string name="player_superres_bypass_pip">Super-resolução pausada no modo picture-in-picture</string>
+    <string name="player_superres_bypass_error">A reprodução voltou a usar a saída direta</string>
+</resources>

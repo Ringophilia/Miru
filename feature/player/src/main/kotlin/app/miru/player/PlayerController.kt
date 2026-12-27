@@ -456,7 +456,9 @@ class PlayerController(
     private fun trackId(format: Format) = listOf(format.id.orEmpty(), format.language.orEmpty(), format.label.orEmpty(), format.sampleMimeType.orEmpty(), format.codecs.orEmpty(), format.channelCount, format.roleFlags).joinToString("|")
 
     private fun trackLabel(format: Format, index: Int): String {
-        val language = format.language?.takeIf { it.isNotBlank() && it != "und" }?.let { Locale.forLanguageTag(it).getDisplayName(Locale.getDefault()) }
+        val language = format.language?.takeIf { it.isNotBlank() && it != "und" }?.let {
+            Locale.forLanguageTag(it).getDisplayName(context.resources.configuration.locales[0])
+        }
         return listOfNotNull(format.label?.takeIf { it.isNotBlank() }, language?.takeIf { it.isNotBlank() })
             .distinct().joinToString(" · ").ifBlank { context.getString(R.string.player_track_number, index + 1) }
     }

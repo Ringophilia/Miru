@@ -82,7 +82,7 @@ internal fun PlayerPortraitDetails(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onSpeed) {
-                Text(stringResource(R.string.player_speed_value, state.speed.toString()))
+                Text(playerSpeedLabel(state.speed, R.string.player_speed_value))
             }
             OutlinedButton(onClick = onCycleFit) {
                 Text(stringResource(fitLabel))

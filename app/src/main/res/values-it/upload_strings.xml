@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Carica file</string>
+    <string name="upload_folder_title">Carica una cartella</string>
+    <string name="upload_folder_choose">Scegli cartella</string>
+    <string name="upload_folder_confirm_title">Consentire il caricamento di questa cartella?</string>
+    <string name="upload_folder_confirm_detail">Il sito potrà leggere i file e i nomi delle cartelle all’interno di “%1$s”.</string>
+    <string name="upload_folder_allow">Consenti caricamento</string>
+    <string name="upload_folder_unavailable">Impossibile preparare l’intera cartella. Scegline un’altra. Se il problema persiste, chiudi questa scheda e riprova in una nuova.</string>
+    <string name="upload_choose">Scegli file</string>
+    <string name="upload_photo">Scatta foto</string>
+    <string name="upload_video">Registra video</string>
+    <string name="upload_audio">Registra audio</string>
+    <string name="upload_preparing">Preparazione dei file…</string>
+    <string name="upload_waiting">In attesa della selezione di sistema…</string>
+    <string name="upload_unavailable">Impossibile aprire il selettore di file o il registratore.</string>
+    <string name="upload_permission_denied">Il sistema non ha autorizzato la registrazione.</string>
+    <string name="upload_too_many">Scegli al massimo 512 file alla volta.</string>
+    <string name="upload_busy">Prima completa o annulla la selezione dei file di sistema.</string>
+    <string name="upload_unreadable">Impossibile leggere i file selezionati o spazio esaurito. Seleziona di nuovo i file.</string>
+</resources>

@@ -1,0 +1,32 @@
+<resources>
+    <string name="toolbar_page_progress">Progreso de carga de la página</string>
+    <string name="toolbar_media">Vídeos de esta página</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="many">%d vídeos</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Recarga la página para aplicar por completo el bloqueo de anuncios</string>
+    <string name="toolbar_search_hint">Buscar o introducir dirección</string>
+    <string name="toolbar_copy_link">Copiar enlace</string>
+    <string name="toolbar_paste_and_go">Pegar e ir</string>
+    <string name="toolbar_share_link">Compartir enlace</string>
+    <string name="toolbar_link_copied">Enlace copiado</string>
+    <string name="toolbar_cancel_edit">Cancelar edición</string>
+    <string name="toolbar_clear_input">Borrar texto</string>
+    <string name="toolbar_site_info">Información del sitio</string>
+    <string name="toolbar_adblock">Bloqueo de anuncios</string>
+    <string name="toolbar_adblock_unavailable">El bloqueo de anuncios aún no está activado</string>
+    <string name="toolbar_menu">Abrir menú</string>
+    <string name="toolbar_tabs">Cambiar de pestaña</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d pestaña</item>
+        <item quantity="many">%d pestañas</item>
+        <item quantity="other">%d pestañas</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="one">%d elemento bloqueado</item>
+        <item quantity="many">%d elementos bloqueados</item>
+        <item quantity="other">%d elementos bloqueados</item>
+    </plurals>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Telusuri atau masukkan alamat</string>
+    <string name="ntp_incognito_title">Penjelajahan pribadi</string>
+    <string name="ntp_incognito_description">Mode pribadi tidak menyimpan histori penjelajahan, cookie, atau data formulir. File yang diunduh tetap ada di perangkat Anda.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipedia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Tambahkan</string>
+    <string name="ntp_shortcut_add_title">Tambahkan pintasan</string>
+    <string name="ntp_shortcut_edit">Edit pintasan</string>
+    <string name="ntp_shortcut_open_new_tab">Buka di tab baru</string>
+    <string name="ntp_shortcut_open_incognito">Buka di tab pribadi</string>
+    <string name="ntp_shortcut_remove">Hapus</string>
+    <string name="ntp_shortcut_removed">Pintasan dihapus</string>
+    <string name="ntp_undo">Urungkan</string>
+    <string name="ntp_shortcut_name">Nama</string>
+    <string name="ntp_shortcut_url">Alamat</string>
+    <string name="ntp_shortcut_invalid_url">Masukkan alamat http atau https yang valid</string>
+    <string name="ntp_cancel">Batal</string>
+    <string name="ntp_save">Simpan</string>
+    <string name="ntp_shortcut_save_failed">Pintasan tidak dapat disimpan. Coba lagi.</string>
+    <string name="ntp_voice_search">Penelusuran suara</string>
+    <string name="ntp_continue_watching">Lanjutkan menonton</string>
+    <string name="ntp_continue_watching_offline">Video offline</string>
+    <string name="ntp_continue_watching_remove">Hapus dari Lanjutkan menonton</string>
+    <string name="ntp_continue_watching_removed">Dihapus dari Lanjutkan menonton</string>
+</resources>

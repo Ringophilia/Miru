@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">確認清除</string>
+    <string name="player_settings">播放器</string>
+    <string name="player_cache_group">快取與續播</string>
+    <string name="player_cache_limit">播放快取上限</string>
+    <string name="player_prebuffer">預緩衝時長</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <string name="player_buffer_detail">緩衝設定在下次開啟影片時生效。計費網路開啟系統流量節省時，最多預緩衝 30 秒。</string>
+    <string name="player_cache_used">已用播放快取</string>
+    <string name="player_clear_progress">播放進度</string>
+    <string name="player_private_cache_detail">無痕播放不使用磁碟快取，也不讀取或儲存播放進度。</string>
+    <string name="player_gestures">播放手勢</string>
+    <string name="player_double_tap">雙擊跳轉時長</string>
+    <string name="player_hold">長按臨時倍速</string>
+    <string name="player_drag_range">橫滑整屏跳轉範圍</string>
+    <string name="player_center_double_tap">雙擊中間播放或暫停</string>
+    <string name="player_brightness_gesture">左側上下滑調亮度</string>
+    <string name="player_volume_gesture">右側上下滑調音量</string>
+    <string name="player_haptics">手勢觸覺回饋</string>
+    <string name="player_behavior">播放行為</string>
+    <string name="player_default_speed">預設倍速</string>
+    <string name="player_remember_progress">記住播放進度</string>
+    <string name="player_default_aspect">預設畫面比例</string>
+    <string name="player_default_decoder">預設解碼方式</string>
+    <string name="player_auto_pip">離開播放器時自動子母畫面</string>
+    <string name="player_clear">清除</string>
+    <string name="player_cancel">取消</string>
+    <string name="player_clear_cache_title">清除播放快取？</string>
+    <string name="player_clear_cache_detail">僅清除邊播邊存的臨時媒體，不刪除下載檔案。正在播放的影片可能會重新快取。</string>
+    <string name="player_clear_progress_title">清除全部播放進度？</string>
+    <string name="player_clear_progress_detail">下次播放將從頭開始。正在播放的影片仍會重新記錄進度。</string>
+    <string name="player_data_cleared">已清除</string>
+    <string name="player_settings_failed">操作未完成，請稍後重試。</string>
+</resources>

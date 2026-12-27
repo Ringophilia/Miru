@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Unggah file</string>
+    <string name="upload_folder_title">Unggah folder</string>
+    <string name="upload_folder_choose">Pilih folder</string>
+    <string name="upload_folder_confirm_title">Izinkan pengunggahan folder ini?</string>
+    <string name="upload_folder_confirm_detail">Situs akan dapat membaca file dan nama folder di dalam “%1$s”.</string>
+    <string name="upload_folder_allow">Izinkan unggahan</string>
+    <string name="upload_folder_unavailable">Folder ini tidak dapat disiapkan sepenuhnya. Pilih folder lain. Jika masih gagal, tutup tab ini dan coba lagi di tab baru.</string>
+    <string name="upload_choose">Pilih file</string>
+    <string name="upload_photo">Ambil foto</string>
+    <string name="upload_video">Rekam video</string>
+    <string name="upload_audio">Rekam audio</string>
+    <string name="upload_preparing">Menyiapkan file…</string>
+    <string name="upload_waiting">Menunggu pemilih file sistem…</string>
+    <string name="upload_unavailable">Pemilih file atau perekam tidak dapat dibuka.</string>
+    <string name="upload_permission_denied">Sistem tidak memberikan izin perekaman.</string>
+    <string name="upload_too_many">Pilih maksimal 512 file sekaligus.</string>
+    <string name="upload_busy">Selesaikan atau batalkan pemilihan file di sistem terlebih dahulu.</string>
+    <string name="upload_unreadable">File yang dipilih tidak dapat dibaca atau penyimpanan penuh. Pilih lagi.</string>
+</resources>

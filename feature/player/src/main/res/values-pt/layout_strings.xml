@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">Entrar em tela cheia</string>
+    <string name="player_exit_fullscreen">Sair da tela cheia</string>
+    <string name="player_playback_options">Opções de reprodução</string>
+    <string name="player_source_site">Origem: %1$s</string>
+    <string name="player_speed_value">Velocidade %1$sx</string>
+    <string name="player_brightness_control">Brilho da tela</string>
+    <string name="player_volume_control">Volume da mídia</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">Não foi possível mudar o volume. Use os botões de volume do dispositivo.</string>
+    <string name="player_options_done">Concluído</string>
+</resources>

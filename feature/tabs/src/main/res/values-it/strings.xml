@@ -1,0 +1,25 @@
+<resources>
+    <string name="tabs_new">Nuova scheda</string>
+    <string name="tabs_regular">Schede</string>
+    <string name="tabs_incognito">Private</string>
+    <string name="tabs_menu">Menu schede</string>
+    <string name="tabs_close_all">Chiudi tutte le schede</string>
+    <string name="tabs_dismiss">Torna alla navigazione</string>
+    <string name="tabs_empty">Ancora nessuna scheda</string>
+    <string name="tabs_empty_incognito">Ancora nessuna scheda privata</string>
+    <string name="tabs_close_named">Chiudi %1$s</string>
+    <string name="tabs_private_preview">Anteprima della scheda privata nascosta</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Seleziona schede</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d scheda selezionata</item>
+        <item quantity="many">%1$d schede selezionate</item>
+        <item quantity="other">%1$d schede selezionate</item>
+    </plurals>
+    <string name="tabs_select_all">Seleziona tutto</string>
+    <string name="tabs_deselect_all">Cancella selezione</string>
+    <string name="tabs_close_selected">Chiudi schede selezionate</string>
+    <string name="tabs_exit_selection">Esci dalla selezione</string>
+    <string name="tabs_move_earlier">Sposta prima</string>
+    <string name="tabs_move_later">Sposta dopo</string>
+</resources>

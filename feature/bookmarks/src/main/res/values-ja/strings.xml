@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">ブックマーク</string>
+    <string name="bookmarks_back">戻る</string>
+    <string name="bookmarks_search">ブックマークを検索</string>
+    <string name="bookmarks_clear_search">検索内容を消去</string>
+    <string name="bookmarks_empty">メニューの星をタップするとページをブックマークできます。</string>
+    <string name="bookmarks_no_results">一致するブックマークはありません</string>
+    <string name="bookmarks_more">その他の操作：%1$s</string>
+    <string name="bookmarks_open_new_tab">新しいタブで開く</string>
+    <string name="bookmarks_open_private">プライベートタブで開く</string>
+    <string name="bookmarks_edit">ブックマークを編集</string>
+    <string name="bookmarks_copy">リンクをコピー</string>
+    <string name="bookmarks_delete">削除</string>
+    <string name="bookmarks_deleted">ブックマークを削除しました</string>
+    <string name="bookmarks_undo">元に戻す</string>
+    <string name="bookmarks_name">名前</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">http または https で始まる有効な URL を入力してください</string>
+    <string name="bookmarks_cancel">キャンセル</string>
+    <string name="bookmarks_save">保存</string>
+    <string name="bookmarks_mobile_folder">モバイルのブックマーク</string>
+    <string name="bookmarks_folder">フォルダ</string>
+    <string name="bookmarks_new_folder">新しいフォルダ</string>
+    <string name="bookmarks_rename_folder">フォルダ名を変更</string>
+    <string name="bookmarks_move_folder">フォルダを移動</string>
+    <string name="bookmarks_choose_folder">フォルダを選択</string>
+    <string name="bookmarks_delete_folder">フォルダを削除</string>
+    <string name="bookmarks_delete_folder_detail">「%1$s」内のブックマークとサブフォルダは親フォルダに移動します。</string>
+    <string name="bookmarks_empty_folder">このフォルダは空です</string>
+</resources>

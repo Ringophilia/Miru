@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -29,14 +31,23 @@ internal object PlayerBufferingSpeed {
         return (deltaBytes * 1000L) / deltaMs
     }
 
-    fun formatSpeed(bytesPerSecond: Long): String? {
+    fun formatSpeed(bytesPerSecond: Long, locale: Locale = Locale.ROOT): String? {
         if (bytesPerSecond < KIB) return null
         return if (bytesPerSecond >= MIB) {
-            String.format(Locale.US, "%.1f MB/s", bytesPerSecond.toDouble() / MIB.toDouble())
+            String.format(locale, "%.1f MB/s", bytesPerSecond.toDouble() / MIB.toDouble())
         } else {
-            "${bytesPerSecond / KIB} KB/s"
+            String.format(locale, "%d KB/s", bytesPerSecond / KIB)
         }
     }
+}
+
+internal fun playbackRateNumber(speed: Float, locale: Locale): String =
+    String.format(locale, if (speed * 10f % 1f == 0f) "%.1f" else "%.2f", speed)
+
+@Composable
+internal fun playerSpeedLabel(speed: Float, label: Int = R.string.player_hold_speed_short): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(label, remember(speed, locale) { playbackRateNumber(speed, locale) })
 }
 
 @Composable
@@ -45,7 +56,8 @@ internal fun rememberBufferingSpeedLabel(
     isNetworkStream: Boolean,
 ): String? {
     var speedLabel by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(buffering, isNetworkStream) {
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(buffering, isNetworkStream, locale) {
         if (!buffering || !isNetworkStream) {
             speedLabel = null
             return@LaunchedEffect
@@ -69,7 +81,7 @@ internal fun rememberBufferingSpeedLabel(
                 deltaBytes = currentBytes - previousBytes,
                 deltaMs = currentTimeMs - previousTimeMs,
             )
-            speedLabel = PlayerBufferingSpeed.formatSpeed(bps)
+            speedLabel = PlayerBufferingSpeed.formatSpeed(bps, locale)
             previousBytes = currentBytes
             previousTimeMs = currentTimeMs
         }

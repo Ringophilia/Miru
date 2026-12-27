@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">Ссылка</string>
+    <string name="context_image_label">Изображение</string>
+    <string name="context_video_label">Видео</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">Открыть в новой вкладке</string>
+    <string name="context_private_tab">Открыть в приватной вкладке</string>
+    <string name="context_copy_link">Копировать адрес ссылки</string>
+    <string name="context_copy_text">Копировать текст ссылки</string>
+    <string name="context_download_link">Скачать по ссылке</string>
+    <string name="context_share_link">Поделиться ссылкой</string>
+    <string name="context_open_image">Открыть изображение в новой вкладке</string>
+    <string name="context_download_image">Скачать изображение</string>
+    <string name="context_copy_image">Копировать изображение</string>
+    <string name="context_share_image">Поделиться изображением</string>
+    <string name="context_play_video">Открыть в плеере Miru</string>
+    <string name="context_download_video">Скачать видео</string>
+    <string name="context_copy_video">Копировать адрес видео</string>
+    <string name="context_preparing_image">Подготовка изображения…</string>
+    <string name="context_copied">Скопировано</string>
+    <string name="context_expired">Страница изменилась. Снова нажмите и удерживайте элемент</string>
+    <string name="context_action_failed">Действие временно недоступно</string>
+    <string name="context_image_failed">Не удалось прочитать изображение. Повторите попытку или скачайте его.</string>
+</resources>

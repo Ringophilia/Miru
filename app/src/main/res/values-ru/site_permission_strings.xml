@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Воспроизводить защищённый контент</string>
+    <string name="site_protected_media_detail">Разрешите сайту воспроизводить контент с защитой DRM и при необходимости обращаться к службе лицензирования. Выбор сохранится. Его можно изменить в разрешениях сайта. Воспроизведение зависит от возможностей устройства и лицензии сайта.</string>
+    <string name="site_protected_media_private">Выбор сохранится только на время этого приватного сеанса. Сайт и служба лицензирования по-прежнему смогут определить устройство воспроизведения. Воспроизведение зависит от возможностей устройства и лицензии сайта.</string>
+    <string name="site_autoplay_title">Автовоспроизведение</string>
+    <string name="site_autoplay_allow_all">Разрешить всё</string>
+    <string name="site_autoplay_block_audible">Блокировать звук</string>
+    <string name="site_autoplay_block_all">Блокировать всё</string>
+    <string name="site_autoplay_detail">Выберите, что можно воспроизводить до нажатия кнопки воспроизведения. При изменении настройки сайт перезагрузится.</string>
+    <string name="site_permission_notifications">Уведомления</string>
+    <string name="site_notification_remember">Выбор сохранится для этого сайта. Его можно изменить в разрешениях сайта. Уведомления также должны быть разрешены в Android.</string>
+    <string name="site_notification_private_notice">Выбор сохранится только на время этого приватного сеанса. В системных уведомлениях скрыты сайт и текст сообщения. Когда все приватные вкладки закроются, уведомления исчезнут.</string>
+    <string name="site_permission_title">Разрешения сайта</string>
+    <string name="site_permission_request">Предоставить сайту эти разрешения?</string>
+    <string name="site_permission_camera">Камера</string>
+    <string name="site_permission_microphone">Микрофон</string>
+    <string name="site_permission_location">Местоположение</string>
+    <string name="site_permission_allow">Разрешить</string>
+    <string name="site_permission_block">Блокировать</string>
+    <string name="site_permission_ask">Спрашивать каждый раз</string>
+    <string name="site_permission_remember">Запомнить выбор для этого сайта</string>
+    <string name="site_permission_private_remember">Запомнить на время приватного сеанса</string>
+    <string name="site_permission_embedded">Встроено в %1$s</string>
+    <string name="site_permission_private">Разрешения в приватном режиме сохраняются только на время текущего приватного сеанса.</string>
+    <string name="site_permission_system_missing">Запрещено в Android</string>
+    <string name="site_permission_settings">Открыть системные настройки разрешений</string>
+    <string name="site_permission_reset">Сбросить разрешения этого сайта</string>
+    <string name="site_permission_reload_notice">Изменение разрешений перезагрузит открытые страницы этого сайта.</string>
+    <string name="site_permission_failed">Не удалось обновить разрешения. Повторите попытку.</string>
+    <string name="site_permission_settings_title">Требуется системное разрешение</string>
+    <string name="site_permission_settings_detail">Android не предоставил необходимые разрешения. Измените их в системных настройках Miru, вернитесь на страницу и повторите попытку.</string>
+    <string name="site_permission_change">Изменить разрешение «%1$s»</string>
+</resources>

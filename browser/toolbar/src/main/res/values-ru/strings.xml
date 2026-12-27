@@ -1,0 +1,35 @@
+<resources>
+    <string name="toolbar_page_progress">Ход загрузки страницы</string>
+    <string name="toolbar_media">Видео на этой странице</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="one">%d видео</item>
+        <item quantity="few">%d видео</item>
+        <item quantity="many">%d видео</item>
+        <item quantity="other">%d видео</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Перезагрузите страницу, чтобы полностью применить блокировку рекламы</string>
+    <string name="toolbar_search_hint">Поиск или адрес</string>
+    <string name="toolbar_copy_link">Копировать ссылку</string>
+    <string name="toolbar_paste_and_go">Вставить и перейти</string>
+    <string name="toolbar_share_link">Поделиться ссылкой</string>
+    <string name="toolbar_link_copied">Ссылка скопирована</string>
+    <string name="toolbar_cancel_edit">Отменить изменения</string>
+    <string name="toolbar_clear_input">Очистить поле</string>
+    <string name="toolbar_site_info">Сведения о сайте</string>
+    <string name="toolbar_adblock">Блокировка рекламы</string>
+    <string name="toolbar_adblock_unavailable">Блокировка рекламы ещё не включена</string>
+    <string name="toolbar_menu">Открыть меню</string>
+    <string name="toolbar_tabs">Переключить вкладку</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d вкладка</item>
+        <item quantity="few">%d вкладки</item>
+        <item quantity="many">%d вкладок</item>
+        <item quantity="other">%d вкладок</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="one">Заблокирован %d элемент</item>
+        <item quantity="few">Заблокировано %d элемента</item>
+        <item quantity="many">Заблокировано %d элементов</item>
+        <item quantity="other">Заблокировано %d элементов</item>
+    </plurals>
+</resources>

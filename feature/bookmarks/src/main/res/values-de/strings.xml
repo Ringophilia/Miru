@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Lesezeichen</string>
+    <string name="bookmarks_back">Zurück</string>
+    <string name="bookmarks_search">Lesezeichen durchsuchen</string>
+    <string name="bookmarks_clear_search">Suche löschen</string>
+    <string name="bookmarks_empty">Tippe im Menü auf den Stern, um eine Seite als Lesezeichen zu speichern.</string>
+    <string name="bookmarks_no_results">Keine passenden Lesezeichen</string>
+    <string name="bookmarks_more">Weitere Aktionen: %1$s</string>
+    <string name="bookmarks_open_new_tab">In neuem Tab öffnen</string>
+    <string name="bookmarks_open_private">In privatem Tab öffnen</string>
+    <string name="bookmarks_edit">Lesezeichen bearbeiten</string>
+    <string name="bookmarks_copy">Link kopieren</string>
+    <string name="bookmarks_delete">Löschen</string>
+    <string name="bookmarks_deleted">Lesezeichen gelöscht</string>
+    <string name="bookmarks_undo">Rückgängig</string>
+    <string name="bookmarks_name">Name</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Gib eine gültige URL mit http oder https ein</string>
+    <string name="bookmarks_cancel">Abbrechen</string>
+    <string name="bookmarks_save">Speichern</string>
+    <string name="bookmarks_mobile_folder">Mobile Lesezeichen</string>
+    <string name="bookmarks_folder">Ordner</string>
+    <string name="bookmarks_new_folder">Neuer Ordner</string>
+    <string name="bookmarks_rename_folder">Ordner umbenennen</string>
+    <string name="bookmarks_move_folder">Ordner verschieben</string>
+    <string name="bookmarks_choose_folder">Ordner auswählen</string>
+    <string name="bookmarks_delete_folder">Ordner löschen</string>
+    <string name="bookmarks_delete_folder_detail">Die Lesezeichen und Unterordner in „%1$s“ werden in den übergeordneten Ordner verschoben.</string>
+    <string name="bookmarks_empty_folder">Dieser Ordner ist leer</string>
+</resources>

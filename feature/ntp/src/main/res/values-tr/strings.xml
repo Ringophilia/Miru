@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Arayın veya adres girin</string>
+    <string name="ntp_incognito_title">Gizli gezinme</string>
+    <string name="ntp_incognito_description">Gizli modda tarama geçmişi, çerezler veya form verileri kaydedilmez. İndirilen dosyalar cihazınızda kalır.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Vikipedi</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Ekle</string>
+    <string name="ntp_shortcut_add_title">Kısayol ekle</string>
+    <string name="ntp_shortcut_edit">Kısayolu düzenle</string>
+    <string name="ntp_shortcut_open_new_tab">Yeni sekmede aç</string>
+    <string name="ntp_shortcut_open_incognito">Gizli sekmede aç</string>
+    <string name="ntp_shortcut_remove">Kaldır</string>
+    <string name="ntp_shortcut_removed">Kısayol kaldırıldı</string>
+    <string name="ntp_undo">Geri al</string>
+    <string name="ntp_shortcut_name">Ad</string>
+    <string name="ntp_shortcut_url">Adres</string>
+    <string name="ntp_shortcut_invalid_url">Geçerli bir http veya https adresi girin</string>
+    <string name="ntp_cancel">İptal</string>
+    <string name="ntp_save">Kaydet</string>
+    <string name="ntp_shortcut_save_failed">Kısayol kaydedilemedi. Tekrar deneyin.</string>
+    <string name="ntp_voice_search">Sesli arama</string>
+    <string name="ntp_continue_watching">İzlemeye devam et</string>
+    <string name="ntp_continue_watching_offline">Çevrimdışı video</string>
+    <string name="ntp_continue_watching_remove">İzlemeye devam et listesinden kaldır</string>
+    <string name="ntp_continue_watching_removed">İzlemeye devam et listesinden kaldırıldı</string>
+</resources>

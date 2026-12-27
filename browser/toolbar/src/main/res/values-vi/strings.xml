@@ -1,0 +1,26 @@
+<resources>
+    <string name="toolbar_page_progress">Tiến trình tải trang</string>
+    <string name="toolbar_media">Video trên trang này</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">%d video</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Tải lại trang này để áp dụng đầy đủ tính năng chặn quảng cáo</string>
+    <string name="toolbar_search_hint">Tìm kiếm hoặc nhập địa chỉ</string>
+    <string name="toolbar_copy_link">Sao chép liên kết</string>
+    <string name="toolbar_paste_and_go">Dán và truy cập</string>
+    <string name="toolbar_share_link">Chia sẻ liên kết</string>
+    <string name="toolbar_link_copied">Đã sao chép liên kết</string>
+    <string name="toolbar_cancel_edit">Hủy chỉnh sửa</string>
+    <string name="toolbar_clear_input">Xóa nội dung đã nhập</string>
+    <string name="toolbar_site_info">Thông tin trang web</string>
+    <string name="toolbar_adblock">Chặn quảng cáo</string>
+    <string name="toolbar_adblock_unavailable">Chưa bật tính năng chặn quảng cáo</string>
+    <string name="toolbar_menu">Mở trình đơn</string>
+    <string name="toolbar_tabs">Chuyển thẻ</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="other">%d thẻ</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">Đã chặn %d mục</item>
+    </plurals>
+</resources>

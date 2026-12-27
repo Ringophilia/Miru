@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Korumalı içeriği oynat</string>
+    <string name="site_protected_media_detail">Bu sitenin DRM korumalı içerikleri oynatmasına ve gerekirse bir lisans hizmetine bağlanmasına izin verin. Seçiminiz kaydedilir ve site izinlerinden değiştirilebilir. Oynatma, cihaz desteğine ve sitenin lisansına bağlıdır.</string>
+    <string name="site_protected_media_private">Seçiminiz yalnızca bu gizli oturumda hatırlanır. Site ve lisans hizmeti oynatma cihazını yine de tanıyabilir. Oynatma, cihaz desteğine ve sitenin lisansına bağlıdır.</string>
+    <string name="site_autoplay_title">Otomatik oynatma</string>
+    <string name="site_autoplay_allow_all">Tümüne izin ver</string>
+    <string name="site_autoplay_block_audible">Sesi engelle</string>
+    <string name="site_autoplay_block_all">Tümünü engelle</string>
+    <string name="site_autoplay_detail">Oynat düğmesine dokunmadan önce hangi içeriklerin başlayabileceğini seçin. Bu ayar değiştiğinde site yeniden yüklenir.</string>
+    <string name="site_permission_notifications">Bildirimler</string>
+    <string name="site_notification_remember">Bu site için seçiminiz kaydedilir. Seçiminizi site izinlerinden değiştirebilirsiniz. Android’in de bildirimlere izin vermesi gerekir.</string>
+    <string name="site_notification_private_notice">Seçiminiz yalnızca bu gizli oturumda hatırlanır. Sistem bildirimlerinde site ve mesaj gizlenir. Tüm gizli sekmeler kapatıldığında bu bildirimler kaldırılır.</string>
+    <string name="site_permission_title">Site izinleri</string>
+    <string name="site_permission_request">Bu siteye bu izinler verilsin mi?</string>
+    <string name="site_permission_camera">Kamera</string>
+    <string name="site_permission_microphone">Mikrofon</string>
+    <string name="site_permission_location">Konum</string>
+    <string name="site_permission_allow">İzin ver</string>
+    <string name="site_permission_block">Engelle</string>
+    <string name="site_permission_ask">Her seferinde sor</string>
+    <string name="site_permission_remember">Bu site için seçimimi hatırla</string>
+    <string name="site_permission_private_remember">Bu gizli oturum boyunca hatırla</string>
+    <string name="site_permission_embedded">Yerleştirildiği sayfa: %1$s</string>
+    <string name="site_permission_private">Gizli sekme izinleri yalnızca bu gizli oturum boyunca saklanır.</string>
+    <string name="site_permission_system_missing">Android izin vermedi</string>
+    <string name="site_permission_settings">Sistem izin ayarlarını aç</string>
+    <string name="site_permission_reset">Bu sitenin izinlerini sıfırla</string>
+    <string name="site_permission_reload_notice">İzinler değiştirildiğinde bu sitenin açık sayfaları yeniden yüklenir.</string>
+    <string name="site_permission_failed">İzinler güncellenemedi. Tekrar deneyin.</string>
+    <string name="site_permission_settings_title">Sistem izni gerekli</string>
+    <string name="site_permission_settings_detail">Android gerekli izinleri vermedi. Miru’nun sistem ayarlarından izinleri değiştirip sayfaya dönerek tekrar deneyebilirsiniz.</string>
+    <string name="site_permission_change">%1$s iznini değiştir</string>
+</resources>

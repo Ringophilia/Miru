@@ -1,0 +1,18 @@
+<resources>
+    <string name="media_title">Video in questa pagina</string>
+    <string name="media_empty">Nessun contenuto riproducibile rilevato finora</string>
+    <string name="media_number">Video %1$d</string>
+    <string name="media_play">Riproduci con Miru</string>
+    <string name="media_download">Scarica questo video</string>
+    <string name="media_copy_link">Copia link</string>
+    <string name="media_link_copied">Link copiato</string>
+    <string name="media_web_only">Riproduci il contenuto sulla pagina web</string>
+    <plurals name="media_short">
+        <item quantity="one">%1$d altro video breve</item>
+        <item quantity="many">%1$d altri video brevi</item>
+        <item quantity="other">%1$d altri video brevi</item>
+    </plurals>
+    <string name="media_hide_short">Nascondi video brevi</string>
+    <string name="media_probe_loading">Verifica della qualità video…</string>
+    <string name="media_probe_unknown">Qualità sconosciuta</string>
+</resources>

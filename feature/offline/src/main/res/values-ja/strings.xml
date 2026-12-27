@@ -1,0 +1,16 @@
+<resources>
+    <string name="offline_title">オフライン動画</string>
+    <string name="offline_video">オフライン動画</string>
+    <plurals name="offline_downloading">
+        <item quantity="other">動画 %1$d 本をダウンロード中</item>
+    </plurals>
+    <string name="offline_waiting_network">ネットワーク接続を待っています</string>
+    <string name="offline_complete">オフライン動画の準備ができました</string>
+    <string name="offline_paused">一時停止中</string>
+    <string name="offline_failed">ダウンロードに失敗しました。タップして確認</string>
+    <string name="offline_auth_required">元のページに戻ってもう一度ログインしてください</string>
+    <string name="offline_pause_all">すべて一時停止</string>
+    <string name="offline_cancel_all">すべてキャンセル</string>
+    <string name="offline_resume">再開</string>
+    <string name="offline_cancel">キャンセル</string>
+</resources>

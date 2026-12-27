@@ -1,0 +1,25 @@
+<resources>
+    <string name="tabs_new">Nueva pestaña</string>
+    <string name="tabs_regular">Pestañas</string>
+    <string name="tabs_incognito">Privadas</string>
+    <string name="tabs_menu">Menú de pestañas</string>
+    <string name="tabs_close_all">Cerrar todas las pestañas</string>
+    <string name="tabs_dismiss">Volver a la navegación</string>
+    <string name="tabs_empty">Aún no hay pestañas</string>
+    <string name="tabs_empty_incognito">Aún no hay pestañas privadas</string>
+    <string name="tabs_close_named">Cerrar %1$s</string>
+    <string name="tabs_private_preview">Vista previa privada oculta</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Seleccionar pestañas</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d pestaña seleccionada</item>
+        <item quantity="many">%1$d pestañas seleccionadas</item>
+        <item quantity="other">%1$d pestañas seleccionadas</item>
+    </plurals>
+    <string name="tabs_select_all">Seleccionar todo</string>
+    <string name="tabs_deselect_all">Borrar selección</string>
+    <string name="tabs_close_selected">Cerrar pestañas seleccionadas</string>
+    <string name="tabs_exit_selection">Salir de la selección</string>
+    <string name="tabs_move_earlier">Mover antes</string>
+    <string name="tabs_move_later">Mover después</string>
+</resources>

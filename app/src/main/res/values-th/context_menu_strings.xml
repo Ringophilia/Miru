@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">ลิงก์</string>
+    <string name="context_image_label">รูปภาพ</string>
+    <string name="context_video_label">วิดีโอ</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">เปิดในแท็บใหม่</string>
+    <string name="context_private_tab">เปิดในแท็บส่วนตัว</string>
+    <string name="context_copy_link">คัดลอกที่อยู่ลิงก์</string>
+    <string name="context_copy_text">คัดลอกข้อความลิงก์</string>
+    <string name="context_download_link">ดาวน์โหลดจากลิงก์</string>
+    <string name="context_share_link">แชร์ลิงก์</string>
+    <string name="context_open_image">เปิดรูปภาพในแท็บใหม่</string>
+    <string name="context_download_image">ดาวน์โหลดรูปภาพ</string>
+    <string name="context_copy_image">คัดลอกรูปภาพ</string>
+    <string name="context_share_image">แชร์รูปภาพ</string>
+    <string name="context_play_video">เล่นในโปรแกรมเล่น Miru</string>
+    <string name="context_download_video">ดาวน์โหลดวิดีโอ</string>
+    <string name="context_copy_video">คัดลอกที่อยู่วิดีโอ</string>
+    <string name="context_preparing_image">กำลังเตรียมรูปภาพ…</string>
+    <string name="context_copied">คัดลอกแล้ว</string>
+    <string name="context_expired">หน้าเว็บเปลี่ยนไปแล้ว โปรดแตะค้างอีกครั้ง</string>
+    <string name="context_action_failed">ขณะนี้ทำรายการนี้ไม่ได้</string>
+    <string name="context_image_failed">อ่านรูปภาพนี้ไม่ได้ โปรดลองอีกครั้งหรือดาวน์โหลดรูปภาพ</string>
+</resources>

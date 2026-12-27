@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Dấu trang</string>
+    <string name="bookmarks_back">Quay lại</string>
+    <string name="bookmarks_search">Tìm dấu trang</string>
+    <string name="bookmarks_clear_search">Xóa nội dung tìm kiếm</string>
+    <string name="bookmarks_empty">Nhấn vào ngôi sao trong trình đơn để đánh dấu trang.</string>
+    <string name="bookmarks_no_results">Không có dấu trang phù hợp</string>
+    <string name="bookmarks_more">Thao tác khác: %1$s</string>
+    <string name="bookmarks_open_new_tab">Mở trong thẻ mới</string>
+    <string name="bookmarks_open_private">Mở trong thẻ riêng tư</string>
+    <string name="bookmarks_edit">Chỉnh sửa dấu trang</string>
+    <string name="bookmarks_copy">Sao chép liên kết</string>
+    <string name="bookmarks_delete">Xóa</string>
+    <string name="bookmarks_deleted">Đã xóa dấu trang</string>
+    <string name="bookmarks_undo">Hoàn tác</string>
+    <string name="bookmarks_name">Tên</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Nhập URL http hoặc https hợp lệ</string>
+    <string name="bookmarks_cancel">Hủy</string>
+    <string name="bookmarks_save">Lưu</string>
+    <string name="bookmarks_mobile_folder">Dấu trang trên thiết bị di động</string>
+    <string name="bookmarks_folder">Thư mục</string>
+    <string name="bookmarks_new_folder">Thư mục mới</string>
+    <string name="bookmarks_rename_folder">Đổi tên thư mục</string>
+    <string name="bookmarks_move_folder">Di chuyển thư mục</string>
+    <string name="bookmarks_choose_folder">Chọn thư mục</string>
+    <string name="bookmarks_delete_folder">Xóa thư mục</string>
+    <string name="bookmarks_delete_folder_detail">Dấu trang và thư mục con trong “%1$s” sẽ được chuyển sang thư mục mẹ.</string>
+    <string name="bookmarks_empty_folder">Thư mục này trống</string>
+</resources>

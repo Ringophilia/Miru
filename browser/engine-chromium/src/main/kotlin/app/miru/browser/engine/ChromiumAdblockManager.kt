@@ -4,6 +4,7 @@ package app.miru.browser.engine
 
 import android.content.Context
 import app.miru.adblock.rust.RustAdblockEngine
+import app.miru.browser.engine.chromium.R
 import app.miru.chromium.engine.MiruChromiumRuntime
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,7 @@ internal object ChromiumRuntimeAdblockSink : RuntimeAdblockSink {
 internal class ChromiumAdblockManager(
     private val filesDir: File,
     private val defaultLocaleLanguage: String,
+    private val resolveTitle: (Int) -> String,
     private val assetReader: (String) -> String,
     private val scope: CoroutineScope,
     private val runtimeSink: RuntimeAdblockSink = ChromiumRuntimeAdblockSink,
@@ -59,72 +61,62 @@ internal class ChromiumAdblockManager(
 ) {
     constructor(context: Context, scope: CoroutineScope) : this(
         filesDir = context.applicationContext.filesDir,
-        defaultLocaleLanguage = Locale.getDefault().language,
+        defaultLocaleLanguage = context.resources.configuration.locales[0].language,
+        resolveTitle = context.applicationContext::getString,
         assetReader = { path -> context.applicationContext.assets.open(path).bufferedReader().use { it.readText() } },
         scope = scope,
     )
 
     private data class CatalogEntry(
         val id: String,
-        val titleZh: String,
-        val titleEn: String,
+        val titleRes: Int,
         val assetPath: String,
         val url: String,
         val chineseOnly: Boolean = false,
-    ) {
-        fun localizedTitle(zh: Boolean): String = if (zh) titleZh else titleEn
-    }
+    )
 
     private val httpClient by lazy { httpClient ?: defaultHttpClient() }
-    private val isZhLocale = defaultLocaleLanguage.startsWith("zh", ignoreCase = true)
 
     private val catalog = listOf(
         CatalogEntry(
             id = "miru-core",
-            titleZh = "EasyList（通用广告拦截）",
-            titleEn = "EasyList (General ads)",
+            titleRes = R.string.filter_core,
             assetPath = "adblock/default-core.txt",
             url = "https://easylist.to/easylist/easylist.txt",
         ),
         CatalogEntry(
             id = "miru-privacy",
-            titleZh = "EasyPrivacy（隐私跟踪拦截）",
-            titleEn = "EasyPrivacy (Privacy & trackers)",
+            titleRes = R.string.filter_privacy,
             assetPath = "adblock/default-privacy.txt",
             url = "https://easylist.to/easylist/easyprivacy.txt",
         ),
         CatalogEntry(
             id = "miru-hosts",
-            titleZh = "Peter Lowe 广告与追踪列表",
-            titleEn = "Peter Lowe's Ad & Tracking List",
+            titleRes = R.string.filter_hosts,
             assetPath = "adblock/default-hosts.txt",
             url = "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0",
         ),
         CatalogEntry(
             id = "miru-mobile",
-            titleZh = "AdGuard 移动端广告规则",
-            titleEn = "AdGuard Mobile Ads",
+            titleRes = R.string.filter_mobile,
             assetPath = "",
             url = "https://filters.adtidy.org/android/filters/11_optimized.txt",
         ),
         CatalogEntry(
             id = "miru-trackers",
-            titleZh = "HaGeZi 综合追踪与广告规则",
-            titleEn = "HaGeZi Multi Light (Trackers & SDKs)",
+            titleRes = R.string.filter_trackers,
             assetPath = "",
             url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt",
         ),
         CatalogEntry(
             id = "miru-annoyances",
-            titleZh = "AdGuard 弹窗与 Cookie 提示拦截",
-            titleEn = "AdGuard Annoyances (Cookies & popups)",
+            titleRes = R.string.filter_annoyances,
             assetPath = "",
             url = "https://filters.adtidy.org/android/filters/14_optimized.txt",
         ),
         CatalogEntry(
             id = "miru-cn",
-            titleZh = "中文区域规则（EasyList China）",
-            titleEn = "EasyList China (Chinese sites)",
+            titleRes = R.string.filter_cn,
             assetPath = "adblock/default-china.txt",
             url = "https://easylist-downloads.adblockplus.org/easylistchina.txt",
             chineseOnly = true,
@@ -543,7 +535,7 @@ internal class ChromiumAdblockManager(
             val lists = catalog.map { entry ->
                 AdblockFilterList(
                     id = entry.id,
-                    title = entry.localizedTitle(isZhLocale),
+                    title = resolveTitle(entry.titleRes),
                     url = entry.url,
                     enabled = entry.id in enabledListIds,
                     ruleCount = listRuleCounts[entry.id] ?: 0,

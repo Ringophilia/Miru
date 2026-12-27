@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Video ngoại tuyến · %1$s</string>
+    <string name="download_removing">Đang xóa nội dung ngoại tuyến</string>
+    <string name="download_delete_offline">Xóa video ngoại tuyến?</string>
+    <string name="download_delete_offline_detail">Video ngoại tuyến và lịch sử tải xuống tương ứng sẽ bị xóa. Bạn có 6 giây để hoàn tác.</string>
+    <string name="download_keep_ordinary_files">Giữ lại các tệp tải xuống thông thường</string>
+    <string name="download_clear_completed_offline">Lịch sử tải xuống đã hoàn tất và video ngoại tuyến sẽ bị xóa. Các tệp tải xuống thông thường vẫn còn trên thiết bị.</string>
+    <string name="offline_download_title">Tải video xuống để xem ngoại tuyến</string>
+    <string name="offline_video_name">Tên video</string>
+    <string name="offline_quality_title">Chọn chất lượng</string>
+    <string name="offline_quality_unavailable">Không có mức chất lượng nào để tải xuống</string>
+    <string name="offline_download_detail">Phát khi không có mạng từ mục Tệp tải xuống → Video. Dung lượng tải xuống tùy thuộc vào độ dài và chất lượng video.</string>
+    <string name="offline_private_warning">Video này đến từ thẻ riêng tư. Video ngoại tuyến và lịch sử tải xuống vẫn còn trên thiết bị sau khi bạn đóng các thẻ riêng tư.</string>
+    <string name="offline_private_acknowledgement">Tôi hiểu rằng video ngoại tuyến này vẫn được lưu trên thiết bị</string>
+</resources>

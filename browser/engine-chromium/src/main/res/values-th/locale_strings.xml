@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">แตะองค์ประกอบเพื่อบล็อก</string>
+    <string name="picker_cancel">ยกเลิก</string>
+    <string name="picker_block">บล็อก</string>
+    <string name="filter_core">EasyList (โฆษณาทั่วไป)</string>
+    <string name="filter_privacy">EasyPrivacy (ความเป็นส่วนตัวและตัวติดตาม)</string>
+    <string name="filter_hosts">รายการโฆษณาและตัวติดตามของ Peter Lowe</string>
+    <string name="filter_mobile">AdGuard (โฆษณาบนมือถือ)</string>
+    <string name="filter_trackers">HaGeZi Multi Light (ตัวติดตามและ SDK)</string>
+    <string name="filter_annoyances">AdGuard (คุกกี้และป๊อปอัป)</string>
+    <string name="filter_cn">EasyList China (เว็บไซต์ภาษาจีน)</string>
+</resources>

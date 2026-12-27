@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.browser
 
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.miru.browser.engine.BrowserEngineViews
 import java.io.Closeable
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -20,7 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Real Gecko window.open requests, production Snackbar/permission switch and native child tabs. */
+/** Real window.open requests, production Snackbar/permission switch and native child tabs. */
 @RunWith(AndroidJUnit4::class)
 class PopupWindowsIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -44,6 +50,59 @@ class PopupWindowsIntegrationTest {
         assertTrue(child.url.startsWith(origin.url))
         assertTrue(origin.children.get() > 0)
         return child.id
+    }
+
+    private fun tapCenter() {
+        val bounds = compose.runOnIdle {
+            assertTrue(compose.activity.hasWindowFocus())
+            val view = checkNotNull(BrowserEngineViews.findIn(compose.activity.window.decorView)).asView()
+            Rect().also { assertTrue(view.getGlobalVisibleRect(it)) }
+        }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, bounds.exactCenterX(), bounds.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+    }
+
+    @Test fun tappingContentCannotOpenAnUnrelatedWindowOrHijackThePage() = fixture { origin ->
+        val id = compose.runOnIdle { browser.newTab(origin.url + "/popup") }
+        for (path in listOf("/popup", "/redirect")) {
+            if (path == "/redirect") compose.runOnIdle { browser.navigate(origin.url + path) }
+            awaitTitle(id, "Ready $path")
+            tapCenter()
+            compose.waitUntil(8000) { browser.prompts.blockedPopup.value?.tabId == id }
+            assertEquals(id, browser.state.value.selectedTabId)
+            assertEquals(origin.url + path, browser.state.value.selectedTab?.url)
+            assertEquals(0, origin.children.get())
+            compose.runOnIdle { browser.prompts.dismissPopup(browser.prompts.blockedPopup.value!!.token) }
+        }
+    }
+
+    @Test fun crossSiteLinkStillOpensTheRequestedDestination() = fixture { origin ->
+        val source = compose.runOnIdle { browser.newTab(origin.url + "/link") }
+        awaitTitle(source, "Ready /link")
+        tapCenter()
+        compose.waitUntil(10000) { browser.state.value.selectedTab?.title == "Popup child" }
+        assertEquals(origin.child, browser.state.value.selectedTab?.url)
+        assertEquals(1, origin.children.get())
+        assertNull(browser.prompts.blockedPopup.value)
+    }
+
+    @Test fun deliberateButtonAndSearchFormCanOpenAnotherSite() = fixture { origin ->
+        val source = compose.runOnIdle { browser.newTab(origin.url + "/button") }
+        for (path in listOf("/button", "/search")) {
+            if (path == "/search") compose.runOnIdle { browser.navigate(origin.url + path) }
+            awaitTitle(source, "Ready $path")
+            tapCenter()
+            compose.waitUntil(10_000) { browser.state.value.selectedTab?.title == "Popup child" }
+            val child = checkNotNull(browser.state.value.selectedTab)
+            assertEquals(origin.child + if (path == "/search") "?q=test" else "", child.url)
+            assertNull(browser.prompts.blockedPopup.value)
+            compose.runOnIdle { browser.closeTab(child.id); browser.selectTab(source) }
+        }
     }
 
     @Test fun blockedPopupTimesOutThenAlwaysAllowOpensTheRealChildAndSiteSwitchCanRevokeIt() = fixture { origin ->
@@ -112,6 +171,12 @@ class PopupWindowsIntegrationTest {
     }
 
     private fun fixture(block: (PopupOrigin) -> Unit) {
+        val skip = label(R.string.intro_skip)
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithContentDescription(label(app.miru.toolbar.R.string.toolbar_tabs)).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (compose.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText(skip).performClick()
         compose.waitUntil(30000) { browser.state.value.ready }
         assertTrue("Controlled device must have no pre-existing private tabs", browser.state.value.tabs.none { it.isPrivate })
         val tabs = BrowserTabFixture()
@@ -136,6 +201,7 @@ class PopupWindowsIntegrationTest {
 private class PopupOrigin : Closeable {
     private val server = ServerSocket(0, 12, InetAddress.getByName("127.0.0.1"))
     val url get() = "http://127.0.0.1:${server.localPort}"
+    val child get() = "http://localhost:${server.localPort}/child"
     val children = AtomicInteger()
     private val running = AtomicBoolean(true)
     init { thread(isDaemon = true) { while (running.get()) {
@@ -144,7 +210,19 @@ private class PopupOrigin : Closeable {
             it.soTimeout = 5000
             val reader = it.getInputStream().bufferedReader(); val path = reader.readLine().split(' ')[1]
             while(reader.readLine().isNotEmpty()) { }
-            val body = when(path) {
+            val body = when(path.substringBefore('?')) {
+                "/popup", "/redirect", "/link", "/button", "/search" -> {
+                    val action = when (path) {
+                        "/popup" -> """<div onclick="window.open('$child','_blank')">Play</div>"""
+                        "/redirect" -> """<div onclick="location.href='$child'">Play</div>"""
+                        "/button" -> """<button onclick="window.open('$child','_blank')">Sign in</button>"""
+                        "/search" -> """<form target="_blank" rel="opener" action="$child">
+                            <input type="hidden" name="q" value="test"><button>Search</button></form>"""
+                        else -> """<a href="$child" target="_blank" rel="opener">Read</a>"""
+                    }
+                    """<style>div,a,button{position:fixed;inset:0;width:100%;height:100%}</style>$action
+                       <script>onload=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.title='Ready $path'))</script>"""
+                }
                 "/source" -> "<title>Popup source</title><script>setTimeout(()=>{const w=window.open('/child','_blank');document.title=w?'Popup opened':'Popup denied';},800)</script><h1>Source</h1>"
                 "/child" -> { children.incrementAndGet(); "<title>Popup child</title><h1>Opened child window</h1>" }
                 else -> "<title>Popup quiet</title><h1>No popup here</h1>"

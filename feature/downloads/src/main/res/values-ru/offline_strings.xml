@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Офлайн-видео · %1$s</string>
+    <string name="download_removing">Удаление офлайн-контента</string>
+    <string name="download_delete_offline">Удалить офлайн-видео?</string>
+    <string name="download_delete_offline_detail">Офлайн-видео и записи о загрузках будут удалены. Действие можно отменить в течение 6 секунд.</string>
+    <string name="download_keep_ordinary_files">Сохранить обычные загруженные файлы</string>
+    <string name="download_clear_completed_offline">Записи о завершённых загрузках и офлайн-видео будут удалены. Обычные загруженные файлы останутся на устройстве.</string>
+    <string name="offline_download_title">Скачать для просмотра офлайн</string>
+    <string name="offline_video_name">Название видео</string>
+    <string name="offline_quality_title">Выберите качество</string>
+    <string name="offline_quality_unavailable">Нет доступных вариантов качества для загрузки</string>
+    <string name="offline_download_detail">Смотрите без подключения к сети в разделе «Загрузки → Видео». Размер файла зависит от длительности и качества видео.</string>
+    <string name="offline_private_warning">Это видео из приватной вкладки. Офлайн-видео и запись о его загрузке останутся на устройстве после закрытия приватных вкладок.</string>
+    <string name="offline_private_acknowledgement">Я понимаю, что скачанное видео останется на устройстве</string>
+</resources>

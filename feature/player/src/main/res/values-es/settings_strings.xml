@@ -1,0 +1,39 @@
+<resources>
+    <string name="player_confirm_clear">Borrar ahora</string>
+    <string name="player_settings">Reproductor</string>
+    <string name="player_cache_group">Caché y reanudación</string>
+    <string name="player_cache_limit">Límite de la caché de reproducción</string>
+    <string name="player_prebuffer">Duración de la carga previa</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="player_buffer_detail">Los ajustes del búfer se aplicarán al abrir el próximo vídeo. En redes de uso medido con el ahorro de datos del sistema activado, la carga previa se limita a 30 segundos.</string>
+    <string name="player_cache_used">Caché de reproducción utilizada</string>
+    <string name="player_clear_progress">Progreso de reproducción</string>
+    <string name="player_private_cache_detail">La reproducción privada no usa la caché del disco ni lee o guarda el progreso de reproducción.</string>
+    <string name="player_gestures">Gestos de reproducción</string>
+    <string name="player_double_tap">Duración del salto con doble toque</string>
+    <string name="player_hold">Velocidad al mantener pulsado</string>
+    <string name="player_drag_range">Salto al deslizar el dedo de borde a borde</string>
+    <string name="player_center_double_tap">Toca dos veces el centro para reproducir o pausar</string>
+    <string name="player_brightness_gesture">Desliza el dedo en el lado izquierdo para ajustar el brillo</string>
+    <string name="player_volume_gesture">Desliza el dedo en el lado derecho para ajustar el volumen</string>
+    <string name="player_haptics">Vibración al hacer gestos</string>
+    <string name="player_behavior">Comportamiento de la reproducción</string>
+    <string name="player_default_speed">Velocidad de reproducción predeterminada</string>
+    <string name="player_remember_progress">Recordar posición de reproducción</string>
+    <string name="player_default_aspect">Relación de aspecto predeterminada</string>
+    <string name="player_default_decoder">Decodificador predeterminado</string>
+    <string name="player_auto_pip">Activar imagen en imagen automáticamente</string>
+    <string name="player_clear">Borrar</string>
+    <string name="player_cancel">Cancelar</string>
+    <string name="player_clear_cache_title">¿Borrar la caché de reproducción?</string>
+    <string name="player_clear_cache_detail">Solo se borrará el contenido temporal de las reproducciones en línea. Las descargas se conservarán. Los vídeos en reproducción pueden volver a almacenarse en caché.</string>
+    <string name="player_clear_progress_title">¿Borrar todo el progreso de reproducción?</string>
+    <string name="player_clear_progress_detail">Los vídeos se reproducirán desde el principio. Se seguirá guardando el progreso de los vídeos en reproducción.</string>
+    <string name="player_data_cleared">Datos borrados</string>
+    <string name="player_settings_failed">No se pudo completar la operación. Vuelve a intentarlo más tarde.</string>
+</resources>

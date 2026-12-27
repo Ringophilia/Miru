@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_web_hold">Web videolarını hızlandırmak için basılı tut</string>
+    <string name="player_auto_takeover">Oynatılan web videolarını otomatik olarak Miru’da aç</string>
+</resources>

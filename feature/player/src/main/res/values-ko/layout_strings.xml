@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">전체 화면으로 전환</string>
+    <string name="player_exit_fullscreen">전체 화면 종료</string>
+    <string name="player_playback_options">재생 옵션</string>
+    <string name="player_source_site">출처: %1$s</string>
+    <string name="player_speed_value">속도 %1$s배</string>
+    <string name="player_brightness_control">화면 밝기</string>
+    <string name="player_volume_control">미디어 음량</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">음량을 변경할 수 없습니다. 기기의 음량 버튼을 사용하세요.</string>
+    <string name="player_options_done">완료</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="tabs_new">Nouvel onglet</string>
+    <string name="tabs_regular">Onglets</string>
+    <string name="tabs_incognito">Privés</string>
+    <string name="tabs_menu">Menu des onglets</string>
+    <string name="tabs_close_all">Fermer tous les onglets</string>
+    <string name="tabs_dismiss">Reprendre la navigation</string>
+    <string name="tabs_empty">Aucun onglet pour le moment</string>
+    <string name="tabs_empty_incognito">Aucun onglet privé pour le moment</string>
+    <string name="tabs_close_named">Fermer %1$s</string>
+    <string name="tabs_private_preview">Aperçu de l’onglet privé masqué</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Sélectionner des onglets</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d onglet sélectionné</item>
+        <item quantity="many">%1$d onglets sélectionnés</item>
+        <item quantity="other">%1$d onglets sélectionnés</item>
+    </plurals>
+    <string name="tabs_select_all">Tout sélectionner</string>
+    <string name="tabs_deselect_all">Effacer la sélection</string>
+    <string name="tabs_close_selected">Fermer les onglets sélectionnés</string>
+    <string name="tabs_exit_selection">Quitter la sélection</string>
+    <string name="tabs_move_earlier">Déplacer avant</string>
+    <string name="tabs_move_later">Déplacer après</string>
+</resources>

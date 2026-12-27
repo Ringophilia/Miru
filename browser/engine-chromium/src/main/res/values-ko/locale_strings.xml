@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">차단할 요소를 탭하세요</string>
+    <string name="picker_cancel">취소</string>
+    <string name="picker_block">차단</string>
+    <string name="filter_core">EasyList(일반 광고)</string>
+    <string name="filter_privacy">EasyPrivacy(개인정보 및 추적기)</string>
+    <string name="filter_hosts">Peter Lowe 광고 및 추적기 목록</string>
+    <string name="filter_mobile">AdGuard 모바일 광고</string>
+    <string name="filter_trackers">HaGeZi Multi Light(추적기 및 SDK)</string>
+    <string name="filter_annoyances">AdGuard 방해 요소(쿠키 및 팝업)</string>
+    <string name="filter_cn">EasyList China(중국어 사이트)</string>
+</resources>

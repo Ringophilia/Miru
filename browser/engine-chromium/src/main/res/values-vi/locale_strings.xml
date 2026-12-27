@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Nhấn vào một phần tử để chặn</string>
+    <string name="picker_cancel">Hủy</string>
+    <string name="picker_block">Chặn</string>
+    <string name="filter_core">EasyList (Quảng cáo chung)</string>
+    <string name="filter_privacy">EasyPrivacy (Quyền riêng tư và trình theo dõi)</string>
+    <string name="filter_hosts">Danh sách quảng cáo và trình theo dõi của Peter Lowe</string>
+    <string name="filter_mobile">AdGuard (Quảng cáo trên thiết bị di động)</string>
+    <string name="filter_trackers">HaGeZi Multi Light (Trình theo dõi và SDK)</string>
+    <string name="filter_annoyances">AdGuard (Cookie và cửa sổ bật lên)</string>
+    <string name="filter_cn">EasyList China (Trang web tiếng Trung)</string>
+</resources>

@@ -45,14 +45,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.miru.design.SiteIcon
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -74,13 +77,13 @@ data class ContinueWatchingItem(
         get() = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0.02f, 0.99f) else 0f
 }
 
-internal fun formatContinueTime(ms: Long): String {
+internal fun formatContinueTime(ms: Long, locale: Locale = Locale.ROOT): String {
     val totalSeconds = (ms / 1_000L).coerceAtLeast(0L)
     val hours = totalSeconds / 3_600L
     val minutes = (totalSeconds % 3_600L) / 60L
     val seconds = totalSeconds % 60L
-    return if (hours > 0L) "%d:%02d:%02d".format(hours, minutes, seconds)
-    else "%d:%02d".format(minutes, seconds)
+    return if (hours > 0L) "%d:%02d:%02d".format(locale, hours, minutes, seconds)
+    else "%d:%02d".format(locale, minutes, seconds)
 }
 
 @Composable
@@ -182,9 +185,10 @@ private fun ContinueWatchingCard(
                             modifier = Modifier.size(20.dp),
                         )
                     }
+                    val locale = LocalConfiguration.current.locales[0]
                     Text(
-                        text = "${formatContinueTime(item.positionMs)} / ${formatContinueTime(item.durationMs)}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        text = "${formatContinueTime(item.positionMs, locale)} / ${formatContinueTime(item.durationMs, locale)}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr),
                         color = Color.White,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)

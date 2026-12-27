@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">証明書を表示</string>
+    <string name="certificate_title">ウェブサイトの証明書</string>
+    <string name="certificate_unavailable">このページの証明書はありません</string>
+    <string name="certificate_unverified">この接続は検証されていません</string>
+    <string name="certificate_domain">ウェブサイト</string>
+    <string name="certificate_subject">発行先</string>
+    <string name="certificate_issuer">発行者</string>
+    <string name="certificate_from">有効期間の開始日</string>
+    <string name="certificate_until">有効期限</string>
+    <string name="certificate_serial">シリアル番号</string>
+    <string name="certificate_sha256">SHA-256 フィンガープリント</string>
+</resources>

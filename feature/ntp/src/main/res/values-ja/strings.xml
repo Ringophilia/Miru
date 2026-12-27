@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">検索またはアドレスを入力</string>
+    <string name="ntp_incognito_title">プライベートブラウジング</string>
+    <string name="ntp_incognito_description">プライベートブラウジングでは閲覧履歴、Cookie、フォームデータは保存されません。ダウンロードしたファイルは端末に残ります。</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">ウィキペディア</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">追加</string>
+    <string name="ntp_shortcut_add_title">ショートカットを追加</string>
+    <string name="ntp_shortcut_edit">ショートカットを編集</string>
+    <string name="ntp_shortcut_open_new_tab">新しいタブで開く</string>
+    <string name="ntp_shortcut_open_incognito">プライベートタブで開く</string>
+    <string name="ntp_shortcut_remove">削除</string>
+    <string name="ntp_shortcut_removed">ショートカットを削除しました</string>
+    <string name="ntp_undo">元に戻す</string>
+    <string name="ntp_shortcut_name">名前</string>
+    <string name="ntp_shortcut_url">アドレス</string>
+    <string name="ntp_shortcut_invalid_url">http または https で始まる有効なアドレスを入力してください</string>
+    <string name="ntp_cancel">キャンセル</string>
+    <string name="ntp_save">保存</string>
+    <string name="ntp_shortcut_save_failed">ショートカットを保存できませんでした。もう一度お試しください。</string>
+    <string name="ntp_voice_search">音声検索</string>
+    <string name="ntp_continue_watching">続きを見る</string>
+    <string name="ntp_continue_watching_offline">オフライン動画</string>
+    <string name="ntp_continue_watching_remove">［続きを見る］から削除</string>
+    <string name="ntp_continue_watching_removed">［続きを見る］から削除しました</string>
+</resources>

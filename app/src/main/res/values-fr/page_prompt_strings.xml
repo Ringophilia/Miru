@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">Message de la page</string>
+    <string name="page_prompt_unknown_origin">Source indisponible</string>
+    <string name="page_prompt_embedded">Page actuelle : %1$s</string>
+    <string name="page_prompt_confirm">OK</string>
+    <string name="page_prompt_cancel">Annuler</string>
+    <string name="page_prompt_input">Votre réponse</string>
+    <string name="page_prompt_stop_dialogs">Empêcher cette page d’afficher d’autres boîtes de dialogue</string>
+    <string name="page_prompt_leave_title">Quitter cette page ?</string>
+    <string name="page_prompt_leave_detail">Les modifications non enregistrées risquent d’être perdues.</string>
+    <string name="page_prompt_leave">Quitter</string>
+    <string name="page_prompt_stay">Rester sur la page</string>
+    <string name="page_prompt_repost_title">Renvoyer ce formulaire ?</string>
+    <string name="page_prompt_repost_detail">Les données envoyées précédemment seront renvoyées.</string>
+    <string name="page_prompt_resubmit">Renvoyer</string>
+    <string name="page_prompt_auth_title">Authentification sur le site</string>
+    <string name="page_prompt_proxy_title">Authentification auprès du proxy</string>
+    <string name="page_prompt_username">Nom d’utilisateur</string>
+    <string name="page_prompt_password">Mot de passe</string>
+    <string name="page_prompt_auth_failed">Échec de l’authentification. Vérifiez votre nom d’utilisateur et votre mot de passe.</string>
+    <string name="page_prompt_auth_unencrypted">Cette connexion n’est pas chiffrée.</string>
+    <string name="page_prompt_auth_cross_origin">La demande d’authentification provient d’une ressource intégrée.</string>
+</resources>

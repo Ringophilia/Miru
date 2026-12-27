@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Idioma de la aplicación</string>
+    <string name="app_language_system">Predeterminado del sistema</string>
+    <string name="app_language_unavailable">No se pueden abrir los ajustes de idioma en este dispositivo.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">إشعارات المواقع الإلكترونية</string>
+    <string name="web_notification_private_title">إشعار من موقع في وضع التصفّح الخاص</string>
+    <string name="web_notification_private_text">انقر للعودة إلى التصفّح الخاص</string>
+</resources>

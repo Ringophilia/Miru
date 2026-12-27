@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Subir archivos</string>
+    <string name="upload_folder_title">Subir una carpeta</string>
+    <string name="upload_folder_choose">Elegir carpeta</string>
+    <string name="upload_folder_confirm_title">¿Permitir que se suba esta carpeta?</string>
+    <string name="upload_folder_confirm_detail">El sitio podrá leer los archivos y los nombres de las carpetas que hay en «%1$s».</string>
+    <string name="upload_folder_allow">Permitir subida</string>
+    <string name="upload_folder_unavailable">No se pudo preparar toda la carpeta. Elige otra. Si el problema persiste, cierra esta pestaña y vuelve a intentarlo en una nueva.</string>
+    <string name="upload_choose">Elegir archivos</string>
+    <string name="upload_photo">Hacer foto</string>
+    <string name="upload_video">Grabar vídeo</string>
+    <string name="upload_audio">Grabar audio</string>
+    <string name="upload_preparing">Preparando archivos…</string>
+    <string name="upload_waiting">Esperando al selector del sistema…</string>
+    <string name="upload_unavailable">No se pudo abrir el selector de archivos o la grabadora.</string>
+    <string name="upload_permission_denied">El sistema no ha concedido permiso para grabar.</string>
+    <string name="upload_too_many">Elige un máximo de 512 archivos a la vez.</string>
+    <string name="upload_busy">Primero termina o cancela la selección de archivos del sistema.</string>
+    <string name="upload_unreadable">No se pudieron leer los archivos seleccionados o no queda espacio. Vuelve a elegirlos.</string>
+</resources>

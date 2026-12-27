@@ -35,5 +35,6 @@ class AdblockStatsFormatterTest {
         assertEquals("400 KB", AdblockStatsFormatter.formatEstimatedSaved(10L))
         assertEquals("3.9 MB", AdblockStatsFormatter.formatEstimatedSaved(100L))
         assertEquals("1.1 GB", AdblockStatsFormatter.formatEstimatedSaved(30_000L))
+        assertEquals("3,9 MB", AdblockStatsFormatter.formatEstimatedSaved(100L, java.util.Locale.GERMANY))
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -105,10 +106,11 @@ internal fun SuperResQualityPanel(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_options_done)) }
         },
     ) {
+        val locale = LocalConfiguration.current.locales[0]
         val details = listOfNotNull(
             state.format.codec.ifBlank { "—" },
-            state.format.bitrate.takeIf { it > 0 }?.let { "%.1f Mbps".format(it / 1_000_000f) },
-            state.format.frameRate.takeIf { it > 0 }?.let { "%.3f fps".format(it) },
+            state.format.bitrate.takeIf { it > 0 }?.let { "%.1f Mbps".format(locale, it / 1_000_000f) },
+            state.format.frameRate.takeIf { it > 0 }?.let { "%.3f fps".format(locale, it) },
         ).joinToString(" · ")
         Text(stringResource(R.string.player_superres_source, state.width, state.height, details), style = MaterialTheme.typography.bodyMedium, color = Color(0xE6FFFFFF))
         Text(

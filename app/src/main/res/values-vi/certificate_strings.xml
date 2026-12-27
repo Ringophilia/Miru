@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">Xem chứng chỉ</string>
+    <string name="certificate_title">Chứng chỉ trang web</string>
+    <string name="certificate_unavailable">Trang này không có chứng chỉ</string>
+    <string name="certificate_unverified">Kết nối này chưa được xác minh</string>
+    <string name="certificate_domain">Trang web</string>
+    <string name="certificate_subject">Cấp cho</string>
+    <string name="certificate_issuer">Cấp bởi</string>
+    <string name="certificate_from">Có hiệu lực từ</string>
+    <string name="certificate_until">Có hiệu lực đến</string>
+    <string name="certificate_serial">Số sê-ri</string>
+    <string name="certificate_sha256">Vân tay SHA-256</string>
+</resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">บุ๊กมาร์ก</string>
+    <string name="bookmarks_back">ย้อนกลับ</string>
+    <string name="bookmarks_search">ค้นหาบุ๊กมาร์ก</string>
+    <string name="bookmarks_clear_search">ล้างการค้นหา</string>
+    <string name="bookmarks_empty">แตะรูปดาวในเมนูเพื่อบุ๊กมาร์กหน้าเว็บ</string>
+    <string name="bookmarks_no_results">ไม่มีบุ๊กมาร์กที่ตรงกัน</string>
+    <string name="bookmarks_more">การดำเนินการเพิ่มเติม: %1$s</string>
+    <string name="bookmarks_open_new_tab">เปิดในแท็บใหม่</string>
+    <string name="bookmarks_open_private">เปิดในแท็บส่วนตัว</string>
+    <string name="bookmarks_edit">แก้ไขบุ๊กมาร์ก</string>
+    <string name="bookmarks_copy">คัดลอกลิงก์</string>
+    <string name="bookmarks_delete">ลบ</string>
+    <string name="bookmarks_deleted">ลบบุ๊กมาร์กแล้ว</string>
+    <string name="bookmarks_undo">เลิกทำ</string>
+    <string name="bookmarks_name">ชื่อ</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">ป้อน URL ที่ถูกต้องซึ่งขึ้นต้นด้วย http หรือ https</string>
+    <string name="bookmarks_cancel">ยกเลิก</string>
+    <string name="bookmarks_save">บันทึก</string>
+    <string name="bookmarks_mobile_folder">บุ๊กมาร์กในอุปกรณ์เคลื่อนที่</string>
+    <string name="bookmarks_folder">โฟลเดอร์</string>
+    <string name="bookmarks_new_folder">โฟลเดอร์ใหม่</string>
+    <string name="bookmarks_rename_folder">เปลี่ยนชื่อโฟลเดอร์</string>
+    <string name="bookmarks_move_folder">ย้ายโฟลเดอร์</string>
+    <string name="bookmarks_choose_folder">เลือกโฟลเดอร์</string>
+    <string name="bookmarks_delete_folder">ลบโฟลเดอร์</string>
+    <string name="bookmarks_delete_folder_detail">บุ๊กมาร์กและโฟลเดอร์ย่อยใน “%1$s” จะถูกย้ายไปยังโฟลเดอร์หลัก</string>
+    <string name="bookmarks_empty_folder">โฟลเดอร์นี้ว่างเปล่า</string>
+</resources>

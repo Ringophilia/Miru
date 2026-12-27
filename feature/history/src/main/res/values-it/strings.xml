@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Cronologia</string>
+    <string name="history_back">Indietro</string>
+    <string name="history_search">Cerca nella cronologia</string>
+    <string name="history_clear_search">Cancella ricerca</string>
+    <string name="history_empty">Le pagine che visiti appaiono qui. Le schede private non lasciano traccia nella cronologia.</string>
+    <string name="history_no_results">Nessun risultato nella cronologia</string>
+    <string name="history_today">Oggi</string>
+    <string name="history_yesterday">Ieri</string>
+    <string name="history_clear">Cancella cronologia…</string>
+    <string name="history_clear_title">Cancella cronologia</string>
+    <string name="history_range_hour">Ultima ora</string>
+    <string name="history_range_today">Oggi</string>
+    <string name="history_range_all">Dall’inizio</string>
+    <string name="history_clear_confirm">Cancella</string>
+    <string name="history_cancel">Annulla</string>
+    <string name="history_deleted">1 elemento eliminato</string>
+    <string name="history_cleared">Cronologia cancellata</string>
+    <string name="history_undo">Annulla</string>
+    <string name="history_more">Altre azioni: %1$s</string>
+    <string name="history_open_new_tab">Apri in una nuova scheda</string>
+    <string name="history_open_private">Apri in una scheda privata</string>
+    <string name="history_copy">Copia link</string>
+    <string name="history_delete">Elimina</string>
+</resources>

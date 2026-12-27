@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">لم يتم اختيار شهادة أو العثور على شهادة مطابقة. أُلغيت المصادقة.</string>
+    <string name="client_certificate_unavailable">أداة اختيار الشهادات في النظام غير متاحة. أُلغيت المصادقة.</string>
+    <string name="client_certificate_title">طلب شهادة عميل</string>
+    <string name="client_certificate_detail">يستخدم هذا الموقع شهادة عميل للتحقق من هويتك. يمكنك المتابعة لاختيار شهادة من Android أو إلغاء طلب المصادقة.</string>
+    <string name="client_certificate_private">يدير Android اختيار الشهادات ومنح الأذونات. لا يحفظ Miru الاسم المستعار الذي تختاره. يتلقى الموقع مع ذلك بيانات الهوية الواردة في الشهادة المختارة.</string>
+    <string name="client_certificate_waiting">أكمل اختيار الشهادة في نافذة النظام المفتوحة</string>
+    <string name="client_certificate_choose">اختيار شهادة من النظام</string>
+    <string name="client_certificate_page">الصفحة الحالية: \u2068%1$s\u2069</string>
+</resources>

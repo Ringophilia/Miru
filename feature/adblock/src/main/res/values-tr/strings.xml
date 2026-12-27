@@ -1,0 +1,49 @@
+<resources>
+    <string name="reload_needed">Sayfa yüklenirken engellemenin hazır olduğu doğrulanamadı. Engellemeyi tam olarak uygulamak için sayfayı yeniden yükleyin.</string>
+    <string name="protection_unconfirmed">Engellemeyi doğrulamak için sayfayı yeniden yükleyin</string>
+    <string name="reload">Sayfayı yeniden yükle</string>
+    <string name="title">Reklam engelleme</string>
+    <string name="back">Geri</string>
+    <string name="global_switch">Reklam engelleme</string>
+    <string name="enabled">uBlock Origin %1$s · Açık</string>
+    <string name="disabled">uBlock Origin %1$s · Kapalı</string>
+    <string name="installing">uBlock Origin hazırlanıyor…</string>
+    <string name="failed">Reklam engelleme başlatılamadı. Tekrar dene’ye dokunun.</string>
+    <string name="retry">Tekrar dene</string>
+    <plurals name="blocked_on_page">
+        <item quantity="one">Bu sayfada %1$d istek engellendi</item>
+        <item quantity="other">Bu sayfada %1$d istek engellendi</item>
+    </plurals>
+    <string name="site_controls">Bu site için reklam engelleme</string>
+    <string name="site_controls_detail">uBlock Origin panelini açın ve bu sitede engellemeyi açıp kapatmak için güç düğmesini kullanın. Değişikliği uygulamak için sayfayı yeniden yükleyin.</string>
+    <string name="close_and_reload">Paneli kapat ve sayfayı yeniden yükle</string>
+    <string name="popup_hint">Güç düğmesi bu sitedeki engellemeyi kontrol eder. Paneli kapattığınızda sayfa yeniden yüklenir.</string>
+    <string name="advanced">Filtreler ve gelişmiş ayarlar</string>
+    <string name="advanced_detail">uBlock Origin kontrol panelini aç</string>
+    <string name="exceptions">Site istisnaları</string>
+    <string name="exceptions_detail">uBlock Origin’de güvenilir siteleri görüntüleyin ve düzenleyin</string>
+    <string name="privacy">Resmî olarak imzalanmış uBlock Origin sürümü kullanılır. Filtre listelerini uzantı yönetir ve günceller. Miru, tarama geçmişini veya engelleme istatistiklerini göndermez.</string>
+    <string name="native_site_toggle">Bu sitedeki reklamları engelle</string>
+    <string name="native_site_toggle_detail">Değişiklikten sonra sayfayı otomatik olarak yeniden yükler</string>
+    <string name="native_element_picker">Sayfa öğesini engelle</string>
+    <string name="native_filter_lists">Filtre listeleri ve özel kurallar</string>
+    <string name="native_engine_summary">Yerel kural motoru (%1$s) · Soğuk başlatmada bekleme yok</string>
+    <string name="native_update_lists">Filtre listelerini güncelle</string>
+    <plurals name="native_rule_count">
+        <item quantity="one">%1$d kural</item>
+        <item quantity="other">%1$d kural</item>
+    </plurals>
+    <string name="native_no_exceptions">Henüz site istisnası yok</string>
+    <string name="native_custom_rules">Özel filtre kuralları</string>
+    <string name="native_custom_rule_hint">Ör. ||ads.example.com^ veya example.com##.banner</string>
+    <string name="native_add_rule">Ekle</string>
+    <string name="native_remove_rule">Kaldır</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="one">%1$d istek engellendi · Yaklaşık %2$s tasarruf edildi</item>
+        <item quantity="other">%1$d istek engellendi · Yaklaşık %2$s tasarruf edildi</item>
+    </plurals>
+    <string name="native_blocked_log_title">Bu sayfada engellenen alan adları (%1$d)</string>
+    <string name="native_blocked_log_expand">Engellenen istekleri göster</string>
+    <string name="native_blocked_log_collapse">Engellenen istekleri gizle</string>
+    <string name="native_allow_blocked_host">İzin ver</string>
+</resources>

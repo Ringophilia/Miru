@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">الترجمة والصوت</string>
+    <string name="player_audio_tracks">المسارات الصوتية</string>
+    <string name="player_no_audio_tracks">ما من مسارات صوتية متاحة للاختيار</string>
+    <string name="player_track_number">المسار %1$d</string>
+    <string name="player_subtitles">الترجمة</string>
+    <string name="player_subtitle_off">الترجمة متوقفة</string>
+    <string name="player_local_subtitle">ترجمة محلية</string>
+    <string name="player_subtitle_import">تحميل ترجمة محلية</string>
+    <string name="player_subtitle_loading">جارٍ قراءة الترجمة…</string>
+    <string name="player_subtitle_loaded">تم تحميل: \u2068%1$s\u2069</string>
+    <string name="player_subtitle_formats">ملفات SRT وVTT وASS بنص عادي · بحد أقصى 2 ميغابايت</string>
+    <string name="player_subtitle_import_error">تعذّرت قراءة الترجمة. اختَر ملف SRT أو VTT أو ASS صالحًا.</string>
+    <string name="player_subtitle_size">حجم الترجمة</string>
+    <string name="player_subtitle_size_value">حجم الترجمة %1$d sp</string>
+    <string name="player_subtitle_margin">الهامش السفلي للترجمة</string>
+    <string name="player_subtitle_background">عتامة خلفية الترجمة</string>
+    <string name="player_source_resolution">المصدر %1$s · \u2066%2$d×%3$d\u2069</string>
+</resources>

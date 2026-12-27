@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Sertifika seçilmedi veya eşleşen sertifika bulunamadı. Kimlik doğrulama iptal edildi.</string>
+    <string name="client_certificate_unavailable">Sistemin sertifika seçicisi kullanılamıyor. Kimlik doğrulama iptal edildi.</string>
+    <string name="client_certificate_title">İstemci sertifikası isteniyor</string>
+    <string name="client_certificate_detail">Bu site kimliğinizi doğrulamak için istemci sertifikası kullanıyor. Android’in sertifika seçicisine geçin veya bu kimlik doğrulama isteğini iptal edin.</string>
+    <string name="client_certificate_private">Sertifika seçimini ve yetkilendirmeyi Android yönetir. Miru seçilen diğer adı kaydetmez. Site, seçtiğiniz sertifikanın kimlik bilgilerini yine de alır.</string>
+    <string name="client_certificate_waiting">Açık olan sistem penceresinde sertifika seçimini tamamlayın</string>
+    <string name="client_certificate_choose">Sistem sertifikası seç</string>
+    <string name="client_certificate_page">Geçerli sayfa: %1$s</string>
+</resources>

@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -117,7 +118,7 @@ fun NativeAdblockSheet(
                         R.plurals.native_total_blocked_with_saved,
                         state.totalBlockedCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         state.totalBlockedCount,
-                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
+                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount, LocalConfiguration.current.locales[0]),
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -181,7 +182,7 @@ fun NativeAdblockRulesScreen(
                         R.plurals.native_total_blocked_with_saved,
                         state.totalBlockedCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
                         state.totalBlockedCount,
-                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount),
+                        AdblockStatsFormatter.formatEstimatedSaved(state.totalBlockedCount, LocalConfiguration.current.locales[0]),
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

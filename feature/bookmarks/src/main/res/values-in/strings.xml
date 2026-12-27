@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Bookmark</string>
+    <string name="bookmarks_back">Kembali</string>
+    <string name="bookmarks_search">Cari bookmark</string>
+    <string name="bookmarks_clear_search">Hapus penelusuran</string>
+    <string name="bookmarks_empty">Ketuk bintang di menu untuk menambahkan halaman ke bookmark.</string>
+    <string name="bookmarks_no_results">Tidak ada bookmark yang cocok</string>
+    <string name="bookmarks_more">Tindakan lainnya: %1$s</string>
+    <string name="bookmarks_open_new_tab">Buka di tab baru</string>
+    <string name="bookmarks_open_private">Buka di tab pribadi</string>
+    <string name="bookmarks_edit">Edit bookmark</string>
+    <string name="bookmarks_copy">Salin tautan</string>
+    <string name="bookmarks_delete">Hapus</string>
+    <string name="bookmarks_deleted">Bookmark dihapus</string>
+    <string name="bookmarks_undo">Urungkan</string>
+    <string name="bookmarks_name">Nama</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Masukkan URL http atau https yang valid</string>
+    <string name="bookmarks_cancel">Batal</string>
+    <string name="bookmarks_save">Simpan</string>
+    <string name="bookmarks_mobile_folder">Bookmark seluler</string>
+    <string name="bookmarks_folder">Folder</string>
+    <string name="bookmarks_new_folder">Folder baru</string>
+    <string name="bookmarks_rename_folder">Ganti nama folder</string>
+    <string name="bookmarks_move_folder">Pindahkan folder</string>
+    <string name="bookmarks_choose_folder">Pilih folder</string>
+    <string name="bookmarks_delete_folder">Hapus folder</string>
+    <string name="bookmarks_delete_folder_detail">Bookmark dan subfolder di “%1$s” akan dipindahkan ke folder induknya.</string>
+    <string name="bookmarks_empty_folder">Folder ini kosong</string>
+</resources>

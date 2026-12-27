@@ -2,12 +2,25 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
 val isolatedDebug = providers.gradleProperty("miru.isolatedDebug").orNull == "true"
+
+// Share the system language picker allowlist with AAPT. A bare "zh" filter
+// selects only the default script, so keep each declared script explicitly.
+val localeConfig = providers.fileContents(layout.projectDirectory.file("src/main/res/xml/locales_config.xml"))
+val uiLanguages = localeConfig.asBytes.map { xml ->
+    val locales = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        .parse(xml.inputStream()).getElementsByTagName("locale")
+    (0 until locales.length).map { index ->
+        val tag = locales.item(index).attributes.getNamedItem("android:name").nodeValue
+        if ('-' in tag) "b+" + tag.replace('-', '+') else tag
+    }.toSet()
+}
 
 android {
     namespace = "app.miru.browser"
@@ -17,14 +30,13 @@ android {
         manifestPlaceholders["miruAppLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 37
-        versionCode = 33
-        versionName = "2.0.0-beta.1"
+        versionCode = 34
+        versionName = "2.0.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
     androidResources {
-        // Chromium keeps its own web content locales.
-        localeFilters += listOf("en", "zh")
+        localeFilters += uiLanguages.get()
         noCompress += listOf("pak", "dat", "bin")
     }
     sourceSets["main"].jniLibs.directories += rootProject.file("native/android-jniLibs").absolutePath

@@ -1,16 +1,17 @@
-<resources>
-    <string name="offline_title">视频离线</string>
-    <string name="offline_video">离线视频</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="offline_title">Offline videos</string>
+    <string name="offline_video">Offline video</string>
     <plurals name="offline_downloading">
-        <item quantity="other">正在下载 %1$d 个视频</item>
+        <item quantity="one">Downloading %1$d video</item>
+        <item quantity="other">Downloading %1$d videos</item>
     </plurals>
-    <string name="offline_waiting_network">等待网络</string>
-    <string name="offline_complete">离线视频已就绪</string>
-    <string name="offline_paused">已暂停</string>
-    <string name="offline_failed">下载失败，轻触以查看</string>
-    <string name="offline_auth_required">请返回原网页重新验证登录后继续</string>
-    <string name="offline_pause_all">全部暂停</string>
-    <string name="offline_cancel_all">全部取消</string>
-    <string name="offline_resume">继续</string>
-    <string name="offline_cancel">取消</string>
+    <string name="offline_waiting_network">Waiting for network</string>
+    <string name="offline_complete">Offline video ready</string>
+    <string name="offline_paused">Paused</string>
+    <string name="offline_failed">Download failed; tap to view</string>
+    <string name="offline_auth_required">Return to the source page and sign in again</string>
+    <string name="offline_pause_all">Pause all</string>
+    <string name="offline_cancel_all">Cancel all</string>
+    <string name="offline_resume">Resume</string>
+    <string name="offline_cancel">Cancel</string>
 </resources>

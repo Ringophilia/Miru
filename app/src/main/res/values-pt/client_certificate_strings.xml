@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Nenhum certificado foi selecionado ou era compatível. A autenticação foi cancelada.</string>
+    <string name="client_certificate_unavailable">O seletor de certificados do sistema não está disponível. A autenticação foi cancelada.</string>
+    <string name="client_certificate_title">Solicitação de certificado de cliente</string>
+    <string name="client_certificate_detail">Este site usa um certificado de cliente para verificar sua identidade. Abra o seletor de certificados do Android ou cancele esta solicitação de autenticação.</string>
+    <string name="client_certificate_private">O Android gerencia a seleção de certificados e a autorização. O Miru não salva o alias selecionado. O site recebe a identidade associada ao certificado escolhido.</string>
+    <string name="client_certificate_waiting">Conclua a seleção no seletor de certificados do sistema que já está aberto</string>
+    <string name="client_certificate_choose">Escolher certificado do sistema</string>
+    <string name="client_certificate_page">Página atual: %1$s</string>
+</resources>

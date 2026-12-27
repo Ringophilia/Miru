@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">الجودة ✦</string>
+    <string name="player_superres">الدقة الفائقة</string>
+    <string name="player_superres_off">متوقف</string>
+    <string name="player_superres_auto">تلقائي</string>
+    <string name="player_superres_anime">رسوم متحرّكة</string>
+    <string name="player_superres_general">عام</string>
+    <string name="player_superres_fast">سريع</string>
+    <string name="player_superres_balanced">متوازن</string>
+    <string name="player_superres_quality">جودة عالية</string>
+    <string name="player_superres_tier">مستوى المعالجة</string>
+    <string name="player_superres_compare">مقارنة بالأصل</string>
+    <string name="player_superres_split">موضع الفاصل بين الصورة الأصلية والمحسّنة</string>
+    <string name="player_superres_original">الأصلية</string>
+    <string name="player_superres_enhanced">المحسّنة</string>
+    <string name="player_superres_source">المصدر \u2066%1$d×%2$d\u2069 · %3$s</string>
+    <string name="player_superres_output">الإخراج \u2066%1$d×%2$d\u2069</string>
+    <string name="player_superres_gpu_time">معالج الرسومات %1$.1f مللي ثانية لكل إطار (المتاح %2$.1f مللي ثانية)</string>
+    <string name="player_superres_render_time">العرض %1$.1f مللي ثانية لكل إطار (توقيت متزامن)</string>
+    <string name="player_superres_waiting">بانتظار فك ترميز الفيديو وإحصاءات العرض…</string>
+    <string name="player_superres_failed">تم إيقاف الدقة الفائقة: %1$s</string>
+    <string name="player_superres_reduced">تم خفض مستوى الدقة الفائقة إلى %1$s</string>
+    <string name="player_superres_disabled_heat">حرارة الجهاز مرتفعة. توقّفت الدقة الفائقة مؤقتًا</string>
+    <string name="player_superres_disabled_load">الحمل على الجهاز مرتفع. تم إيقاف الدقة الفائقة لهذا التشغيل</string>
+    <string name="player_superres_limit">أعلى مستوى مستقر على الجهاز: %1$s</string>
+    <string name="player_superres_benchmark">اختبار أداء الجهاز</string>
+    <string name="player_superres_bypass_off">عرض الفيديو مباشرةً بعد فك الترميز</string>
+    <string name="player_superres_bypass_native">دقة المصدر قريبة من دقة الإخراج. تم تخطّي المعالجة في الوضع التلقائي</string>
+    <string name="player_superres_bypass_hdr">تُعرض فيديوهات HDR مباشرةً</string>
+    <string name="player_superres_bypass_secure">يُعرض المحتوى المحمي مباشرةً</string>
+    <string name="player_superres_bypass_speed">تتجاوز سرعة التشغيل \u20661.5×\u2069. توقّفت الدقة الفائقة مؤقتًا</string>
+    <string name="player_superres_bypass_pip">تتوقف الدقة الفائقة مؤقتًا في وضع صورة داخل صورة</string>
+    <string name="player_superres_bypass_error">تم الرجوع إلى العرض المباشر لهذا التشغيل</string>
+</resources>

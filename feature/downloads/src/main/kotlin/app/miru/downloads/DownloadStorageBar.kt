@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,8 +30,9 @@ internal fun DownloadStorageBar(coordinator: DownloadCoordinator, offline: Offli
     }.collectAsStateWithLifecycle(initialValue = null)
     val reading = usage
     val summary = if (reading == null) stringResource(R.string.download_storage_loading) else {
-        val used = formatDownloadBytes(reading.usedBytes)
-        val available = reading.availableBytes?.let(::formatDownloadBytes) ?: stringResource(R.string.download_storage_unavailable)
+        val locale = LocalConfiguration.current.locales[0]
+        val used = formatDownloadBytes(reading.usedBytes, locale)
+        val available = reading.availableBytes?.let { formatDownloadBytes(it, locale) } ?: stringResource(R.string.download_storage_unavailable)
         val knownUsed = if (reading.incomplete) stringResource(R.string.download_storage_at_least, used) else used
         stringResource(R.string.download_storage_summary, knownUsed, available)
     }

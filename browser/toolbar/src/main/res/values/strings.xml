@@ -1,27 +1,29 @@
-<resources>
-    <string name="toolbar_page_progress">网页加载进度</string>
-    <string name="toolbar_media">本页视频</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="toolbar_page_progress">Page loading progress</string>
+    <string name="toolbar_media">Videos on this page</string>
     <plurals name="toolbar_media_count">
-        <item quantity="other">%d 个视频</item>
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
     </plurals>
-    <string name="toolbar_adblock_reload">广告拦截需要刷新网页</string>
-    <string name="toolbar_search_hint">搜索或输入网址</string>
-    <string name="toolbar_copy_link">复制链接</string>
-    <string name="toolbar_paste_and_go">粘贴并前往</string>
-    <string name="toolbar_share_link">分享链接</string>
-    <string name="toolbar_link_copied">已复制链接</string>
-    <string name="toolbar_cancel_edit">取消编辑</string>
-    <string name="toolbar_clear_input">清空输入</string>
-    <string name="toolbar_site_info">网站信息</string>
-    <string name="toolbar_adblock">广告拦截</string>
-    <string name="toolbar_adblock_unavailable">广告拦截尚未启用</string>
-    <string name="toolbar_menu">打开菜单</string>
-    <string name="toolbar_tabs">切换标签页</string>
+    <string name="toolbar_adblock_reload">Reload this page to apply ad blocking fully</string>
+    <string name="toolbar_search_hint">Search or enter address</string>
+    <string name="toolbar_copy_link">Copy link</string>
+    <string name="toolbar_paste_and_go">Paste and go</string>
+    <string name="toolbar_share_link">Share link</string>
+    <string name="toolbar_link_copied">Link copied</string>
+    <string name="toolbar_cancel_edit">Cancel editing</string>
+    <string name="toolbar_clear_input">Clear input</string>
+    <string name="toolbar_site_info">Site information</string>
+    <string name="toolbar_adblock">Ad blocking</string>
+    <string name="toolbar_adblock_unavailable">Ad blocking is not enabled yet</string>
+    <string name="toolbar_menu">Open menu</string>
+    <string name="toolbar_tabs">Switch tabs</string>
     <plurals name="toolbar_tab_count">
-        <item quantity="one">%d 个标签页</item>
-        <item quantity="other">%d 个标签页</item>
+        <item quantity="one">%d tab</item>
+        <item quantity="other">%d tabs</item>
     </plurals>
     <plurals name="toolbar_adblock_count">
-        <item quantity="other">已拦截 %d 项</item>
+        <item quantity="one">%d item blocked</item>
+        <item quantity="other">%d items blocked</item>
     </plurals>
 </resources>

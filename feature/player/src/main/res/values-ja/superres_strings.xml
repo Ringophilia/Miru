@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">画質 ✦</string>
+    <string name="player_superres">超解像</string>
+    <string name="player_superres_off">オフ</string>
+    <string name="player_superres_auto">自動</string>
+    <string name="player_superres_anime">アニメ</string>
+    <string name="player_superres_general">一般</string>
+    <string name="player_superres_fast">高速</string>
+    <string name="player_superres_balanced">バランス</string>
+    <string name="player_superres_quality">高画質</string>
+    <string name="player_superres_tier">処理レベル</string>
+    <string name="player_superres_compare">元の映像と比較</string>
+    <string name="player_superres_split">元の映像と高画質化した映像の境界位置</string>
+    <string name="player_superres_original">オリジナル</string>
+    <string name="player_superres_enhanced">高画質化</string>
+    <string name="player_superres_source">入力 %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">出力 %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU %1$.1f ms/フレーム（上限 %2$.1f ms）</string>
+    <string name="player_superres_render_time">描画 %1$.1f ms/フレーム（同期計測）</string>
+    <string name="player_superres_waiting">デコードした映像と描画統計を待っています…</string>
+    <string name="player_superres_failed">超解像をオフにしました：%1$s</string>
+    <string name="player_superres_reduced">超解像のレベルを「%1$s」に下げました</string>
+    <string name="player_superres_disabled_heat">端末の温度が高いため、超解像を一時停止しました</string>
+    <string name="player_superres_disabled_load">端末の負荷が高いため、今回の再生では超解像をオフにしました</string>
+    <string name="player_superres_limit">この端末で安定して使える上限：%1$s</string>
+    <string name="player_superres_benchmark">端末の性能をテスト</string>
+    <string name="player_superres_bypass_off">デコードした映像を直接表示しています</string>
+    <string name="player_superres_bypass_native">元の解像度が出力解像度に近いため、自動モードでは処理をスキップします</string>
+    <string name="player_superres_bypass_hdr">HDR 動画はそのまま出力します</string>
+    <string name="player_superres_bypass_secure">保護されたコンテンツはそのまま出力します</string>
+    <string name="player_superres_bypass_speed">再生速度が 1.5 倍を超えたため、超解像を一時停止しました</string>
+    <string name="player_superres_bypass_pip">ピクチャー イン ピクチャーでは超解像を一時停止します</string>
+    <string name="player_superres_bypass_error">今回の再生は直接出力に戻りました</string>
+</resources>

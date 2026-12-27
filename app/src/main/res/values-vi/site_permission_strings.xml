@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Phát nội dung được bảo vệ</string>
+    <string name="site_protected_media_detail">Cho phép trang web này phát nội dung có DRM và có thể kết nối với dịch vụ cấp phép. Lựa chọn sẽ được lưu và có thể thay đổi trong phần Quyền của trang web. Khả năng phát tùy thuộc vào thiết bị và giấy phép của trang web.</string>
+    <string name="site_protected_media_private">Chỉ ghi nhớ trong phiên riêng tư này. Trang web và dịch vụ cấp phép vẫn có thể nhận diện thiết bị phát. Khả năng phát tùy thuộc vào thiết bị và giấy phép của trang web.</string>
+    <string name="site_autoplay_title">Tự động phát</string>
+    <string name="site_autoplay_allow_all">Cho phép tất cả</string>
+    <string name="site_autoplay_block_audible">Chặn phát có âm thanh</string>
+    <string name="site_autoplay_block_all">Chặn tất cả</string>
+    <string name="site_autoplay_detail">Kiểm soát nội dung đa phương tiện tự phát trước khi bạn nhấn Phát. Trang web sẽ tải lại khi bạn thay đổi tùy chọn.</string>
+    <string name="site_permission_notifications">Thông báo</string>
+    <string name="site_notification_remember">Ghi nhớ lựa chọn cho trang web này. Bạn có thể thay đổi trong phần Quyền của trang web. Android cũng cần cho phép thông báo.</string>
+    <string name="site_notification_private_notice">Chỉ ghi nhớ trong phiên riêng tư này. Thông báo hệ thống sẽ ẩn tên trang web và nội dung tin nhắn, đồng thời bị xóa khi bạn đóng tất cả thẻ riêng tư.</string>
+    <string name="site_permission_title">Quyền của trang web</string>
+    <string name="site_permission_request">Cho phép trang web này sử dụng các quyền sau?</string>
+    <string name="site_permission_camera">Máy ảnh</string>
+    <string name="site_permission_microphone">Micrô</string>
+    <string name="site_permission_location">Vị trí</string>
+    <string name="site_permission_allow">Cho phép</string>
+    <string name="site_permission_block">Chặn</string>
+    <string name="site_permission_ask">Luôn hỏi</string>
+    <string name="site_permission_remember">Ghi nhớ lựa chọn cho trang web này</string>
+    <string name="site_permission_private_remember">Ghi nhớ trong phiên duyệt web riêng tư này</string>
+    <string name="site_permission_embedded">Được nhúng trong %1$s</string>
+    <string name="site_permission_private">Quyền của thẻ riêng tư chỉ được lưu trong phiên duyệt web riêng tư này.</string>
+    <string name="site_permission_system_missing">Android chưa cấp quyền</string>
+    <string name="site_permission_settings">Mở phần cài đặt quyền của hệ thống</string>
+    <string name="site_permission_reset">Đặt lại quyền của trang web này</string>
+    <string name="site_permission_reload_notice">Các trang đang mở của trang web này sẽ tải lại khi bạn thay đổi quyền.</string>
+    <string name="site_permission_failed">Không thể cập nhật quyền. Hãy thử lại.</string>
+    <string name="site_permission_settings_title">Cần quyền hệ thống</string>
+    <string name="site_permission_settings_detail">Android chưa cấp các quyền cần thiết. Hãy thay đổi quyền của Miru trong phần cài đặt hệ thống, rồi quay lại trang và thử lại.</string>
+    <string name="site_permission_change">Thay đổi quyền %1$s</string>
+</resources>

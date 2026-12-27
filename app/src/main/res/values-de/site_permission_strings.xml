@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Geschützte Inhalte abspielen</string>
+    <string name="site_protected_media_detail">Die Website darf DRM-geschützte Inhalte abspielen und dazu ggf. einen Lizenzdienst kontaktieren. Deine Wahl wird gespeichert und lässt sich in den Website-Berechtigungen ändern. Die Wiedergabe setzt Geräteunterstützung und eine Lizenz der Website voraus.</string>
+    <string name="site_protected_media_private">Deine Wahl gilt nur für diese private Sitzung. Die Website und der Lizenzdienst können das Wiedergabegerät möglicherweise trotzdem erkennen. Die Wiedergabe setzt Geräteunterstützung und eine Lizenz der Website voraus.</string>
+    <string name="site_autoplay_title">Automatische Wiedergabe</string>
+    <string name="site_autoplay_allow_all">Alles erlauben</string>
+    <string name="site_autoplay_block_audible">Wiedergabe mit Ton blockieren</string>
+    <string name="site_autoplay_block_all">Alles blockieren</string>
+    <string name="site_autoplay_detail">Lege fest, welche Medien vor dem Antippen der Wiedergabetaste starten dürfen. Bei Änderungen wird die Website neu geladen.</string>
+    <string name="site_permission_notifications">Benachrichtigungen</string>
+    <string name="site_notification_remember">Deine Auswahl für diese Website wird gespeichert. Du kannst sie in den Website-Berechtigungen ändern. Benachrichtigungen müssen auch in Android erlaubt sein.</string>
+    <string name="site_notification_private_notice">Deine Wahl gilt nur für diese private Sitzung. Systembenachrichtigungen verbergen Website und Nachricht und werden beim Schließen aller privaten Tabs entfernt.</string>
+    <string name="site_permission_title">Website-Berechtigungen</string>
+    <string name="site_permission_request">Dieser Website die angeforderten Berechtigungen erteilen?</string>
+    <string name="site_permission_camera">Kamera</string>
+    <string name="site_permission_microphone">Mikrofon</string>
+    <string name="site_permission_location">Standort</string>
+    <string name="site_permission_allow">Erlauben</string>
+    <string name="site_permission_block">Blockieren</string>
+    <string name="site_permission_ask">Jedes Mal fragen</string>
+    <string name="site_permission_remember">Auswahl für diese Website merken</string>
+    <string name="site_permission_private_remember">Auswahl für diese private Sitzung merken</string>
+    <string name="site_permission_embedded">Eingebettet in %1$s</string>
+    <string name="site_permission_private">Private Berechtigungen gelten nur für diese private Sitzung.</string>
+    <string name="site_permission_system_missing">Von Android nicht erlaubt</string>
+    <string name="site_permission_settings">Berechtigungseinstellungen des Systems öffnen</string>
+    <string name="site_permission_reset">Berechtigungen dieser Website zurücksetzen</string>
+    <string name="site_permission_reload_notice">Bei Änderungen werden die offenen Seiten dieser Website neu geladen.</string>
+    <string name="site_permission_failed">Berechtigungen konnten nicht aktualisiert werden. Versuche es erneut.</string>
+    <string name="site_permission_settings_title">Systemberechtigung erforderlich</string>
+    <string name="site_permission_settings_detail">Android hat die erforderlichen Berechtigungen nicht erteilt. Ändere sie in den Systemeinstellungen für Miru. Kehre dann zur Seite zurück und versuche es erneut.</string>
+    <string name="site_permission_change">Berechtigung ändern: %1$s</string>
+</resources>

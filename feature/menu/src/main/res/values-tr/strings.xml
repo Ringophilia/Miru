@@ -1,0 +1,27 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="one">%1$d etkin indirme</item>
+        <item quantity="other">%1$d etkin indirme</item>
+    </plurals>
+    <string name="menu_forward">İleri</string>
+    <string name="menu_bookmark">Yer imlerine ekle</string>
+    <string name="menu_download_page">Sayfayı indir</string>
+    <string name="menu_page_info">Sayfa bilgileri</string>
+    <string name="menu_reload">Yeniden yükle</string>
+    <string name="menu_stop">Yüklemeyi durdur</string>
+    <string name="menu_new_tab">Yeni sekme</string>
+    <string name="menu_new_incognito">Yeni gizli sekme</string>
+    <string name="menu_history">Geçmiş</string>
+    <string name="menu_downloads">İndirilenler</string>
+    <string name="menu_bookmarks">Yer imleri</string>
+    <string name="menu_share">Paylaş…</string>
+    <string name="menu_find">Sayfada bul</string>
+    <string name="menu_add_to_home">Ana ekrana ekle</string>
+    <string name="menu_desktop_site">Masaüstü sitesi</string>
+    <string name="menu_adblock">Reklam engelleme</string>
+    <string name="menu_settings">Ayarlar</string>
+    <string name="menu_quit">Çık</string>
+    <string name="menu_bookmark_remove">Yer imini kaldır</string>
+    <string name="menu_adblock_page_and_total">%1$s · Toplam %2$s</string>
+    <string name="menu_adblock_total">Toplam %1$s</string>
+</resources>

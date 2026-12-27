@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">Link</string>
+    <string name="context_image_label">Imagem</string>
+    <string name="context_video_label">Vídeo</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">Abrir em nova aba</string>
+    <string name="context_private_tab">Abrir em aba privada</string>
+    <string name="context_copy_link">Copiar endereço do link</string>
+    <string name="context_copy_text">Copiar texto do link</string>
+    <string name="context_download_link">Baixar link</string>
+    <string name="context_share_link">Compartilhar link</string>
+    <string name="context_open_image">Abrir imagem em nova aba</string>
+    <string name="context_download_image">Baixar imagem</string>
+    <string name="context_copy_image">Copiar imagem</string>
+    <string name="context_share_image">Compartilhar imagem</string>
+    <string name="context_play_video">Reproduzir no player do Miru</string>
+    <string name="context_download_video">Baixar vídeo</string>
+    <string name="context_copy_video">Copiar endereço do vídeo</string>
+    <string name="context_preparing_image">Preparando imagem…</string>
+    <string name="context_copied">Copiado</string>
+    <string name="context_expired">A página mudou. Toque no item e segure novamente</string>
+    <string name="context_action_failed">Esta ação está temporariamente indisponível</string>
+    <string name="context_image_failed">Não foi possível ler a imagem. Tente de novo ou baixe a imagem.</string>
+</resources>

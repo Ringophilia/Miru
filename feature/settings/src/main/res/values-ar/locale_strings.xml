@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">لغة التطبيق</string>
+    <string name="app_language_system">لغة النظام</string>
+    <string name="app_language_unavailable">تعذّر فتح إعدادات اللغة على هذا الجهاز.</string>
+</resources>

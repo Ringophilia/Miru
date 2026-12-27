@@ -1,0 +1,38 @@
+<resources>
+    <string name="player_confirm_clear">Şimdi temizle</string>
+    <string name="player_settings">Oynatıcı</string>
+    <string name="player_cache_group">Önbellek ve kaldığın yerden devam</string>
+    <string name="player_cache_limit">Oynatma önbelleği sınırı</string>
+    <string name="player_prebuffer">Ön arabelleğe alma süresi</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
+    <string name="player_buffer_detail">Arabellek ayarları bir sonraki video açıldığında geçerli olur. Kotalı ağlarda sistemin Veri Tasarrufu açıksa ön arabelleğe alma 30 saniyeyle sınırlıdır.</string>
+    <string name="player_cache_used">Kullanılan oynatma önbelleği</string>
+    <string name="player_clear_progress">Oynatma ilerlemesi</string>
+    <string name="player_private_cache_detail">Gizli oynatma disk önbelleğini kullanmaz, oynatma ilerlemesini okumaz veya kaydetmez.</string>
+    <string name="player_gestures">Oynatma hareketleri</string>
+    <string name="player_double_tap">Çift dokunmayla atlama süresi</string>
+    <string name="player_hold">Basılı tutma hızı</string>
+    <string name="player_drag_range">Ekran boyunca kaydırmada atlama aralığı</string>
+    <string name="player_center_double_tap">Oynatmak veya duraklatmak için ortaya iki kez dokun</string>
+    <string name="player_brightness_gesture">Parlaklığı ayarlamak için sol tarafta kaydır</string>
+    <string name="player_volume_gesture">Sesi ayarlamak için sağ tarafta kaydır</string>
+    <string name="player_haptics">Hareketlerde dokunsal geri bildirim</string>
+    <string name="player_behavior">Oynatma davranışı</string>
+    <string name="player_default_speed">Varsayılan oynatma hızı</string>
+    <string name="player_remember_progress">Oynatma konumunu hatırla</string>
+    <string name="player_default_aspect">Varsayılan en boy oranı</string>
+    <string name="player_default_decoder">Varsayılan kod çözücü</string>
+    <string name="player_auto_pip">Resim içinde resim moduna otomatik geç</string>
+    <string name="player_clear">Temizle</string>
+    <string name="player_cancel">İptal</string>
+    <string name="player_clear_cache_title">Oynatma önbelleği temizlensin mi?</string>
+    <string name="player_clear_cache_detail">Yalnızca geçici akış dosyaları kaldırılır. İndirilenler korunur. Oynatılan videolar yeniden önbelleğe alınabilir.</string>
+    <string name="player_clear_progress_title">Tüm oynatma ilerlemesi temizlensin mi?</string>
+    <string name="player_clear_progress_detail">Videolar baştan başlayacak. Oynatılan videoların ilerlemesi kaydedilmeye devam edecek.</string>
+    <string name="player_data_cleared">Temizlendi</string>
+    <string name="player_settings_failed">İşlem tamamlanamadı. Daha sonra tekrar deneyin.</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">履歴</string>
+    <string name="history_back">戻る</string>
+    <string name="history_search">履歴を検索</string>
+    <string name="history_clear_search">検索内容を消去</string>
+    <string name="history_empty">閲覧したページがここに表示されます。プライベートタブの履歴は残りません。</string>
+    <string name="history_no_results">一致する履歴はありません</string>
+    <string name="history_today">今日</string>
+    <string name="history_yesterday">昨日</string>
+    <string name="history_clear">履歴を消去…</string>
+    <string name="history_clear_title">履歴を消去</string>
+    <string name="history_range_hour">過去 1 時間</string>
+    <string name="history_range_today">今日</string>
+    <string name="history_range_all">全期間</string>
+    <string name="history_clear_confirm">クリア</string>
+    <string name="history_cancel">キャンセル</string>
+    <string name="history_deleted">1 件削除しました</string>
+    <string name="history_cleared">履歴を消去しました</string>
+    <string name="history_undo">元に戻す</string>
+    <string name="history_more">その他の操作：%1$s</string>
+    <string name="history_open_new_tab">新しいタブで開く</string>
+    <string name="history_open_private">プライベートタブで開く</string>
+    <string name="history_copy">リンクをコピー</string>
+    <string name="history_delete">削除</string>
+</resources>

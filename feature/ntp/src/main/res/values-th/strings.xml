@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">ค้นหาหรือป้อนที่อยู่</string>
+    <string name="ntp_incognito_title">การท่องเว็บแบบส่วนตัว</string>
+    <string name="ntp_incognito_description">โหมดส่วนตัวจะไม่บันทึกประวัติการท่องเว็บ คุกกี้ หรือข้อมูลในแบบฟอร์ม ไฟล์ที่ดาวน์โหลดจะยังอยู่ในอุปกรณ์</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">วิกิพีเดีย</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">เพิ่ม</string>
+    <string name="ntp_shortcut_add_title">เพิ่มทางลัด</string>
+    <string name="ntp_shortcut_edit">แก้ไขทางลัด</string>
+    <string name="ntp_shortcut_open_new_tab">เปิดในแท็บใหม่</string>
+    <string name="ntp_shortcut_open_incognito">เปิดในแท็บส่วนตัว</string>
+    <string name="ntp_shortcut_remove">นำออก</string>
+    <string name="ntp_shortcut_removed">นำทางลัดออกแล้ว</string>
+    <string name="ntp_undo">เลิกทำ</string>
+    <string name="ntp_shortcut_name">ชื่อ</string>
+    <string name="ntp_shortcut_url">ที่อยู่</string>
+    <string name="ntp_shortcut_invalid_url">ป้อนที่อยู่ที่ถูกต้องซึ่งขึ้นต้นด้วย http หรือ https</string>
+    <string name="ntp_cancel">ยกเลิก</string>
+    <string name="ntp_save">บันทึก</string>
+    <string name="ntp_shortcut_save_failed">บันทึกทางลัดไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="ntp_voice_search">ค้นหาด้วยเสียง</string>
+    <string name="ntp_continue_watching">ดูต่อ</string>
+    <string name="ntp_continue_watching_offline">วิดีโอออฟไลน์</string>
+    <string name="ntp_continue_watching_remove">นำออกจากรายการดูต่อ</string>
+    <string name="ntp_continue_watching_removed">นำออกจากรายการดูต่อแล้ว</string>
+</resources>

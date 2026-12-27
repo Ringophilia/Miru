@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Rechercher ou saisir une adresse</string>
+    <string name="ntp_incognito_title">Navigation privée</string>
+    <string name="ntp_incognito_description">La navigation privée ne conserve ni l’historique de navigation, ni les cookies, ni les données de formulaire. Les fichiers téléchargés restent sur votre appareil.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipédia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Ajouter</string>
+    <string name="ntp_shortcut_add_title">Ajouter un raccourci</string>
+    <string name="ntp_shortcut_edit">Modifier le raccourci</string>
+    <string name="ntp_shortcut_open_new_tab">Ouvrir dans un nouvel onglet</string>
+    <string name="ntp_shortcut_open_incognito">Ouvrir dans un onglet privé</string>
+    <string name="ntp_shortcut_remove">Retirer</string>
+    <string name="ntp_shortcut_removed">Raccourci supprimé</string>
+    <string name="ntp_undo">Annuler</string>
+    <string name="ntp_shortcut_name">Nom</string>
+    <string name="ntp_shortcut_url">Adresse</string>
+    <string name="ntp_shortcut_invalid_url">Saisissez une adresse http ou https valide</string>
+    <string name="ntp_cancel">Annuler</string>
+    <string name="ntp_save">Enregistrer</string>
+    <string name="ntp_shortcut_save_failed">Impossible d’enregistrer le raccourci. Réessayez.</string>
+    <string name="ntp_voice_search">Recherche vocale</string>
+    <string name="ntp_continue_watching">Reprendre la lecture</string>
+    <string name="ntp_continue_watching_offline">Vidéo hors connexion</string>
+    <string name="ntp_continue_watching_remove">Retirer de « Reprendre la lecture »</string>
+    <string name="ntp_continue_watching_removed">Retiré de « Reprendre la lecture »</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">離線影片 · %1$s</string>
+    <string name="download_removing">正在刪除離線內容</string>
+    <string name="download_delete_offline">刪除離線影片？</string>
+    <string name="download_delete_offline_detail">離線影片會同時刪除下載記錄與離線內容。刪除後有 6 秒可以撤銷。</string>
+    <string name="download_keep_ordinary_files">保留普通下載檔案</string>
+    <string name="download_clear_completed_offline">這會清除已完成的下載記錄及離線影片內容。普通下載的檔案會保留在裝置上。</string>
+    <string name="offline_download_title">離線下載影片</string>
+    <string name="offline_video_name">影片名稱</string>
+    <string name="offline_quality_title">選擇清晰度</string>
+    <string name="offline_quality_unavailable">沒有可下載的清晰度</string>
+    <string name="offline_download_detail">下載後可在「下載內容 → 影片」中斷網播放。大小取決於影片長度與清晰度。</string>
+    <string name="offline_private_warning">此影片來自無痕分頁。離線影片和下載記錄會保留在裝置上，關閉無痕分頁不會將其刪除。</string>
+    <string name="offline_private_acknowledgement">我瞭解此離線下載會保留在裝置上</string>
+</resources>

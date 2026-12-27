@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Preferiti</string>
+    <string name="bookmarks_back">Indietro</string>
+    <string name="bookmarks_search">Cerca nei preferiti</string>
+    <string name="bookmarks_clear_search">Cancella ricerca</string>
+    <string name="bookmarks_empty">Tocca la stella nel menu per aggiungere una pagina ai preferiti.</string>
+    <string name="bookmarks_no_results">Nessun preferito trovato</string>
+    <string name="bookmarks_more">Altre azioni: %1$s</string>
+    <string name="bookmarks_open_new_tab">Apri in una nuova scheda</string>
+    <string name="bookmarks_open_private">Apri in una scheda privata</string>
+    <string name="bookmarks_edit">Modifica preferito</string>
+    <string name="bookmarks_copy">Copia link</string>
+    <string name="bookmarks_delete">Elimina</string>
+    <string name="bookmarks_deleted">Preferito eliminato</string>
+    <string name="bookmarks_undo">Annulla</string>
+    <string name="bookmarks_name">Nome</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Inserisci un URL http o https valido</string>
+    <string name="bookmarks_cancel">Annulla</string>
+    <string name="bookmarks_save">Salva</string>
+    <string name="bookmarks_mobile_folder">Preferiti sul dispositivo mobile</string>
+    <string name="bookmarks_folder">Cartella</string>
+    <string name="bookmarks_new_folder">Nuova cartella</string>
+    <string name="bookmarks_rename_folder">Rinomina cartella</string>
+    <string name="bookmarks_move_folder">Sposta cartella</string>
+    <string name="bookmarks_choose_folder">Scegli cartella</string>
+    <string name="bookmarks_delete_folder">Elimina cartella</string>
+    <string name="bookmarks_delete_folder_detail">I preferiti e le sottocartelle di “%1$s” verranno spostati nella cartella superiore.</string>
+    <string name="bookmarks_empty_folder">Questa cartella è vuota</string>
+</resources>

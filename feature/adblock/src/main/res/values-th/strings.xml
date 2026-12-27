@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">ขณะโหลดหน้านี้ ยังยืนยันไม่ได้ว่าตัวบล็อกพร้อมทำงาน โปรดโหลดหน้าเว็บซ้ำเพื่อให้การบล็อกมีผลอย่างเต็มที่</string>
+    <string name="protection_unconfirmed">โหลดหน้านี้ซ้ำเพื่อตรวจสอบว่าการบล็อกทำงานอยู่</string>
+    <string name="reload">โหลดหน้าเว็บซ้ำ</string>
+    <string name="title">การบล็อกโฆษณา</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="global_switch">การบล็อกโฆษณา</string>
+    <string name="enabled">uBlock Origin %1$s · เปิด</string>
+    <string name="disabled">uBlock Origin %1$s · ปิด</string>
+    <string name="installing">กำลังเตรียม uBlock Origin…</string>
+    <string name="failed">เริ่มบล็อกโฆษณาไม่ได้ แตะลองอีกครั้ง</string>
+    <string name="retry">ลองอีกครั้ง</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">บล็อกคำขอในหน้านี้แล้ว %1$d รายการ</item>
+    </plurals>
+    <string name="site_controls">การบล็อกโฆษณาสำหรับเว็บไซต์นี้</string>
+    <string name="site_controls_detail">เปิดแผง uBlock Origin แล้วใช้ปุ่มเปิด/ปิดเพื่อควบคุมการบล็อกสำหรับเว็บไซต์นี้ โหลดซ้ำเพื่อใช้การเปลี่ยนแปลง</string>
+    <string name="close_and_reload">ปิดแผงและโหลดหน้าเว็บซ้ำ</string>
+    <string name="popup_hint">ปุ่มเปิด/ปิดใช้ควบคุมการบล็อกในเว็บไซต์นี้ เมื่อปิดแผง หน้าเว็บจะโหลดซ้ำ</string>
+    <string name="advanced">ตัวกรองและการตั้งค่าขั้นสูง</string>
+    <string name="advanced_detail">เปิดแดชบอร์ด uBlock Origin</string>
+    <string name="exceptions">เว็บไซต์ที่ยกเว้น</string>
+    <string name="exceptions_detail">ดูและแก้ไขเว็บไซต์ที่เชื่อถือได้ใน uBlock Origin</string>
+    <string name="privacy">ใช้ uBlock Origin ที่มีลายเซ็นอย่างเป็นทางการ ส่วนขยายจะจัดการและอัปเดตรายการตัวกรอง Miru จะไม่อัปโหลดประวัติการท่องเว็บหรือสถิติการบล็อก</string>
+    <string name="native_site_toggle">บล็อกโฆษณาในเว็บไซต์นี้</string>
+    <string name="native_site_toggle_detail">โหลดหน้าเว็บซ้ำอัตโนมัติหลังเปลี่ยนการตั้งค่า</string>
+    <string name="native_element_picker">บล็อกองค์ประกอบในหน้าเว็บ</string>
+    <string name="native_filter_lists">รายการตัวกรองและกฎที่กำหนดเอง</string>
+    <string name="native_engine_summary">เอนจินกฎในตัว (%1$s) · ทำงานทันทีที่เปิดแอป</string>
+    <string name="native_update_lists">อัปเดตรายการตัวกรอง</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">กฎ %1$d ข้อ</item>
+    </plurals>
+    <string name="native_no_exceptions">ยังไม่มีเว็บไซต์ที่ยกเว้น</string>
+    <string name="native_custom_rules">กฎตัวกรองที่กำหนดเอง</string>
+    <string name="native_custom_rule_hint">เช่น ||ads.example.com^ หรือ example.com##.banner</string>
+    <string name="native_add_rule">เพิ่ม</string>
+    <string name="native_remove_rule">นำออก</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">บล็อกคำขอแล้ว %1$d รายการ · ประหยัดไปประมาณ %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">โดเมนที่บล็อกในหน้านี้ (%1$d)</string>
+    <string name="native_blocked_log_expand">ขยายรายการคำขอที่บล็อก</string>
+    <string name="native_blocked_log_collapse">ย่อรายการคำขอที่บล็อก</string>
+    <string name="native_allow_blocked_host">อนุญาต</string>
+</resources>

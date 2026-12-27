@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Untertitel und Audio</string>
+    <string name="player_audio_tracks">Tonspuren</string>
+    <string name="player_no_audio_tracks">Keine Tonspuren zur Auswahl</string>
+    <string name="player_track_number">Spur %1$d</string>
+    <string name="player_subtitles">Untertitel</string>
+    <string name="player_subtitle_off">Untertitel aus</string>
+    <string name="player_local_subtitle">Lokale Untertitel</string>
+    <string name="player_subtitle_import">Lokale Untertitel laden</string>
+    <string name="player_subtitle_loading">Untertitel werden gelesen…</string>
+    <string name="player_subtitle_loaded">Geladen: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT und ASS als reiner Text · maximal 2 MB</string>
+    <string name="player_subtitle_import_error">Untertitel konnten nicht gelesen werden. Wähle eine gültige SRT-, VTT- oder ASS-Datei aus.</string>
+    <string name="player_subtitle_size">Untertitelgröße</string>
+    <string name="player_subtitle_size_value">Untertitelgröße %1$d sp</string>
+    <string name="player_subtitle_margin">Unterer Rand der Untertitel</string>
+    <string name="player_subtitle_background">Deckkraft des Untertitelhintergrunds</string>
+    <string name="player_source_resolution">Quelle %1$s · %2$d×%3$d</string>
+</resources>

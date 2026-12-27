@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">本頁載入時，攔截保護尚未確認完整就緒。請重新整理網頁以重新應用攔截。</string>
+    <string name="protection_unconfirmed">本頁需要重新整理以確認攔截保護</string>
+    <string name="reload">重新整理網頁</string>
+    <string name="title">廣告攔截</string>
+    <string name="back">返回</string>
+    <string name="global_switch">廣告攔截</string>
+    <string name="enabled">uBlock Origin %1$s · 已開啟</string>
+    <string name="disabled">uBlock Origin %1$s · 已關閉</string>
+    <string name="installing">正在準備 uBlock Origin…</string>
+    <string name="failed">廣告攔截啟動失敗，請點重試。</string>
+    <string name="retry">重試</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">本頁已攔截 %1$d 項</item>
+    </plurals>
+    <string name="site_controls">本站廣告攔截設定</string>
+    <string name="site_controls_detail">開啟 uBlock Origin 面板，點選電源按鈕可切換本站攔截，重新整理後生效。</string>
+    <string name="close_and_reload">關閉面板並重新整理網頁</string>
+    <string name="popup_hint">電源按鈕控制本站攔截。關閉面板後重新整理網頁。</string>
+    <string name="advanced">過濾規則與高階設定</string>
+    <string name="advanced_detail">開啟 uBlock Origin 控制面板</string>
+    <string name="exceptions">例外網站</string>
+    <string name="exceptions_detail">在 uBlock Origin 中檢視與編輯信任的網站</string>
+    <string name="privacy">使用官方簽名的 uBlock Origin。規則清單由擴充套件管理並更新；Miru 不上傳瀏覽記錄或攔截統計。</string>
+    <string name="native_site_toggle">在此網站上攔截廣告</string>
+    <string name="native_site_toggle_detail">切換後自動重新整理目前頁面</string>
+    <string name="native_element_picker">遮蔽頁面元素</string>
+    <string name="native_filter_lists">過濾清單與自訂規則</string>
+    <string name="native_engine_summary">原生規則引擎（%1$s）· 啟動即就緒</string>
+    <string name="native_update_lists">更新過濾清單</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">%1$d 條規則</item>
+    </plurals>
+    <string name="native_no_exceptions">暫無例外網站</string>
+    <string name="native_custom_rules">自訂過濾規則</string>
+    <string name="native_custom_rule_hint">例如 ||ads.example.com^ 或 example.com##.banner</string>
+    <string name="native_add_rule">新增</string>
+    <string name="native_remove_rule">移除</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">累計已攔截 %1$d 項 · 估算節省約 %2$s 流量</item>
+    </plurals>
+    <string name="native_blocked_log_title">本頁已攔截域名（%1$d）</string>
+    <string name="native_blocked_log_expand">展開攔截記錄</string>
+    <string name="native_blocked_log_collapse">收起攔截記錄</string>
+    <string name="native_allow_blocked_host">放行</string>
+</resources>

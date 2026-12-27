@@ -1,23 +1,24 @@
-<resources>
-    <string name="tabs_new">新标签页</string>
-    <string name="tabs_regular">普通</string>
-    <string name="tabs_incognito">无痕</string>
-    <string name="tabs_menu">标签页菜单</string>
-    <string name="tabs_close_all">关闭所有标签页</string>
-    <string name="tabs_dismiss">返回浏览</string>
-    <string name="tabs_empty">还没有标签页</string>
-    <string name="tabs_empty_incognito">还没有无痕标签页</string>
-    <string name="tabs_close_named">关闭 %1$s</string>
-    <string name="tabs_private_preview">无痕标签预览已隐藏</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="tabs_new">New tab</string>
+    <string name="tabs_regular">Tabs</string>
+    <string name="tabs_incognito">Incognito</string>
+    <string name="tabs_menu">Tab menu</string>
+    <string name="tabs_close_all">Close all tabs</string>
+    <string name="tabs_dismiss">Return to browsing</string>
+    <string name="tabs_empty">No tabs yet</string>
+    <string name="tabs_empty_incognito">No incognito tabs yet</string>
+    <string name="tabs_close_named">Close %1$s</string>
+    <string name="tabs_private_preview">Incognito preview is hidden</string>
     <string name="tabs_miru">Miru</string>
-    <string name="tabs_select_multiple">选择多个标签</string>
+    <string name="tabs_select_multiple">Select tabs</string>
     <plurals name="tabs_selected_count">
-        <item quantity="other">已选 %1$d 个标签</item>
+        <item quantity="one">%1$d tab selected</item>
+        <item quantity="other">%1$d tabs selected</item>
     </plurals>
-    <string name="tabs_select_all">全选</string>
-    <string name="tabs_deselect_all">取消全选</string>
-    <string name="tabs_close_selected">关闭所选标签</string>
-    <string name="tabs_exit_selection">退出选择</string>
-    <string name="tabs_move_earlier">向前移动</string>
-    <string name="tabs_move_later">向后移动</string>
+    <string name="tabs_select_all">Select all</string>
+    <string name="tabs_deselect_all">Clear selection</string>
+    <string name="tabs_close_selected">Close selected tabs</string>
+    <string name="tabs_exit_selection">Exit selection</string>
+    <string name="tabs_move_earlier">Move earlier</string>
+    <string name="tabs_move_later">Move later</string>
 </resources>

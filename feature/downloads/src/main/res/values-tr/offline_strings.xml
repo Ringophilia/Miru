@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Çevrimdışı video · %1$s</string>
+    <string name="download_removing">Çevrimdışı içerik kaldırılıyor</string>
+    <string name="download_delete_offline">Çevrimdışı videolar silinsin mi?</string>
+    <string name="download_delete_offline_detail">Çevrimdışı videolar ve indirme kayıtları silinecek. İşlemi geri almak için 6 saniyeniz var.</string>
+    <string name="download_keep_ordinary_files">Normal indirilen dosyaları sakla</string>
+    <string name="download_clear_completed_offline">Tamamlanan indirmelerin kayıtları ve çevrimdışı videolar silinir. Normal indirilen dosyalar bu cihazda kalır.</string>
+    <string name="offline_download_title">Videoyu çevrimdışı izlemek için indir</string>
+    <string name="offline_video_name">Video adı</string>
+    <string name="offline_quality_title">Kalite seç</string>
+    <string name="offline_quality_unavailable">İndirilebilir kalite seçeneği yok</string>
+    <string name="offline_download_detail">İndirilenler → Videolar bölümünden çevrimdışı izleyin. İndirme boyutu videonun süresine ve kalitesine bağlıdır.</string>
+    <string name="offline_private_warning">Bu video gizli bir sekmeden geliyor. Çevrimdışı video ve indirme kaydı gizli sekmeler kapatıldıktan sonra da bu cihazda kalır.</string>
+    <string name="offline_private_acknowledgement">Bu çevrimdışı indirmenin bu cihazda kalacağını anlıyorum</string>
+</resources>

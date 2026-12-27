@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Chất lượng ✦</string>
+    <string name="player_superres">Siêu phân giải</string>
+    <string name="player_superres_off">Tắt</string>
+    <string name="player_superres_auto">Tự động</string>
+    <string name="player_superres_anime">Hoạt hình</string>
+    <string name="player_superres_general">Thông thường</string>
+    <string name="player_superres_fast">Nhanh</string>
+    <string name="player_superres_balanced">Cân bằng</string>
+    <string name="player_superres_quality">Chất lượng</string>
+    <string name="player_superres_tier">Mức xử lý</string>
+    <string name="player_superres_compare">So sánh với bản gốc</string>
+    <string name="player_superres_split">Vị trí đường chia giữa bản gốc và bản nâng cấp</string>
+    <string name="player_superres_original">Bản gốc</string>
+    <string name="player_superres_enhanced">Đã nâng cấp</string>
+    <string name="player_superres_source">Nguồn %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Đầu ra %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU %1$.1f ms/khung hình (giới hạn %2$.1f ms)</string>
+    <string name="player_superres_render_time">Kết xuất %1$.1f ms/khung hình (đo đồng bộ)</string>
+    <string name="player_superres_waiting">Đang chờ video đã giải mã và số liệu kết xuất…</string>
+    <string name="player_superres_failed">Đã tắt siêu phân giải: %1$s</string>
+    <string name="player_superres_reduced">Đã giảm siêu phân giải xuống mức %1$s</string>
+    <string name="player_superres_disabled_heat">Thiết bị nóng. Đã tạm dừng siêu phân giải</string>
+    <string name="player_superres_disabled_load">Thiết bị đang chịu tải cao. Đã tắt siêu phân giải cho lần phát này</string>
+    <string name="player_superres_limit">Mức ổn định cao nhất của thiết bị: %1$s</string>
+    <string name="player_superres_benchmark">Kiểm tra hiệu năng thiết bị</string>
+    <string name="player_superres_bypass_off">Hiển thị trực tiếp video đã giải mã</string>
+    <string name="player_superres_bypass_native">Độ phân giải nguồn gần bằng đầu ra nên chế độ tự động bỏ qua bước xử lý</string>
+    <string name="player_superres_bypass_hdr">Video HDR được xuất trực tiếp</string>
+    <string name="player_superres_bypass_secure">Nội dung được bảo vệ được xuất trực tiếp</string>
+    <string name="player_superres_bypass_speed">Tốc độ phát trên 1,5×. Đã tạm dừng siêu phân giải</string>
+    <string name="player_superres_bypass_pip">Tạm dừng siêu phân giải ở chế độ hình trong hình</string>
+    <string name="player_superres_bypass_error">Lần phát này đã chuyển về chế độ xuất trực tiếp</string>
+</resources>

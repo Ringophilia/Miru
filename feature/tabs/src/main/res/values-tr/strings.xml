@@ -1,0 +1,24 @@
+<resources>
+    <string name="tabs_new">Yeni sekme</string>
+    <string name="tabs_regular">Sekmeler</string>
+    <string name="tabs_incognito">Gizli</string>
+    <string name="tabs_menu">Sekme menüsü</string>
+    <string name="tabs_close_all">Tüm sekmeleri kapat</string>
+    <string name="tabs_dismiss">Gezinmeye dön</string>
+    <string name="tabs_empty">Henüz sekme yok</string>
+    <string name="tabs_empty_incognito">Henüz gizli sekme yok</string>
+    <string name="tabs_close_named">Kapat: %1$s</string>
+    <string name="tabs_private_preview">Gizli sekme önizlemesi gizlendi</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Sekmeleri seç</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d sekme seçildi</item>
+        <item quantity="other">%1$d sekme seçildi</item>
+    </plurals>
+    <string name="tabs_select_all">Tümünü seç</string>
+    <string name="tabs_deselect_all">Seçimi temizle</string>
+    <string name="tabs_close_selected">Seçili sekmeleri kapat</string>
+    <string name="tabs_exit_selection">Seçimden çık</string>
+    <string name="tabs_move_earlier">Daha önceye taşı</string>
+    <string name="tabs_move_later">Daha sonraya taşı</string>
+</resources>

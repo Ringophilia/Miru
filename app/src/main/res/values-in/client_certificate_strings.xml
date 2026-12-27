@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Autentikasi dibatalkan karena tidak ada sertifikat yang dipilih atau cocok.</string>
+    <string name="client_certificate_unavailable">Pemilih sertifikat sistem tidak tersedia. Autentikasi dibatalkan.</string>
+    <string name="client_certificate_title">Permintaan sertifikat klien</string>
+    <string name="client_certificate_detail">Situs ini menggunakan sertifikat klien untuk memverifikasi identitas Anda. Lanjutkan ke pemilih sertifikat Android atau batalkan permintaan autentikasi ini.</string>
+    <string name="client_certificate_private">Android mengelola pemilihan sertifikat dan pemberian izin. Miru tidak menyimpan alias yang dipilih. Situs tetap menerima informasi identitas dari sertifikat yang Anda pilih.</string>
+    <string name="client_certificate_waiting">Selesaikan pemilihan sertifikat di jendela sistem yang sudah terbuka</string>
+    <string name="client_certificate_choose">Pilih sertifikat sistem</string>
+    <string name="client_certificate_page">Halaman saat ini: %1$s</string>
+</resources>

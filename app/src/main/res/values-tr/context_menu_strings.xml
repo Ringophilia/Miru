@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">Bağlantı</string>
+    <string name="context_image_label">Resim</string>
+    <string name="context_video_label">Video</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">Yeni sekmede aç</string>
+    <string name="context_private_tab">Gizli sekmede aç</string>
+    <string name="context_copy_link">Bağlantı adresini kopyala</string>
+    <string name="context_copy_text">Bağlantı metnini kopyala</string>
+    <string name="context_download_link">Bağlantıyı indir</string>
+    <string name="context_share_link">Bağlantıyı paylaş</string>
+    <string name="context_open_image">Resmi yeni sekmede aç</string>
+    <string name="context_download_image">Resmi indir</string>
+    <string name="context_copy_image">Resmi kopyala</string>
+    <string name="context_share_image">Resmi paylaş</string>
+    <string name="context_play_video">Miru oynatıcısında oynat</string>
+    <string name="context_download_video">Videoyu indir</string>
+    <string name="context_copy_video">Video adresini kopyala</string>
+    <string name="context_preparing_image">Resim hazırlanıyor…</string>
+    <string name="context_copied">Kopyalandı</string>
+    <string name="context_expired">Sayfa değişti. Tekrar basılı tutun</string>
+    <string name="context_action_failed">Bu işlem geçici olarak kullanılamıyor</string>
+    <string name="context_image_failed">Bu resim okunamadı. Tekrar deneyin veya resmi indirin.</string>
+</resources>

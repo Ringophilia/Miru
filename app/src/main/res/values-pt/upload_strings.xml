@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Enviar arquivos</string>
+    <string name="upload_folder_title">Enviar uma pasta</string>
+    <string name="upload_folder_choose">Escolher pasta</string>
+    <string name="upload_folder_confirm_title">Permitir o envio desta pasta?</string>
+    <string name="upload_folder_confirm_detail">O site poderá ler os arquivos e os nomes das pastas em “%1$s”.</string>
+    <string name="upload_folder_allow">Permitir envio</string>
+    <string name="upload_folder_unavailable">Não foi possível preparar a pasta inteira. Escolha outra. Se o problema persistir, feche esta aba e tente de novo em uma nova aba.</string>
+    <string name="upload_choose">Escolher arquivos</string>
+    <string name="upload_photo">Tirar foto</string>
+    <string name="upload_video">Gravar vídeo</string>
+    <string name="upload_audio">Gravar áudio</string>
+    <string name="upload_preparing">Preparando arquivos…</string>
+    <string name="upload_waiting">Aguardando o seletor do sistema…</string>
+    <string name="upload_unavailable">Não foi possível abrir o seletor de arquivos ou o gravador.</string>
+    <string name="upload_permission_denied">O sistema não concedeu permissão para gravar.</string>
+    <string name="upload_too_many">Escolha no máximo 512 arquivos por vez.</string>
+    <string name="upload_busy">Primeiro, conclua ou cancele a seleção de arquivos do sistema.</string>
+    <string name="upload_unreadable">Não foi possível ler os arquivos selecionados ou o armazenamento está cheio. Selecione os arquivos de novo.</string>
+</resources>

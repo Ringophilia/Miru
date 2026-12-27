@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Pesquisar ou digitar endereço</string>
+    <string name="ntp_incognito_title">Navegação privada</string>
+    <string name="ntp_incognito_description">A navegação privada não salva o histórico de navegação, cookies nem dados de formulários. Os arquivos baixados ficam no dispositivo.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipédia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Adicionar</string>
+    <string name="ntp_shortcut_add_title">Adicionar atalho</string>
+    <string name="ntp_shortcut_edit">Editar atalho</string>
+    <string name="ntp_shortcut_open_new_tab">Abrir em nova aba</string>
+    <string name="ntp_shortcut_open_incognito">Abrir em aba privada</string>
+    <string name="ntp_shortcut_remove">Remover</string>
+    <string name="ntp_shortcut_removed">Atalho removido</string>
+    <string name="ntp_undo">Desfazer</string>
+    <string name="ntp_shortcut_name">Nome</string>
+    <string name="ntp_shortcut_url">Endereço</string>
+    <string name="ntp_shortcut_invalid_url">Digite um endereço http ou https válido</string>
+    <string name="ntp_cancel">Cancelar</string>
+    <string name="ntp_save">Salvar</string>
+    <string name="ntp_shortcut_save_failed">Não foi possível salvar o atalho. Tente de novo.</string>
+    <string name="ntp_voice_search">Pesquisa por voz</string>
+    <string name="ntp_continue_watching">Continuar assistindo</string>
+    <string name="ntp_continue_watching_offline">Vídeo offline</string>
+    <string name="ntp_continue_watching_remove">Remover de Continuar assistindo</string>
+    <string name="ntp_continue_watching_removed">Removido de Continuar assistindo</string>
+</resources>

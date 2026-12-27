@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -71,6 +73,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.miru.design.MiruMotion
+import java.text.NumberFormat
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -173,7 +176,7 @@ internal fun DoubleTapArcRipple(
             Modifier
                 .fillMaxWidth(0.36f)
                 .fillMaxHeight()
-                .align(if (feedback.forward) Alignment.CenterEnd else Alignment.CenterStart)
+                .align(if (feedback.forward) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
                 .clip(clipShape)
                 .background(
                     Color.White.copy(
@@ -184,7 +187,7 @@ internal fun DoubleTapArcRipple(
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                Row(horizontalArrangement = Arrangement.Absolute.spacedBy((-6).dp)) {
                     for (i in 0 until 3) {
                         val order = if (feedback.forward) i else 2 - i
                         val p = ((progress.value * 3f) - order).coerceIn(0f, 1f)
@@ -238,7 +241,7 @@ internal fun HoldSpeedPill(
             label = "hold-phase",
         ).value
     }
-    val semanticLabel = stringResource(R.string.player_hold_feedback, speed)
+    val semanticLabel = playerSpeedLabel(speed, R.string.player_hold_feedback)
     Surface(
         modifier
             .testTag("player_hold_pill")
@@ -254,7 +257,7 @@ internal fun HoldSpeedPill(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                stringResource(R.string.player_hold_speed_short, speed),
+                playerSpeedLabel(speed),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold,
@@ -354,6 +357,8 @@ internal fun LevelIndicatorBar(
         if (level.brightness) R.string.player_brightness else R.string.player_volume,
         (level.fraction * 100f).roundToInt(),
     )
+    val locale = LocalConfiguration.current.locales[0]
+    val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
     Surface(
         modifier.widthIn(min = 200.dp, max = 236.dp).testTag("player_level_indicator")
             .clearAndSetSemantics { text = AnnotatedString(label) },
@@ -383,7 +388,7 @@ internal fun LevelIndicatorBar(
                 )
             }
             Text(
-                "${(level.fraction * 100f).roundToInt()}%",
+                percent.format(level.fraction),
                 color = Color.White,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.SemiBold,

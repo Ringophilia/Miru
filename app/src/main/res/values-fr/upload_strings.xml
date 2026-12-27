@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Importer des fichiers</string>
+    <string name="upload_folder_title">Importer un dossier</string>
+    <string name="upload_folder_choose">Choisir un dossier</string>
+    <string name="upload_folder_confirm_title">Autoriser l’importation de ce dossier ?</string>
+    <string name="upload_folder_confirm_detail">Le site pourra lire les fichiers et les noms des dossiers contenus dans « %1$s ».</string>
+    <string name="upload_folder_allow">Autoriser l’importation</string>
+    <string name="upload_folder_unavailable">Impossible de préparer l’intégralité de ce dossier. Choisissez-en un autre. Si le problème persiste, fermez cet onglet et réessayez dans un nouvel onglet.</string>
+    <string name="upload_choose">Choisir des fichiers</string>
+    <string name="upload_photo">Prendre une photo</string>
+    <string name="upload_video">Enregistrer une vidéo</string>
+    <string name="upload_audio">Enregistrer un son</string>
+    <string name="upload_preparing">Préparation des fichiers…</string>
+    <string name="upload_waiting">En attente du sélecteur système…</string>
+    <string name="upload_unavailable">Impossible d’ouvrir le sélecteur de fichiers ou l’enregistreur.</string>
+    <string name="upload_permission_denied">Le système n’a pas accordé l’autorisation d’enregistrer.</string>
+    <string name="upload_too_many">Sélectionnez 512 fichiers au maximum à la fois.</string>
+    <string name="upload_busy">Terminez ou annulez d’abord la sélection de fichiers du système.</string>
+    <string name="upload_unreadable">Impossible de lire les fichiers sélectionnés ou espace de stockage insuffisant. Sélectionnez à nouveau les fichiers.</string>
+</resources>

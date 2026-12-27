@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">인증서를 선택하지 않았거나 일치하는 인증서가 없어 인증을 취소했습니다.</string>
+    <string name="client_certificate_unavailable">시스템 인증서 선택 화면을 열 수 없어 인증을 취소했습니다.</string>
+    <string name="client_certificate_title">클라이언트 인증서 요청</string>
+    <string name="client_certificate_detail">이 사이트에서는 클라이언트 인증서로 본인 확인을 진행합니다. Android에서 인증서를 선택하거나 인증 요청을 취소하세요.</string>
+    <string name="client_certificate_private">인증서 선택과 승인은 Android에서 관리합니다. Miru는 선택한 인증서의 별칭을 저장하지 않지만 인증서의 신원 정보는 사이트에 전송됩니다.</string>
+    <string name="client_certificate_waiting">이미 열려 있는 시스템 화면에서 인증서 선택을 완료하세요</string>
+    <string name="client_certificate_choose">시스템 인증서 선택</string>
+    <string name="client_certificate_page">현재 페이지: %1$s</string>
+</resources>

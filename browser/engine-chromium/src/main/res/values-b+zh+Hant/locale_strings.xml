@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">輕觸要封鎖的網頁元素</string>
+    <string name="picker_cancel">取消</string>
+    <string name="picker_block">封鎖</string>
+    <string name="filter_core">EasyList（一般廣告）</string>
+    <string name="filter_privacy">EasyPrivacy（隱私與追蹤防護）</string>
+    <string name="filter_hosts">Peter Lowe 廣告與追蹤清單</string>
+    <string name="filter_mobile">AdGuard 行動廣告規則</string>
+    <string name="filter_trackers">HaGeZi 綜合追蹤與廣告規則</string>
+    <string name="filter_annoyances">AdGuard 彈出式視窗與 Cookie 提示封鎖</string>
+    <string name="filter_cn">中文網站規則（EasyList China）</string>
+</resources>

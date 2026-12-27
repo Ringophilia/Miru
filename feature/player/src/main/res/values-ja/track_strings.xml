@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">字幕と音声</string>
+    <string name="player_audio_tracks">音声トラック</string>
+    <string name="player_no_audio_tracks">選択できる音声トラックがありません</string>
+    <string name="player_track_number">トラック %1$d</string>
+    <string name="player_subtitles">字幕</string>
+    <string name="player_subtitle_off">字幕オフ</string>
+    <string name="player_local_subtitle">端末内の字幕</string>
+    <string name="player_subtitle_import">端末から字幕を読み込む</string>
+    <string name="player_subtitle_loading">字幕を読み込んでいます…</string>
+    <string name="player_subtitle_loaded">読み込み完了：%1$s</string>
+    <string name="player_subtitle_formats">SRT、VTT、テキストのみの ASS · 最大 2 MB</string>
+    <string name="player_subtitle_import_error">字幕を読み込めませんでした。有効な SRT、VTT、ASS ファイルを選択してください。</string>
+    <string name="player_subtitle_size">字幕のサイズ</string>
+    <string name="player_subtitle_size_value">字幕のサイズ %1$d sp</string>
+    <string name="player_subtitle_margin">字幕の下余白</string>
+    <string name="player_subtitle_background">字幕の背景の不透明度</string>
+    <string name="player_source_resolution">入力 %1$s · %2$d×%3$d</string>
+</resources>

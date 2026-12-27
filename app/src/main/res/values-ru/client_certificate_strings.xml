@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Сертификат не выбран или не найден подходящий. Аутентификация отменена.</string>
+    <string name="client_certificate_unavailable">Системное окно выбора сертификата недоступно. Аутентификация отменена.</string>
+    <string name="client_certificate_title">Запрос клиентского сертификата</string>
+    <string name="client_certificate_detail">Сайт использует клиентский сертификат для подтверждения вашей личности. Перейдите к выбору сертификата в Android или отмените запрос на аутентификацию.</string>
+    <string name="client_certificate_private">Выбором сертификата и авторизацией управляет Android. Miru не запоминает выбранный псевдоним. Сайт получит сведения о владельце выбранного сертификата.</string>
+    <string name="client_certificate_waiting">Завершите выбор сертификата в уже открытом системном окне</string>
+    <string name="client_certificate_choose">Выбрать системный сертификат</string>
+    <string name="client_certificate_page">Текущая страница: %1$s</string>
+</resources>

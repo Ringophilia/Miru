@@ -3,6 +3,7 @@
 package app.miru.browser.engine
 
 import org.json.JSONObject
+import java.util.Locale
 
 /**
  * Self-contained isolated-world scripts executed in `ISOLATED_WORLD_ID_CONTENT_END` via C++ `MiruTab`.
@@ -10,9 +11,12 @@ import org.json.JSONObject
  * 128-bit `__MIRU_NONCE__` token substituted strictly inside native memory.
  */
 internal object ChromiumPageScripts {
+    // JavaScript literals must use ASCII digits and a decimal point in every app locale.
+    private fun speedLiteral(speed: Float) = "%.2f".format(Locale.ROOT, speed.coerceIn(0.5f, 3.0f))
+
     fun pageAgentScript(holdEnabled: Boolean, holdSpeed: Float): String {
         val enabledLit = if (holdEnabled) "true" else "false"
-        val speedLit = "%.2f".format(holdSpeed.coerceIn(0.5f, 3.0f))
+        val speedLit = speedLiteral(holdSpeed)
         return """
             (() => {
               if (globalThis.__miruAgentInstalled) {
@@ -185,49 +189,61 @@ internal object ChromiumPageScripts {
               const finite = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
               const srcOf = (el) => el.currentSrc || el.src || '';
               const elements = () => [...document.querySelectorAll('video,audio')];
+              const frameId = crypto.getRandomValues(new Uint32Array(2)).join('-');
+              const encrypted = new WeakSet();
+              const protectedMedia = (el) => !!el.tokens || encrypted.has(el);
               let lastPaused = null;
 
-              const collectItems = () => elements().map((el) => ({
+              // Resource timing only disambiguates manifests already captured by Chromium.
+              // A blob URL itself is never sent to the native player.
+              const recentManifests = () => performance.getEntriesByType('resource').slice(-256)
+                .map((entry) => entry.name).filter((url) => /\.(m3u8|mpd)([?#]|$)/i.test(url))
+                .slice(-8).reverse();
+              const collectItems = () => elements().filter(srcOf)
+                .sort((a, b) => Number(isPlaying(b)) - Number(isPlaying(a))).slice(0, 32).map((el) => ({
                 url: srcOf(el),
                 kind: el.tagName === 'AUDIO' ? 'AUDIO' : 'VIDEO',
                 duration: finite(el.duration),
                 position: finite(el.currentTime),
                 width: el.videoWidth || 0,
                 height: el.videoHeight || 0,
-                playing: !el.paused && !el.ended,
-                drm: !!el.mediaKeys || el.dataset.miruEncrypted === 'true',
+                playing: isPlaying(el) && !el.error && el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA,
+                drm: protectedMedia(el),
               }));
 
               const reportMedia = (evt = '') => {
-                const items = collectItems();
+                const items = evt === 'pagehide' ? [] : collectItems();
                 if (!items.length && !evt) return;
-                emit({ kind: 'dom_media', event: evt, isTop: window === window.top, pageUrl: location.href, title: document.title || '', items });
+                const manifests = items.some((item) => item.url.startsWith('blob:')) ? recentManifests() : [];
+                emit({ kind: 'dom_media', event: evt, frameId, isTop: window === window.top,
+                  pageUrl: location.href, title: document.title || '', items, manifests });
               };
               globalThis.__miruReportMedia = reportMedia;
 
-              for (const evt of ['loadedmetadata', 'durationchange', 'play', 'pause', 'emptied', 'encrypted', 'seeking', 'seeked']) {
+              for (const evt of ['loadedmetadata', 'loadeddata', 'durationchange', 'resize', 'play', 'playing',
+                  'pause', 'ended', 'emptied', 'error', 'encrypted', 'seeking', 'seeked']) {
                 document.addEventListener(evt, (e) => {
                   if (!(e.target instanceof HTMLMediaElement)) return;
-                  if (evt === 'encrypted') e.target.dataset.miruEncrypted = 'true';
+                  if (evt === 'encrypted') encrypted.add(e.target);
                   reportMedia(evt);
                 }, true);
               }
               document.addEventListener('fullscreenchange', () => reportMedia('fullscreen'));
+              window.addEventListener('pagehide', () => reportMedia('pagehide'));
+              window.addEventListener('pageshow', (e) => { if (e.persisted) reportMedia(''); });
 
-              globalThis.__miruPrepareMedia = (targetUrl, targetKey) => {
+              globalThis.__miruPrepareMedia = (targetUrl, token, targetFrame) => {
+                if (targetFrame && targetFrame !== frameId) return { found: false };
                 cancelHold();
                 const list = elements();
-                const normKey = (u) => { try { const parsed = new URL(u); return parsed.origin + parsed.pathname; } catch (_) { return u; } };
-                const el = list.find((e) => srcOf(e) === targetUrl)
-                  || list.find((e) => normKey(srcOf(e)) === targetKey)
-                  || list.find((e) => !e.paused && !e.ended && srcOf(e).startsWith('blob:'))
-                  || (list.length === 1 && srcOf(list[0]).startsWith('blob:') ? list[0] : null);
+                const el = list.find((e) => isPlaying(e) && srcOf(e) === targetUrl)
+                  || list.find((e) => srcOf(e) === targetUrl);
                 if (!el) return { found: false };
-                const drm = !!el.mediaKeys || el.dataset.miruEncrypted === 'true';
+                const drm = protectedMedia(el);
                 const wasPlaying = !el.paused && !el.ended;
                 const position = finite(el.currentTime);
                 if (!drm) {
-                  lastPaused = { element: el, wasPlaying };
+                  lastPaused = { element: el, wasPlaying, token, url: srcOf(el) };
                   try { el.pause(); } catch (_) {}
                 }
                 return {
@@ -241,8 +257,10 @@ internal object ChromiumPageScripts {
                 };
               };
 
-              globalThis.__miruRestoreMedia = () => {
-                if (lastPaused?.wasPlaying && lastPaused.element?.isConnected) {
+              globalThis.__miruRestoreMedia = (token) => {
+                if (!lastPaused || lastPaused.token !== token) return false;
+                if (lastPaused.wasPlaying && lastPaused.element?.isConnected &&
+                    srcOf(lastPaused.element) === lastPaused.url) {
                   lastPaused.element.play().catch(() => {});
                 }
                 lastPaused = null;
@@ -256,19 +274,19 @@ internal object ChromiumPageScripts {
 
     fun webHoldConfigScript(holdEnabled: Boolean, holdSpeed: Float): String {
         val enabledLit = if (holdEnabled) "true" else "false"
-        val speedLit = "%.2f".format(holdSpeed.coerceIn(0.5f, 3.0f))
+        val speedLit = speedLiteral(holdSpeed)
         return "globalThis.__miruConfigureHold?.({ holdEnabled: $enabledLit, holdSpeed: $speedLit });"
     }
 
-    fun prepareMediaScript(mediaUrl: String, mediaKey: String): String {
+    fun prepareMediaScript(mediaUrl: String, token: String, frameId: String): String {
         val qUrl = JSONObject.quote(mediaUrl)
-        val qKey = JSONObject.quote(mediaKey)
-        return "globalThis.__miruPrepareMedia ? globalThis.__miruPrepareMedia($qUrl, $qKey) : { found: false };"
+        val qToken = JSONObject.quote(token)
+        return "globalThis.__miruPrepareMedia ? globalThis.__miruPrepareMedia($qUrl, $qToken, ${JSONObject.quote(frameId)}) : { found: false };"
     }
 
-    fun restoreMediaScript(): String = "globalThis.__miruRestoreMedia ? globalThis.__miruRestoreMedia() : false;"
+    fun restoreMediaScript(token: String): String = "globalThis.__miruRestoreMedia?.(${JSONObject.quote(token)});"
 
-    fun elementPickerScript(): String = """
+    fun elementPickerScript(hint: String, cancel: String, block: String, rtl: Boolean): String = """
         (() => {
           if (globalThis.__miruPickerCleanup) globalThis.__miruPickerCleanup();
           const emit = (payload) => {
@@ -283,12 +301,13 @@ internal object ChromiumPageScripts {
           bar.style.cssText = 'pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(20,20,24,.94);color:#fff;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw;';
           const label = document.createElement('span');
           label.style.cssText = 'max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          label.textContent = '点按页面元素以选中屏蔽';
+          bar.dir = '${if (rtl) "rtl" else "ltr"}';
+          label.textContent = ${JSONObject.quote(hint)};
           const btnCancel = document.createElement('button');
-          btnCancel.textContent = '取消';
+          btnCancel.textContent = ${JSONObject.quote(cancel)};
           btnCancel.style.cssText = 'border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.16);color:#fff;font:600 13px system-ui,sans-serif;';
           const btnConfirm = document.createElement('button');
-          btnConfirm.textContent = '屏蔽';
+          btnConfirm.textContent = ${JSONObject.quote(block)};
           btnConfirm.disabled = true;
           btnConfirm.style.cssText = 'border:0;border-radius:999px;padding:6px 14px;background:#e53935;color:#fff;font:600 13px system-ui,sans-serif;opacity:.45;';
           bar.append(label, btnCancel, btnConfirm);

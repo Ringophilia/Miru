@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Nhật ký</string>
+    <string name="history_back">Quay lại</string>
+    <string name="history_search">Tìm trong nhật ký</string>
+    <string name="history_clear_search">Xóa nội dung tìm kiếm</string>
+    <string name="history_empty">Các trang bạn truy cập sẽ xuất hiện ở đây. Thẻ riêng tư không lưu nhật ký.</string>
+    <string name="history_no_results">Không có mục nào phù hợp trong nhật ký</string>
+    <string name="history_today">Hôm nay</string>
+    <string name="history_yesterday">Hôm qua</string>
+    <string name="history_clear">Xóa nhật ký…</string>
+    <string name="history_clear_title">Xóa nhật ký</string>
+    <string name="history_range_hour">Một giờ qua</string>
+    <string name="history_range_today">Hôm nay</string>
+    <string name="history_range_all">Từ trước đến nay</string>
+    <string name="history_clear_confirm">Xóa</string>
+    <string name="history_cancel">Hủy</string>
+    <string name="history_deleted">Đã xóa 1 mục</string>
+    <string name="history_cleared">Đã xóa nhật ký</string>
+    <string name="history_undo">Hoàn tác</string>
+    <string name="history_more">Thao tác khác: %1$s</string>
+    <string name="history_open_new_tab">Mở trong thẻ mới</string>
+    <string name="history_open_private">Mở trong thẻ riêng tư</string>
+    <string name="history_copy">Sao chép liên kết</string>
+    <string name="history_delete">Xóa</string>
+</resources>

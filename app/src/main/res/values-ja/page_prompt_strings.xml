@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">ページからのメッセージ</string>
+    <string name="page_prompt_unknown_origin">送信元不明</string>
+    <string name="page_prompt_embedded">現在のページ：%1$s</string>
+    <string name="page_prompt_confirm">OK</string>
+    <string name="page_prompt_cancel">キャンセル</string>
+    <string name="page_prompt_input">回答</string>
+    <string name="page_prompt_stop_dialogs">このページでこれ以上ダイアログを表示しない</string>
+    <string name="page_prompt_leave_title">このページを離れますか？</string>
+    <string name="page_prompt_leave_detail">保存していない変更は失われる可能性があります。</string>
+    <string name="page_prompt_leave">ページを離れる</string>
+    <string name="page_prompt_stay">ページに留まる</string>
+    <string name="page_prompt_repost_title">フォームを再送信しますか？</string>
+    <string name="page_prompt_repost_detail">先ほど送信したデータをもう一度送信します。</string>
+    <string name="page_prompt_resubmit">再送信</string>
+    <string name="page_prompt_auth_title">ウェブサイトの認証</string>
+    <string name="page_prompt_proxy_title">プロキシ認証</string>
+    <string name="page_prompt_username">ユーザー名</string>
+    <string name="page_prompt_password">パスワード</string>
+    <string name="page_prompt_auth_failed">認証に失敗しました。ユーザー名とパスワードを確認してください。</string>
+    <string name="page_prompt_auth_unencrypted">この接続は暗号化されていません。</string>
+    <string name="page_prompt_auth_cross_origin">ページに埋め込まれたコンテンツが認証を求めています。</string>
+</resources>

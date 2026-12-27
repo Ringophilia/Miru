@@ -216,7 +216,7 @@ class OfflineCoordinator private constructor(private val context: Application) {
         return withContext(Dispatchers.IO) {
             val download = target.downloadIndex.getDownload(id)?.takeIf { it.state == Download.STATE_COMPLETED && id !in permanentlyCancelled } ?: return@withContext null
             val metadata = OfflineMetadata.decode(download.request.data)
-            val title = preferences.getString("title.$id", metadata.title).orEmpty()
+            val title = displayTitle(id, metadata)
             OfflinePlayback(download.request.toMediaItem().buildUpon().setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build(), OfflineStorage.get(context).cached(id))
         }
     }
@@ -320,6 +320,9 @@ class OfflineCoordinator private constructor(private val context: Application) {
         }
     }
 
+    private fun displayTitle(id: String, metadata: OfflineMetadata): String =
+        preferences.getString("title.$id", metadata.title).orEmpty().ifBlank { context.getString(R.string.offline_video) }
+
     private fun item(download: Download): OfflineItem {
         val data = OfflineMetadata.decode(download.request.data)
         val failure = errors[download.request.id] ?: preferences.getString("error.${download.request.id}", null)
@@ -331,7 +334,7 @@ class OfflineCoordinator private constructor(private val context: Application) {
             Download.STATE_STOPPED -> when(download.stopReason) { STOP_CANCELLED -> "cancelled"; STOP_AUTH, STOP_FOREGROUND -> "failed"; else -> "paused" }
             else -> if(manager?.notMetRequirements != 0) "waiting_network" else "queued"
         }
-        return OfflineItem(download.request.id, download.request.uri.toString(), preferences.getString("title.${download.request.id}", data.title).orEmpty(),
+        return OfflineItem(download.request.id, download.request.uri.toString(), displayTitle(download.request.id, data),
             download.request.mimeType.orEmpty(), data.pageUrl, data.quality, status, failure,
             download.bytesDownloaded, download.contentLength, download.percentDownloaded, download.startTimeMs,
             download.updateTimeMs.takeIf { status == "completed" }, data.isPrivate)

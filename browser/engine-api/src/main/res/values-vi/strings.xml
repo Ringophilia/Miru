@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">Thông báo từ trang web</string>
+    <string name="web_notification_private_title">Thông báo từ trang web trong thẻ riêng tư</string>
+    <string name="web_notification_private_text">Nhấn để quay lại chế độ duyệt web riêng tư</string>
+</resources>

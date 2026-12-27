@@ -37,14 +37,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.miru.design.MiruMotion
 import app.miru.design.animationsReduced
 
-/** Translucent right-side settings/track/superres panel aligned with Spec 7.4. */
+/** Translucent settings/track/superres panel anchored to the trailing edge. */
 @Composable
 internal fun PlayerSidePanel(
     visible: Boolean,
@@ -55,6 +57,7 @@ internal fun PlayerSidePanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (visible) BackHandler(onBack = onDismiss)
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = visible,
@@ -77,13 +80,13 @@ internal fun PlayerSidePanel(
             enter = if (reducedMotion) {
                 fadeIn(tween(MiruMotion.short2))
             } else {
-                slideInHorizontally(tween(320, easing = MiruMotion.emphasizedDecelerate)) { it } +
+                slideInHorizontally(tween(320, easing = MiruMotion.emphasizedDecelerate)) { direction * it } +
                     fadeIn(tween(200))
             },
             exit = if (reducedMotion) {
                 fadeOut(tween(MiruMotion.short2))
             } else {
-                slideOutHorizontally(tween(200, easing = MiruMotion.emphasizedAccelerate)) { it } +
+                slideOutHorizontally(tween(200, easing = MiruMotion.emphasizedAccelerate)) { direction * it } +
                     fadeOut(tween(MiruMotion.short2))
             },
             modifier = Modifier.align(Alignment.CenterEnd),

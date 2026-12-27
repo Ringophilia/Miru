@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Historial</string>
+    <string name="history_back">Atrás</string>
+    <string name="history_search">Buscar en el historial</string>
+    <string name="history_clear_search">Borrar búsqueda</string>
+    <string name="history_empty">Aquí aparecerán las páginas que visites. Las pestañas privadas no dejan historial.</string>
+    <string name="history_no_results">No hay coincidencias en el historial</string>
+    <string name="history_today">Hoy</string>
+    <string name="history_yesterday">Ayer</string>
+    <string name="history_clear">Borrar historial…</string>
+    <string name="history_clear_title">Borrar historial</string>
+    <string name="history_range_hour">Última hora</string>
+    <string name="history_range_today">Hoy</string>
+    <string name="history_range_all">Desde siempre</string>
+    <string name="history_clear_confirm">Borrar</string>
+    <string name="history_cancel">Cancelar</string>
+    <string name="history_deleted">Se ha eliminado 1 elemento</string>
+    <string name="history_cleared">Historial borrado</string>
+    <string name="history_undo">Deshacer</string>
+    <string name="history_more">Más acciones: %1$s</string>
+    <string name="history_open_new_tab">Abrir en una pestaña nueva</string>
+    <string name="history_open_private">Abrir en pestaña privada</string>
+    <string name="history_copy">Copiar enlace</string>
+    <string name="history_delete">Eliminar</string>
+</resources>

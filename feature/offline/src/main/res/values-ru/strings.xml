@@ -1,0 +1,19 @@
+<resources>
+    <string name="offline_title">Офлайн-видео</string>
+    <string name="offline_video">Офлайн-видео</string>
+    <plurals name="offline_downloading">
+        <item quantity="one">Загружается %1$d видео</item>
+        <item quantity="few">Загружаются %1$d видео</item>
+        <item quantity="many">Загружается %1$d видео</item>
+        <item quantity="other">Загружается %1$d видео</item>
+    </plurals>
+    <string name="offline_waiting_network">Ожидание сети</string>
+    <string name="offline_complete">Видео доступно офлайн</string>
+    <string name="offline_paused">Приостановлено</string>
+    <string name="offline_failed">Ошибка загрузки. Нажмите для просмотра</string>
+    <string name="offline_auth_required">Вернитесь на исходную страницу и войдите снова</string>
+    <string name="offline_pause_all">Приостановить все</string>
+    <string name="offline_cancel_all">Отменить все</string>
+    <string name="offline_resume">Возобновить</string>
+    <string name="offline_cancel">Отмена</string>
+</resources>

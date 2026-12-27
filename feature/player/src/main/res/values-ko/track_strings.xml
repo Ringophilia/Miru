@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">자막 및 오디오</string>
+    <string name="player_audio_tracks">오디오 트랙</string>
+    <string name="player_no_audio_tracks">선택할 수 있는 오디오 트랙이 없습니다</string>
+    <string name="player_track_number">트랙 %1$d</string>
+    <string name="player_subtitles">자막</string>
+    <string name="player_subtitle_off">자막 끄기</string>
+    <string name="player_local_subtitle">기기에 저장된 자막</string>
+    <string name="player_subtitle_import">기기에서 자막 불러오기</string>
+    <string name="player_subtitle_loading">자막 불러오는 중…</string>
+    <string name="player_subtitle_loaded">불러옴: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT 및 일반 텍스트 ASS · 최대 2MB</string>
+    <string name="player_subtitle_import_error">자막을 읽을 수 없습니다. 올바른 SRT, VTT 또는 ASS 파일을 선택하세요.</string>
+    <string name="player_subtitle_size">자막 크기</string>
+    <string name="player_subtitle_size_value">자막 크기 %1$dsp</string>
+    <string name="player_subtitle_margin">자막 하단 여백</string>
+    <string name="player_subtitle_background">자막 배경 불투명도</string>
+    <string name="player_source_resolution">원본 %1$s · %2$d×%3$d</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">วิดีโอออฟไลน์ · %1$s</string>
+    <string name="download_removing">กำลังลบเนื้อหาออฟไลน์</string>
+    <string name="download_delete_offline">ลบวิดีโอออฟไลน์ไหม</string>
+    <string name="download_delete_offline_detail">ระบบจะลบวิดีโอออฟไลน์และประวัติการดาวน์โหลดที่เกี่ยวข้อง คุณเลิกทำได้ภายใน 6 วินาที</string>
+    <string name="download_keep_ordinary_files">เก็บไฟล์ที่ดาวน์โหลดตามปกติไว้</string>
+    <string name="download_clear_completed_offline">ระบบจะลบประวัติการดาวน์โหลดที่เสร็จแล้วและวิดีโอออฟไลน์ ไฟล์ที่ดาวน์โหลดตามปกติจะยังอยู่ในอุปกรณ์นี้</string>
+    <string name="offline_download_title">ดาวน์โหลดวิดีโอไว้ดูออฟไลน์</string>
+    <string name="offline_video_name">ชื่อวิดีโอ</string>
+    <string name="offline_quality_title">เลือกคุณภาพ</string>
+    <string name="offline_quality_unavailable">ไม่มีตัวเลือกคุณภาพที่ดาวน์โหลดได้</string>
+    <string name="offline_download_detail">เล่นโดยไม่ต้องเชื่อมต่ออินเทอร์เน็ตได้จากดาวน์โหลด → วิดีโอ ขนาดไฟล์ขึ้นอยู่กับความยาวและคุณภาพวิดีโอ</string>
+    <string name="offline_private_warning">วิดีโอนี้มาจากแท็บส่วนตัว วิดีโอออฟไลน์และประวัติการดาวน์โหลดยังคงอยู่ในอุปกรณ์นี้แม้จะปิดแท็บส่วนตัวแล้ว</string>
+    <string name="offline_private_acknowledgement">ฉันเข้าใจว่าวิดีโอออฟไลน์นี้จะยังอยู่ในอุปกรณ์</string>
+</resources>

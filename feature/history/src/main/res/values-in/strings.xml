@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Histori</string>
+    <string name="history_back">Kembali</string>
+    <string name="history_search">Cari di histori</string>
+    <string name="history_clear_search">Hapus penelusuran</string>
+    <string name="history_empty">Halaman yang Anda kunjungi muncul di sini. Tab pribadi tidak menyimpan histori.</string>
+    <string name="history_no_results">Tidak ada histori yang cocok</string>
+    <string name="history_today">Hari ini</string>
+    <string name="history_yesterday">Kemarin</string>
+    <string name="history_clear">Hapus histori…</string>
+    <string name="history_clear_title">Hapus histori</string>
+    <string name="history_range_hour">Satu jam terakhir</string>
+    <string name="history_range_today">Hari ini</string>
+    <string name="history_range_all">Semua waktu</string>
+    <string name="history_clear_confirm">Hapus</string>
+    <string name="history_cancel">Batal</string>
+    <string name="history_deleted">1 item dihapus</string>
+    <string name="history_cleared">Histori dihapus</string>
+    <string name="history_undo">Urungkan</string>
+    <string name="history_more">Tindakan lainnya: %1$s</string>
+    <string name="history_open_new_tab">Buka di tab baru</string>
+    <string name="history_open_private">Buka di tab pribadi</string>
+    <string name="history_copy">Salin tautan</string>
+    <string name="history_delete">Hapus</string>
+</resources>

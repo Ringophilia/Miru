@@ -1,0 +1,39 @@
+<resources>
+    <string name="player_confirm_clear">Limpar agora</string>
+    <string name="player_settings">Player</string>
+    <string name="player_cache_group">Cache e retomada</string>
+    <string name="player_cache_limit">Limite do cache de reprodução</string>
+    <string name="player_prebuffer">Duração do pré-carregamento</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="player_buffer_detail">As configurações de buffer serão aplicadas na próxima vez que você abrir um vídeo. Em redes limitadas com a economia de dados do sistema ativada, o pré-carregamento é limitado a 30 segundos.</string>
+    <string name="player_cache_used">Cache de reprodução usado</string>
+    <string name="player_clear_progress">Progresso da reprodução</string>
+    <string name="player_private_cache_detail">A reprodução privada não usa o cache em disco nem lê ou salva o progresso da reprodução.</string>
+    <string name="player_gestures">Gestos de reprodução</string>
+    <string name="player_double_tap">Duração do salto com toque duplo</string>
+    <string name="player_hold">Velocidade ao tocar e segurar</string>
+    <string name="player_drag_range">Salto ao deslizar de uma borda à outra</string>
+    <string name="player_center_double_tap">Toque duas vezes no centro para reproduzir ou pausar</string>
+    <string name="player_brightness_gesture">Deslize no lado esquerdo para ajustar o brilho</string>
+    <string name="player_volume_gesture">Deslize no lado direito para ajustar o volume</string>
+    <string name="player_haptics">Vibração ao usar gestos</string>
+    <string name="player_behavior">Comportamento da reprodução</string>
+    <string name="player_default_speed">Velocidade de reprodução padrão</string>
+    <string name="player_remember_progress">Lembrar posição de reprodução</string>
+    <string name="player_default_aspect">Proporção de tela padrão</string>
+    <string name="player_default_decoder">Decodificador padrão</string>
+    <string name="player_auto_pip">Ativar picture-in-picture automaticamente</string>
+    <string name="player_clear">Limpar</string>
+    <string name="player_cancel">Cancelar</string>
+    <string name="player_clear_cache_title">Limpar o cache de reprodução?</string>
+    <string name="player_clear_cache_detail">Só a mídia temporária de streaming será removida. Os downloads serão mantidos. Vídeos em reprodução podem voltar a ser armazenados em cache.</string>
+    <string name="player_clear_progress_title">Limpar todo o progresso de reprodução?</string>
+    <string name="player_clear_progress_detail">Os vídeos serão reproduzidos desde o início. O progresso dos vídeos em reprodução continuará sendo salvo.</string>
+    <string name="player_data_cleared">Dados limpos</string>
+    <string name="player_settings_failed">Não foi possível concluir a operação. Tente de novo mais tarde.</string>
+</resources>

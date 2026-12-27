@@ -1,0 +1,28 @@
+<resources>
+    <string name="tabs_new">علامة تبويب جديدة</string>
+    <string name="tabs_regular">علامات التبويب</string>
+    <string name="tabs_incognito">خاص</string>
+    <string name="tabs_menu">قائمة علامات التبويب</string>
+    <string name="tabs_close_all">إغلاق كل علامات التبويب</string>
+    <string name="tabs_dismiss">العودة إلى التصفّح</string>
+    <string name="tabs_empty">ما من علامات تبويب بعد</string>
+    <string name="tabs_empty_incognito">ما من علامات تبويب خاصة بعد</string>
+    <string name="tabs_close_named">إغلاق \u2068%1$s\u2069</string>
+    <string name="tabs_private_preview">معاينة التصفّح الخاص مخفية</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">تحديد علامات التبويب</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="zero">علامات التبويب المحددة: %1$d</item>
+        <item quantity="one">علامات التبويب المحددة: %1$d</item>
+        <item quantity="two">علامات التبويب المحددة: %1$d</item>
+        <item quantity="few">تم تحديد %1$d علامات تبويب</item>
+        <item quantity="many">تم تحديد %1$d علامة تبويب</item>
+        <item quantity="other">تم تحديد %1$d علامة تبويب</item>
+    </plurals>
+    <string name="tabs_select_all">تحديد الكل</string>
+    <string name="tabs_deselect_all">إلغاء التحديد</string>
+    <string name="tabs_close_selected">إغلاق علامات التبويب المحددة</string>
+    <string name="tabs_exit_selection">الخروج من وضع التحديد</string>
+    <string name="tabs_move_earlier">نقل إلى موضع سابق</string>
+    <string name="tabs_move_later">نقل إلى موضع لاحق</string>
+</resources>

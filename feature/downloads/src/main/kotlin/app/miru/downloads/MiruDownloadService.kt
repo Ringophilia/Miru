@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import java.util.Locale
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
@@ -103,12 +104,15 @@ internal fun downloadStatusLabel(context:android.content.Context,item:DownloadIt
     if(item.status == "failed" && item.error?.startsWith("HTTP_") == true) return context.getString(R.string.download_http_error, item.error.removePrefix("HTTP_"))
     return when(item.status) {
     "running" -> {
-        val progress="${formatDownloadBytes(item.downloadedBytes)} / ${if(item.totalBytes>=0)formatDownloadBytes(item.totalBytes) else context.getString(R.string.download_unknown_size)}"
+        val locale = context.resources.configuration.locales[0]
+        val total = if (item.totalBytes >= 0) formatDownloadBytes(item.totalBytes, locale)
+            else context.getString(R.string.download_unknown_size)
+        val progress = "${formatDownloadBytes(item.downloadedBytes, locale)} / $total"
         if (item.speedBytesPerSec > 0 && item.totalBytes > item.downloadedBytes) {
             val seconds = 1 + (item.totalBytes - item.downloadedBytes - 1) / item.speedBytesPerSec
             context.resources.getQuantityString(
                 R.plurals.download_progress_speed, seconds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-                progress, formatDownloadBytes(item.speedBytesPerSec), seconds,
+                progress, formatDownloadBytes(item.speedBytesPerSec, locale), seconds,
             )
         } else progress
     }
@@ -120,4 +124,9 @@ internal fun downloadStatusLabel(context:android.content.Context,item:DownloadIt
     else -> context.getString(when(item.error) { "AUTH_REQUIRED" -> R.string.download_auth_error; "DIRECTORY_REQUIRED","DIRECTORY" -> R.string.download_directory_error; "STORAGE" -> R.string.download_storage_error; "SOURCE_EXPIRED" -> R.string.download_source_error; "FOREGROUND_REQUIRED" -> R.string.download_foreground_error; else -> R.string.download_network_error })
     }
 }
-internal fun formatDownloadBytes(bytes:Long):String=when { bytes<1024 -> "$bytes B"; bytes<1024*1024 -> String.format(java.util.Locale.getDefault(),"%.1f KB",bytes/1024.0); bytes<1024L*1024*1024 -> String.format(java.util.Locale.getDefault(),"%.1f MB",bytes/(1024.0*1024)); else -> String.format(java.util.Locale.getDefault(),"%.1f GB",bytes/(1024.0*1024*1024)) }
+internal fun formatDownloadBytes(bytes: Long, locale: Locale): String = when {
+    bytes < 1024 -> String.format(locale, "%d B", bytes)
+    bytes < 1024 * 1024 -> String.format(locale, "%.1f KB", bytes / 1024.0)
+    bytes < 1024L * 1024 * 1024 -> String.format(locale, "%.1f MB", bytes / (1024.0 * 1024))
+    else -> String.format(locale, "%.1f GB", bytes / (1024.0 * 1024 * 1024))
+}

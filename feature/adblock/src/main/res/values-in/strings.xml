@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">Saat halaman dimuat, pemblokiran iklan belum dipastikan siap. Muat ulang halaman agar pemblokiran berlaku sepenuhnya.</string>
+    <string name="protection_unconfirmed">Muat ulang halaman ini untuk memastikan pemblokiran aktif</string>
+    <string name="reload">Muat ulang halaman</string>
+    <string name="title">Pemblokiran iklan</string>
+    <string name="back">Kembali</string>
+    <string name="global_switch">Pemblokiran iklan</string>
+    <string name="enabled">uBlock Origin %1$s · Aktif</string>
+    <string name="disabled">uBlock Origin %1$s · Nonaktif</string>
+    <string name="installing">Menyiapkan uBlock Origin…</string>
+    <string name="failed">Pemblokiran iklan gagal dimulai. Ketuk Coba lagi.</string>
+    <string name="retry">Coba lagi</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">%1$d permintaan diblokir di halaman ini</item>
+    </plurals>
+    <string name="site_controls">Pemblokiran iklan untuk situs ini</string>
+    <string name="site_controls_detail">Buka panel uBlock Origin dan gunakan tombol daya untuk mengaktifkan atau menonaktifkan pemblokiran di situs ini. Muat ulang untuk menerapkan perubahan.</string>
+    <string name="close_and_reload">Tutup panel dan muat ulang halaman</string>
+    <string name="popup_hint">Tombol daya mengontrol pemblokiran di situs ini. Halaman dimuat ulang saat panel ditutup.</string>
+    <string name="advanced">Filter dan setelan lanjutan</string>
+    <string name="advanced_detail">Buka dasbor uBlock Origin</string>
+    <string name="exceptions">Pengecualian situs</string>
+    <string name="exceptions_detail">Lihat dan edit situs tepercaya di uBlock Origin</string>
+    <string name="privacy">Menggunakan uBlock Origin dengan tanda tangan resmi. Ekstensi ini mengelola dan memperbarui daftar filter. Miru tidak mengunggah histori penjelajahan atau statistik pemblokiran.</string>
+    <string name="native_site_toggle">Blokir iklan di situs ini</string>
+    <string name="native_site_toggle_detail">Halaman dimuat ulang secara otomatis setelah perubahan</string>
+    <string name="native_element_picker">Blokir elemen halaman</string>
+    <string name="native_filter_lists">Daftar filter dan aturan khusus</string>
+    <string name="native_engine_summary">Mesin aturan bawaan (%1$s) · Langsung aktif saat aplikasi dibuka</string>
+    <string name="native_update_lists">Perbarui daftar filter</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">%1$d aturan</item>
+    </plurals>
+    <string name="native_no_exceptions">Belum ada pengecualian situs</string>
+    <string name="native_custom_rules">Aturan filter khusus</string>
+    <string name="native_custom_rule_hint">Misalnya ||ads.example.com^ atau example.com##.banner</string>
+    <string name="native_add_rule">Tambahkan</string>
+    <string name="native_remove_rule">Hapus</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">%1$d permintaan diblokir · Hemat sekitar %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">Domain yang diblokir di halaman ini (%1$d)</string>
+    <string name="native_blocked_log_expand">Tampilkan permintaan yang diblokir</string>
+    <string name="native_blocked_log_collapse">Ciutkan permintaan yang diblokir</string>
+    <string name="native_allow_blocked_host">Izinkan</string>
+</resources>

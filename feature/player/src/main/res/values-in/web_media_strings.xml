@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_web_hold">Tekan lama video web untuk mempercepat pemutaran</string>
+    <string name="player_auto_takeover">Otomatis buka video web yang sedang diputar di pemutar Miru</string>
+</resources>

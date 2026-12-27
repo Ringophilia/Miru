@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.miru.player
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,5 +33,12 @@ class PlayerBufferingSpeedTest {
 
     @Test fun allPlayerNoticesHaveValidStringResources() {
         assertTrue(PlayerNotice.entries.all { it.messageRes != 0 })
+    }
+
+    @Test fun localizedSpeedKeepsQuarterStepsAndDecimalSeparator() {
+        assertEquals("1,25", playbackRateNumber(1.25f, Locale.GERMANY))
+        assertEquals("2,0", playbackRateNumber(2f, Locale.FRANCE))
+        assertEquals("0.75", playbackRateNumber(0.75f, Locale.US))
+        assertEquals("2,5 MB/s", PlayerBufferingSpeed.formatSpeed(2_621_440L, Locale.GERMANY))
     }
 }

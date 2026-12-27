@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">ページの読み込み時に広告ブロックの準備が完了したか確認できませんでした。完全に適用するにはページを再読み込みしてください。</string>
+    <string name="protection_unconfirmed">ページを再読み込みしてブロック状況を確認してください</string>
+    <string name="reload">ページを再読み込み</string>
+    <string name="title">広告ブロック</string>
+    <string name="back">戻る</string>
+    <string name="global_switch">広告ブロック</string>
+    <string name="enabled">uBlock Origin %1$s · オン</string>
+    <string name="disabled">uBlock Origin %1$s · オフ</string>
+    <string name="installing">uBlock Origin を準備しています…</string>
+    <string name="failed">広告ブロックを開始できませんでした。［再試行］をタップしてください。</string>
+    <string name="retry">再試行</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">このページで %1$d 件のリクエストをブロック</item>
+    </plurals>
+    <string name="site_controls">このサイトの広告ブロック</string>
+    <string name="site_controls_detail">uBlock Origin のパネルを開き、電源ボタンでこのサイトの広告ブロックを切り替えてください。再読み込みすると反映されます。</string>
+    <string name="close_and_reload">パネルを閉じてページを再読み込み</string>
+    <string name="popup_hint">電源ボタンでこのサイトの広告ブロックを切り替えます。パネルを閉じるとページが再読み込みされます。</string>
+    <string name="advanced">フィルターと詳細設定</string>
+    <string name="advanced_detail">uBlock Origin のダッシュボードを開く</string>
+    <string name="exceptions">例外サイト</string>
+    <string name="exceptions_detail">uBlock Origin で信頼済みサイトを確認・編集</string>
+    <string name="privacy">公式署名付きの uBlock Origin を使用しています。フィルターリストは拡張機能が管理・更新します。Miru が閲覧履歴やブロック統計をアップロードすることはありません。</string>
+    <string name="native_site_toggle">このサイトの広告をブロック</string>
+    <string name="native_site_toggle_detail">変更後にページを自動で再読み込みします</string>
+    <string name="native_element_picker">ページの要素をブロック</string>
+    <string name="native_filter_lists">フィルターリストとカスタムルール</string>
+    <string name="native_engine_summary">ネイティブルールエンジン（%1$s）· 起動直後から有効</string>
+    <string name="native_update_lists">フィルターリストを更新</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">ルール %1$d 件</item>
+    </plurals>
+    <string name="native_no_exceptions">例外サイトはありません</string>
+    <string name="native_custom_rules">カスタムフィルタールール</string>
+    <string name="native_custom_rule_hint">例：||ads.example.com^ または example.com##.banner</string>
+    <string name="native_add_rule">追加</string>
+    <string name="native_remove_rule">削除</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">リクエストを %1$d 件ブロック · 約 %2$s 節約</item>
+    </plurals>
+    <string name="native_blocked_log_title">このページでブロックしたドメイン（%1$d）</string>
+    <string name="native_blocked_log_expand">ブロックしたリクエストを展開</string>
+    <string name="native_blocked_log_collapse">ブロックしたリクエストを折りたたむ</string>
+    <string name="native_allow_blocked_host">許可</string>
+</resources>

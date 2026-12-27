@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Kualitas ✦</string>
+    <string name="player_superres">Resolusi super</string>
+    <string name="player_superres_off">Nonaktif</string>
+    <string name="player_superres_auto">Otomatis</string>
+    <string name="player_superres_anime">Animasi</string>
+    <string name="player_superres_general">Umum</string>
+    <string name="player_superres_fast">Cepat</string>
+    <string name="player_superres_balanced">Seimbang</string>
+    <string name="player_superres_quality">Kualitas</string>
+    <string name="player_superres_tier">Tingkat pemrosesan</string>
+    <string name="player_superres_compare">Bandingkan dengan video asli</string>
+    <string name="player_superres_split">Posisi pembatas video asli dan hasil peningkatan</string>
+    <string name="player_superres_original">Asli</string>
+    <string name="player_superres_enhanced">Ditingkatkan</string>
+    <string name="player_superres_source">Sumber %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Keluaran %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU %1$.1f ms/frame (batas %2$.1f ms)</string>
+    <string name="player_superres_render_time">Render %1$.1f ms/frame (pengukuran tersinkronisasi)</string>
+    <string name="player_superres_waiting">Menunggu video yang sudah didekode dan statistik render…</string>
+    <string name="player_superres_failed">Resolusi super dinonaktifkan: %1$s</string>
+    <string name="player_superres_reduced">Resolusi super diturunkan ke %1$s</string>
+    <string name="player_superres_disabled_heat">Perangkat panas. Resolusi super dijeda</string>
+    <string name="player_superres_disabled_load">Beban perangkat tinggi. Resolusi super dinonaktifkan untuk pemutaran ini</string>
+    <string name="player_superres_limit">Tingkat stabil tertinggi perangkat: %1$s</string>
+    <string name="player_superres_benchmark">Uji performa perangkat</string>
+    <string name="player_superres_bypass_off">Menampilkan video langsung setelah didekode</string>
+    <string name="player_superres_bypass_native">Resolusi sumber mendekati resolusi keluaran. Mode otomatis melewati pemrosesan</string>
+    <string name="player_superres_bypass_hdr">Video HDR ditampilkan langsung</string>
+    <string name="player_superres_bypass_secure">Konten yang dilindungi ditampilkan langsung</string>
+    <string name="player_superres_bypass_speed">Kecepatan pemutaran di atas 1,5×. Resolusi super dijeda</string>
+    <string name="player_superres_bypass_pip">Resolusi super dijeda dalam mode gambar dalam gambar</string>
+    <string name="player_superres_bypass_error">Pemutaran ini kembali menggunakan keluaran langsung</string>
+</resources>

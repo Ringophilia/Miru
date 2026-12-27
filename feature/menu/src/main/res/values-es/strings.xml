@@ -1,0 +1,28 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="one">%1$d descarga activa</item>
+        <item quantity="many">%1$d descargas activas</item>
+        <item quantity="other">%1$d descargas activas</item>
+    </plurals>
+    <string name="menu_forward">Adelante</string>
+    <string name="menu_bookmark">Añadir a marcadores</string>
+    <string name="menu_download_page">Descargar página</string>
+    <string name="menu_page_info">Información de la página</string>
+    <string name="menu_reload">Recargar</string>
+    <string name="menu_stop">Detener carga</string>
+    <string name="menu_new_tab">Nueva pestaña</string>
+    <string name="menu_new_incognito">Nueva pestaña privada</string>
+    <string name="menu_history">Historial</string>
+    <string name="menu_downloads">Descargas</string>
+    <string name="menu_bookmarks">Marcadores</string>
+    <string name="menu_share">Compartir…</string>
+    <string name="menu_find">Buscar en la página</string>
+    <string name="menu_add_to_home">Añadir a la pantalla de inicio</string>
+    <string name="menu_desktop_site">Versión para ordenador</string>
+    <string name="menu_adblock">Bloqueo de anuncios</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_quit">Salir</string>
+    <string name="menu_bookmark_remove">Quitar marcador</string>
+    <string name="menu_adblock_page_and_total">%1$s · Total: %2$s</string>
+    <string name="menu_adblock_total">Total: %1$s</string>
+</resources>

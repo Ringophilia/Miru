@@ -1,0 +1,21 @@
+<resources>
+    <string name="media_title">الفيديوهات في هذه الصفحة</string>
+    <string name="media_empty">لم يتم رصد وسائط قابلة للتشغيل بعد</string>
+    <string name="media_number">فيديو %1$d</string>
+    <string name="media_play">تشغيل باستخدام Miru</string>
+    <string name="media_download">تنزيل هذا الفيديو</string>
+    <string name="media_copy_link">نسخ الرابط</string>
+    <string name="media_link_copied">تم نسخ الرابط</string>
+    <string name="media_web_only">شغّل هذه الوسائط على صفحة الويب</string>
+    <plurals name="media_short">
+        <item quantity="zero">فيديوهات قصيرة أخرى: %1$d</item>
+        <item quantity="one">فيديوهات قصيرة أخرى: %1$d</item>
+        <item quantity="two">فيديوهات قصيرة أخرى: %1$d</item>
+        <item quantity="few">%1$d فيديوهات قصيرة أخرى</item>
+        <item quantity="many">%1$d فيديو قصيرًا آخر</item>
+        <item quantity="other">%1$d فيديو قصير آخر</item>
+    </plurals>
+    <string name="media_hide_short">إخفاء الفيديوهات القصيرة</string>
+    <string name="media_probe_loading">جارٍ التحقّق من جودة الفيديو…</string>
+    <string name="media_probe_unknown">الجودة غير معروفة</string>
+</resources>

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "architecture": "v2.0-chromium-rust",
-  "appVersionName": "2.0.0-beta.1",
-  "appVersionCode": 33,
+  "appVersionName": "2.0.0-beta.2",
+  "appVersionCode": 34,
   "policyChecks": {
     "forbiddenMavenArtifacts": 0,
     "forbiddenCargoCopyleftCrates": 0,

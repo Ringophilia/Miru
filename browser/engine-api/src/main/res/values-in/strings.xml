@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">Notifikasi situs web</string>
+    <string name="web_notification_private_title">Notifikasi dari situs di tab pribadi</string>
+    <string name="web_notification_private_text">Ketuk untuk kembali ke penjelajahan pribadi</string>
+</resources>

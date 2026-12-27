@@ -29,7 +29,7 @@ import java.net.ServerSocket
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
-/** Actual DOM events + Gecko fullscreen state; no JavaScript execution hooks in the product. */
+/** Actual DOM events and fullscreen state; no JavaScript execution hooks in the product. */
 @RunWith(AndroidJUnit4::class)
 class WebMediaInteractionTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -114,20 +114,26 @@ class WebMediaInteractionTest {
         }
     }
 
-    @Test fun automaticTakeoverIsOptInAndPausesTheWebVideo() {
+    @Test fun automaticTakeoverIsOptInAndPausesTheWebVideo() = verifyTakeover("/page")
+
+    @Test fun automaticallyTakesOverVideoInDelayedEmbeddedPlayer() = verifyTakeover("/embedded")
+
+    private fun verifyTakeover(path: String) {
         val original = runBlocking { container.playerPreferences.settings.first() }
         var player: PlayerActivity? = null
         WebMediaOrigin(instrumentation.context).use { origin -> try {
-            runBlocking { container.playerPreferences.update { it.copy(autoTakeover = false) } }
-            compose.runOnIdle { browser.newTab("${origin.url}/page") }
+            runBlocking { container.playerPreferences.update { it.copy(autoTakeover = path == "/embedded") } }
+            compose.runOnIdle { browser.newTab(origin.url + path) }
             waitFor { browser.media.value[browser.state.value.selectedTabId]?.any { it.duration > 30 } == true }
             compose.waitForIdle()
             tap(24f)
-            waitFor { browser.media.value[browser.state.value.selectedTabId]?.any { it.canAutoTakeover } == true }
-            SystemClock.sleep(500)
-            instrumentation.runOnMainSync { player = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<PlayerActivity>().firstOrNull() }
-            assertNull("Automatic takeover must be off by default", player)
-            runBlocking { container.playerPreferences.update { it.copy(autoTakeover = true) } }
+            if (path == "/page") {
+                waitFor { browser.media.value[browser.state.value.selectedTabId]?.any { it.canAutoTakeover } == true }
+                SystemClock.sleep(500)
+                instrumentation.runOnMainSync { player = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<PlayerActivity>().firstOrNull() }
+                assertNull("Automatic takeover must be off by default", player)
+                runBlocking { container.playerPreferences.update { it.copy(autoTakeover = true) } }
+            }
             waitFor { instrumentation.runOnMainSync { player = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<PlayerActivity>().firstOrNull() }; player != null }
             waitFor { player!!.playback.state.value.ready && player!!.playback.state.value.playing }
             waitFor { browser.state.value.selectedTab?.title?.endsWith(":paused") == true }
@@ -151,13 +157,28 @@ private class WebMediaOrigin(context: Context) : Closeable {
             val request = reader.readLine()?.split(' ') ?: return@runCatching
             val headers = mutableMapOf<String, String>()
             while(true) { val header = reader.readLine()?.takeIf(String::isNotBlank) ?: break; headers[header.substringBefore(':').lowercase()] = header.substringAfter(':').trim() }
-            val page = request.getOrNull(1)?.substringBefore('?') == "/page"
-            val data = if(page) """
+            val path = request.getOrNull(1)?.substringBefore('?')
+            val page = path == "/page" || path == "/embedded"
+            val data = if (path == "/embedded") """
+                <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waiting for player</title>
+                <style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style>
+                <script>
+                addEventListener('message', e => { if (e.origin === location.origin) document.title = e.data; });
+                setTimeout(() => {
+                  const player = document.createElement('iframe');
+                  player.src = '/page';
+                  document.body.appendChild(player);
+                }, 250);
+                </script><body></body>
+            """.trimIndent().toByteArray() else if(page) """
                 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web media fixture</title>
                 <style>html,body{margin:0}button{display:block;width:100%;height:48px}video{display:block;width:100%;height:230px;object-fit:cover}#full{margin-top:8px}</style>
                 <button onclick="v.play()">Start fixture</button><video id="v" muted playsinline preload="metadata" src="/movie.mp4"></video>
                 <button id="full" onclick="v.requestFullscreen()">Fullscreen fixture</button>
-                <script>const state=()=>document.title='rate:'+v.playbackRate.toFixed(1)+':'+(v.paused?'paused':'playing');['play','pause','ratechange'].forEach(e=>v.addEventListener(e,state));</script>
+                <script>const state=()=>{
+                  document.title='rate:'+v.playbackRate.toFixed(1)+':'+(v.paused?'paused':'playing');
+                  if (parent !== window) parent.postMessage(document.title,location.origin);
+                };['play','pause','ratechange'].forEach(e=>v.addEventListener(e,state));</script>
             """.trimIndent().toByteArray() else movie
             val range = Regex("bytes=(\\d+)-(\\d*)").matchEntire(headers["range"].orEmpty())
             val start = range?.groupValues?.get(1)?.toInt() ?: 0

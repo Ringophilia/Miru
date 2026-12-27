@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Suchen oder Adresse eingeben</string>
+    <string name="ntp_incognito_title">Privates Surfen</string>
+    <string name="ntp_incognito_description">Beim privaten Surfen werden Verlauf, Cookies und Formulardaten nicht gespeichert. Heruntergeladene Dateien bleiben auf deinem Gerät.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipedia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Hinzufügen</string>
+    <string name="ntp_shortcut_add_title">Verknüpfung hinzufügen</string>
+    <string name="ntp_shortcut_edit">Verknüpfung bearbeiten</string>
+    <string name="ntp_shortcut_open_new_tab">In neuem Tab öffnen</string>
+    <string name="ntp_shortcut_open_incognito">In privatem Tab öffnen</string>
+    <string name="ntp_shortcut_remove">Entfernen</string>
+    <string name="ntp_shortcut_removed">Verknüpfung entfernt</string>
+    <string name="ntp_undo">Rückgängig</string>
+    <string name="ntp_shortcut_name">Name</string>
+    <string name="ntp_shortcut_url">Adresse</string>
+    <string name="ntp_shortcut_invalid_url">Gib eine gültige Adresse mit http oder https ein</string>
+    <string name="ntp_cancel">Abbrechen</string>
+    <string name="ntp_save">Speichern</string>
+    <string name="ntp_shortcut_save_failed">Verknüpfung konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="ntp_voice_search">Sprachsuche</string>
+    <string name="ntp_continue_watching">Weiterschauen</string>
+    <string name="ntp_continue_watching_offline">Offlinevideo</string>
+    <string name="ntp_continue_watching_remove">Aus „Weiterschauen“ entfernen</string>
+    <string name="ntp_continue_watching_removed">Aus „Weiterschauen“ entfernt</string>
+</resources>

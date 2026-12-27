@@ -36,6 +36,7 @@ internal data class ChromiumTabRecord(
     // batch undo retain it in memory until they acquire WebContents.
     var pendingRestore: ChromiumSessionStore.SavedTabState? = null
     var iconRequest: Job? = null
+    val clickGuard = ChromiumClickGuard()
 
     fun resetIcon() {
         iconRequest?.cancel()

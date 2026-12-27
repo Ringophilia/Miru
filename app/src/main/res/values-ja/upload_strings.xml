@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">ファイルをアップロード</string>
+    <string name="upload_folder_title">フォルダをアップロード</string>
+    <string name="upload_folder_choose">フォルダを選択</string>
+    <string name="upload_folder_confirm_title">このフォルダのアップロードを許可しますか？</string>
+    <string name="upload_folder_confirm_detail">サイトは「%1$s」内のファイルとフォルダ名を読み取れるようになります。</string>
+    <string name="upload_folder_allow">アップロードを許可</string>
+    <string name="upload_folder_unavailable">このフォルダの準備を完了できませんでした。別のフォルダを選択してください。それでも失敗する場合は、このタブを閉じて新しいタブでもう一度お試しください。</string>
+    <string name="upload_choose">ファイルを選択</string>
+    <string name="upload_photo">写真を撮る</string>
+    <string name="upload_video">動画を撮影</string>
+    <string name="upload_audio">音声を録音</string>
+    <string name="upload_preparing">ファイルを準備しています…</string>
+    <string name="upload_waiting">システムでの選択を待っています…</string>
+    <string name="upload_unavailable">ファイルの選択画面または録画・録音アプリを開けませんでした。</string>
+    <string name="upload_permission_denied">システムで録画・録音の権限が許可されませんでした。</string>
+    <string name="upload_too_many">一度に選択できるファイルは 512 個までです。</string>
+    <string name="upload_busy">先にシステムのファイル選択を完了するか、キャンセルしてください。</string>
+    <string name="upload_unreadable">選択したファイルを読み込めないか、空き容量が不足しています。もう一度選択してください。</string>
+</resources>
