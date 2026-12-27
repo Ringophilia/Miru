@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">웹사이트 알림</string>
+    <string name="web_notification_private_title">비공개 탭의 사이트에서 보낸 알림</string>
+    <string name="web_notification_private_text">탭하여 비공개 탐색으로 돌아가기</string>
+</resources>

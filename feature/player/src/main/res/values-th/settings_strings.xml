@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">ล้างตอนนี้</string>
+    <string name="player_settings">โปรแกรมเล่น</string>
+    <string name="player_cache_group">แคชและการเล่นต่อ</string>
+    <string name="player_cache_limit">ขีดจำกัดแคชการเล่น</string>
+    <string name="player_prebuffer">ระยะเวลาในการโหลดล่วงหน้า</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d วินาที</item>
+    </plurals>
+    <string name="player_buffer_detail">การตั้งค่าบัฟเฟอร์จะมีผลเมื่อเปิดวิดีโอครั้งถัดไป หากเปิดโหมดประหยัดอินเทอร์เน็ตของระบบบนเครือข่ายที่คิดค่าบริการตามปริมาณข้อมูล ระบบจะโหลดล่วงหน้าได้สูงสุด 30 วินาที</string>
+    <string name="player_cache_used">ปริมาณแคชการเล่นที่ใช้</string>
+    <string name="player_clear_progress">ความคืบหน้าการเล่น</string>
+    <string name="player_private_cache_detail">การเล่นแบบส่วนตัวจะไม่ใช้แคชบนดิสก์ ไม่อ่านหรือบันทึกความคืบหน้าการเล่น</string>
+    <string name="player_gestures">ท่าทางควบคุมการเล่น</string>
+    <string name="player_double_tap">ระยะเวลาที่ข้ามเมื่อแตะสองครั้ง</string>
+    <string name="player_hold">ความเร็วเมื่อแตะค้าง</string>
+    <string name="player_drag_range">ระยะเวลาที่ข้ามเมื่อปัดเต็มความกว้างของหน้าจอ</string>
+    <string name="player_center_double_tap">แตะตรงกลางสองครั้งเพื่อเล่นหรือหยุดชั่วคราว</string>
+    <string name="player_brightness_gesture">ปัดด้านซ้ายเพื่อปรับความสว่าง</string>
+    <string name="player_volume_gesture">ปัดด้านขวาเพื่อปรับระดับเสียง</string>
+    <string name="player_haptics">สั่นตอบสนองเมื่อใช้ท่าทาง</string>
+    <string name="player_behavior">ลักษณะการเล่น</string>
+    <string name="player_default_speed">ความเร็วเริ่มต้นในการเล่น</string>
+    <string name="player_remember_progress">จดจำตำแหน่งการเล่น</string>
+    <string name="player_default_aspect">อัตราส่วนภาพเริ่มต้น</string>
+    <string name="player_default_decoder">ตัวถอดรหัสเริ่มต้น</string>
+    <string name="player_auto_pip">เข้าสู่โหมดภาพซ้อนภาพอัตโนมัติ</string>
+    <string name="player_clear">ล้าง</string>
+    <string name="player_cancel">ยกเลิก</string>
+    <string name="player_clear_cache_title">ล้างแคชการเล่นไหม</string>
+    <string name="player_clear_cache_detail">ระบบจะลบเฉพาะไฟล์ชั่วคราวจากการสตรีมและเก็บรายการดาวน์โหลดไว้ สื่อที่กำลังเล่นอาจถูกแคชอีกครั้ง</string>
+    <string name="player_clear_progress_title">ล้างความคืบหน้าการเล่นทั้งหมดไหม</string>
+    <string name="player_clear_progress_detail">วิดีโอจะเริ่มเล่นตั้งแต่ต้น ระบบจะยังบันทึกความคืบหน้าของวิดีโอที่กำลังเล่นอยู่</string>
+    <string name="player_data_cleared">ล้างแล้ว</string>
+    <string name="player_settings_failed">ทำรายการไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
+</resources>

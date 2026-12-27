@@ -1,0 +1,38 @@
+<resources>
+    <string name="player_confirm_clear">Jetzt löschen</string>
+    <string name="player_settings">Player</string>
+    <string name="player_cache_group">Cache und Fortsetzen</string>
+    <string name="player_cache_limit">Maximale Größe des Wiedergabecaches</string>
+    <string name="player_prebuffer">Vorpufferdauer</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d Sekunde</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
+    <string name="player_buffer_detail">Die Puffereinstellungen gelten ab dem nächsten Öffnen eines Videos. Bei getakteten Verbindungen und aktivem Datensparmodus des Systems ist die Vorpufferung auf 30 Sekunden begrenzt.</string>
+    <string name="player_cache_used">Belegter Wiedergabecache</string>
+    <string name="player_clear_progress">Wiedergabefortschritt</string>
+    <string name="player_private_cache_detail">Die private Wiedergabe nutzt keinen Festplattencache und liest oder speichert keinen Wiedergabefortschritt.</string>
+    <string name="player_gestures">Wiedergabegesten</string>
+    <string name="player_double_tap">Sprungweite bei Doppeltippen</string>
+    <string name="player_hold">Tempo beim Gedrückthalten</string>
+    <string name="player_drag_range">Spulbereich über die gesamte Bildschirmbreite</string>
+    <string name="player_center_double_tap">Zum Abspielen oder Pausieren zweimal mittig tippen</string>
+    <string name="player_brightness_gesture">Für Helligkeit auf der linken Seite wischen</string>
+    <string name="player_volume_gesture">Für Lautstärke auf der rechten Seite wischen</string>
+    <string name="player_haptics">Haptisches Feedback bei Gesten</string>
+    <string name="player_behavior">Wiedergabeverhalten</string>
+    <string name="player_default_speed">Standardtempo</string>
+    <string name="player_remember_progress">Wiedergabeposition merken</string>
+    <string name="player_default_aspect">Standardseitenverhältnis</string>
+    <string name="player_default_decoder">Standarddecoder</string>
+    <string name="player_auto_pip">Automatisch in den Bild-in-Bild-Modus wechseln</string>
+    <string name="player_clear">Löschen</string>
+    <string name="player_cancel">Abbrechen</string>
+    <string name="player_clear_cache_title">Wiedergabecache leeren?</string>
+    <string name="player_clear_cache_detail">Nur zwischengespeicherte Streaminginhalte werden entfernt. Downloads bleiben erhalten. Bei laufender Wiedergabe können Medien erneut zwischengespeichert werden.</string>
+    <string name="player_clear_progress_title">Gesamten Wiedergabefortschritt löschen?</string>
+    <string name="player_clear_progress_detail">Videos starten wieder am Anfang. Bei laufender Wiedergabe wird der Fortschritt weiterhin gespeichert.</string>
+    <string name="player_data_cleared">Gelöscht</string>
+    <string name="player_settings_failed">Der Vorgang konnte nicht abgeschlossen werden. Versuche es später erneut.</string>
+</resources>

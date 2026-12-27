@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">Vollbild aktivieren</string>
+    <string name="player_exit_fullscreen">Vollbild verlassen</string>
+    <string name="player_playback_options">Wiedergabeoptionen</string>
+    <string name="player_source_site">Quelle: %1$s</string>
+    <string name="player_speed_value">Tempo: %1$s-fach</string>
+    <string name="player_brightness_control">Bildschirmhelligkeit</string>
+    <string name="player_volume_control">Medienlautstärke</string>
+    <string name="player_level_value">%1$s %2$d %%</string>
+    <string name="player_volume_unavailable">Lautstärke konnte nicht geändert werden. Verwende die Lautstärketasten des Geräts.</string>
+    <string name="player_options_done">Fertig</string>
+</resources>

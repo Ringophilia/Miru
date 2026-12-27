@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Uji performa resolusi super</string>
+    <string name="superres_benchmark_detail">Uji ketiga tingkat Anime4K dengan memutar klip lokal 720p berdurasi 3 detik pada keluaran 1080p sebenarnya. Setiap tingkat merender minimal 60 frame. Biarkan aplikasi tetap di latar depan.</string>
+    <string name="superres_benchmark_preview">Pratinjau uji resolusi super 1080p</string>
+    <string name="superres_benchmark_preparing">Menyiapkan pratinjau…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 frame</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/frame · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">pengukur waktu perangkat keras GPU</string>
+    <string name="superres_benchmark_sync_timer">waktu render tersinkronisasi</string>
+    <string name="superres_benchmark_fast">Cepat</string>
+    <string name="superres_benchmark_balanced">Seimbang</string>
+    <string name="superres_benchmark_quality">Kualitas</string>
+    <string name="superres_benchmark_recommendation">Disarankan: %1$s, tingkat tertinggi dengan waktu kurang dari 16 ms per frame.</string>
+    <string name="superres_benchmark_no_recommendation">Semua tingkat membutuhkan setidaknya 16 ms per frame. Sebaiknya tetap nonaktifkan resolusi super.</string>
+    <string name="superres_benchmark_limitations">Perangkat tanpa pengukur waktu perangkat keras GPU menampilkan waktu render tersinkronisasi. Hasil bergantung pada perangkat dan suhu saat ini serta tidak menggantikan uji kelayakan performa pada perangkat fisik.</string>
+    <string name="superres_benchmark_hot">Perangkat terlalu panas. Tunggu hingga dingin sebelum menguji lagi.</string>
+    <string name="superres_benchmark_timeout">Waktu pengujian habis sebelum tersedia cukup frame hasil render yang valid.</string>
+    <string name="superres_benchmark_release_timeout">Perender tidak melepaskan sumber daya tepat waktu. Pengujian dihentikan.</string>
+    <string name="superres_benchmark_decode_failed">Klip uji di perangkat tidak dapat didekode.</string>
+    <string name="superres_benchmark_render_failed">Render resolusi super gagal. Tidak ada hasil pengujian.</string>
+    <string name="superres_benchmark_interrupted">Pengujian terputus. Buka kembali untuk mencoba lagi.</string>
+    <string name="superres_benchmark_apply">Terapkan tingkat yang disarankan</string>
+    <string name="superres_benchmark_cancel">Batalkan pengujian</string>
+    <string name="superres_benchmark_close">Tutup</string>
+</resources>

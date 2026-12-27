@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">アプリの言語</string>
+    <string name="app_language_system">システムのデフォルト</string>
+    <string name="app_language_unavailable">この端末では言語設定を開けません。</string>
+</resources>

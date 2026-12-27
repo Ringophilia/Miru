@@ -1,0 +1,55 @@
+<resources>
+    <string name="reload_needed">При загрузке страницы не удалось подтвердить готовность блокировки. Перезагрузите страницу, чтобы полностью применить блокировку.</string>
+    <string name="protection_unconfirmed">Перезагрузите страницу, чтобы проверить блокировку</string>
+    <string name="reload">Перезагрузить страницу</string>
+    <string name="title">Блокировка рекламы</string>
+    <string name="back">Назад</string>
+    <string name="global_switch">Блокировка рекламы</string>
+    <string name="enabled">uBlock Origin %1$s · Включён</string>
+    <string name="disabled">uBlock Origin %1$s · Отключён</string>
+    <string name="installing">Подготовка uBlock Origin…</string>
+    <string name="failed">Не удалось запустить блокировку рекламы. Нажмите «Повторить».</string>
+    <string name="retry">Повторить</string>
+    <plurals name="blocked_on_page">
+        <item quantity="one">На этой странице заблокирован %1$d запрос</item>
+        <item quantity="few">На этой странице заблокировано %1$d запроса</item>
+        <item quantity="many">На этой странице заблокировано %1$d запросов</item>
+        <item quantity="other">На этой странице заблокировано %1$d запросов</item>
+    </plurals>
+    <string name="site_controls">Блокировка рекламы на этом сайте</string>
+    <string name="site_controls_detail">Откройте панель uBlock Origin и нажмите кнопку питания, чтобы включить или отключить блокировку на сайте. Перезагрузите страницу для применения изменений.</string>
+    <string name="close_and_reload">Закрыть панель и перезагрузить страницу</string>
+    <string name="popup_hint">Кнопка питания управляет блокировкой на этом сайте. При закрытии панели страница перезагрузится.</string>
+    <string name="advanced">Фильтры и дополнительные настройки</string>
+    <string name="advanced_detail">Открыть панель управления uBlock Origin</string>
+    <string name="exceptions">Сайты-исключения</string>
+    <string name="exceptions_detail">Просмотр и изменение списка доверенных сайтов в uBlock Origin</string>
+    <string name="privacy">Используется версия uBlock Origin с официальной подписью. Расширение управляет списками фильтров и обновляет их. Miru не отправляет историю просмотров и статистику блокировки.</string>
+    <string name="native_site_toggle">Блокировать рекламу на этом сайте</string>
+    <string name="native_site_toggle_detail">Страница автоматически перезагрузится после изменения</string>
+    <string name="native_element_picker">Заблокировать элемент страницы</string>
+    <string name="native_filter_lists">Списки фильтров и свои правила</string>
+    <string name="native_engine_summary">Встроенный движок правил (%1$s) · Без ожидания при холодном запуске</string>
+    <string name="native_update_lists">Обновить списки фильтров</string>
+    <plurals name="native_rule_count">
+        <item quantity="one">%1$d правило</item>
+        <item quantity="few">%1$d правила</item>
+        <item quantity="many">%1$d правил</item>
+        <item quantity="other">%1$d правил</item>
+    </plurals>
+    <string name="native_no_exceptions">Пока нет сайтов-исключений</string>
+    <string name="native_custom_rules">Свои правила фильтрации</string>
+    <string name="native_custom_rule_hint">Например, ||ads.example.com^ или example.com##.banner</string>
+    <string name="native_add_rule">Добавить</string>
+    <string name="native_remove_rule">Убрать</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="one">Заблокирован %1$d запрос · Сэкономлено около %2$s</item>
+        <item quantity="few">Заблокировано %1$d запроса · Сэкономлено около %2$s</item>
+        <item quantity="many">Заблокировано %1$d запросов · Сэкономлено около %2$s</item>
+        <item quantity="other">Заблокировано %1$d запросов · Сэкономлено около %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">Заблокированные домены на странице (%1$d)</string>
+    <string name="native_blocked_log_expand">Показать заблокированные запросы</string>
+    <string name="native_blocked_log_collapse">Скрыть заблокированные запросы</string>
+    <string name="native_allow_blocked_host">Разрешить</string>
+</resources>

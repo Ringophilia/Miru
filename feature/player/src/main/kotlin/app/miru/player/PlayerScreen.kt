@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -56,6 +57,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -64,6 +66,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -424,7 +427,10 @@ fun PlayerScreen(
                         ) { Text(resumeText) }
                     }
                     if (compare && output.rendering.active && output.decision.enabled && !pip && !locked) {
-                        SuperResComparison(output, split) { split = it }
+                        // Split coordinates and the two sides of the shader are physical pixels.
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            SuperResComparison(output, split) { split = it }
+                        }
                     }
                     PlayerGlassToast(
                         message = toastMessage.takeUnless { pip },
@@ -542,7 +548,7 @@ private fun SpeedSidePanel(
                     onClick = { onSelect(speed) },
                     modifier = Modifier.fillMaxWidth().semantics { selected = speed == currentSpeed },
                 ) {
-                    Text("${speed}x", color = if (speed == currentSpeed) MaterialTheme.colorScheme.primary else Color.White)
+                    Text(playerSpeedLabel(speed), color = if (speed == currentSpeed) MaterialTheme.colorScheme.primary else Color.White)
                 }
             }
         }

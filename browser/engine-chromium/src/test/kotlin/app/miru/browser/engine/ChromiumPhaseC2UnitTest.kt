@@ -3,6 +3,7 @@
 package app.miru.browser.engine
 
 import app.miru.adblock.rust.RustAdblockEngine
+import app.miru.browser.engine.chromium.R
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,27 @@ class ChromiumPhaseC2UnitTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
+    // Load the same translated entries that Android resolves in production.
+    private fun titlesFor(language: String): (Int) -> String {
+        val directory = if (language == "zh") "values-b+zh+Hans" else "values"
+        val file = File("src/main/res/$directory/locale_strings.xml")
+        val strings = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder().parse(file).getElementsByTagName("string")
+        val titles = (0 until strings.length).associate { index ->
+            val entry = strings.item(index)
+            val name = entry.attributes.getNamedItem("name").nodeValue
+            R.string::class.java.getField(name).getInt(null) to entry.textContent
+        }
+        return { titles.getValue(it) }
+    }
+
+    @Test fun elementPickerUsesEscapedLocalizedLabelsAndExplicitDirection() {
+        val script = ChromiumPageScripts.elementPickerScript("Choose \"this\" item", "Don't", "حظر", true)
+        assertTrue(script.contains("bar.dir = 'rtl'"))
+        assertTrue(script.contains("label.textContent = " + JSONObject.quote("Choose \"this\" item")))
+        assertTrue(script.contains("btnConfirm.textContent = \"حظر\""))
+    }
+
     @Test fun startupReadsEachListOnceAndBurstCountersAreWrittenByOneIoWorker() {
         val work = ArrayDeque<Runnable>()
         val io = object : CoroutineDispatcher() {
@@ -41,6 +63,7 @@ class ChromiumPhaseC2UnitTest {
             val manager = ChromiumAdblockManager(
                 filesDir = root,
                 defaultLocaleLanguage = "zh",
+                resolveTitle = titlesFor("zh"),
                 assetReader = { reads += it; File("src/main/assets", it).readText() },
                 scope = scope,
                 runtimeSink = RecordingAdblockSink(),
@@ -78,6 +101,7 @@ class ChromiumPhaseC2UnitTest {
             val manager = ChromiumAdblockManager(
                 filesDir = filesDir,
                 defaultLocaleLanguage = "zh",
+                resolveTitle = titlesFor("zh"),
                 assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
                 runtimeSink = sink,
@@ -119,6 +143,7 @@ class ChromiumPhaseC2UnitTest {
             val restarted = ChromiumAdblockManager(
                 filesDir = filesDir,
                 defaultLocaleLanguage = "en",
+                resolveTitle = titlesFor("en"),
                 // The cache key includes the current bundled rules as well as user rules.
                 assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
@@ -153,6 +178,7 @@ class ChromiumPhaseC2UnitTest {
             val autoMgr = ChromiumAdblockManager(
                 filesDir = tempFolder.newFolder("auto-refresh"),
                 defaultLocaleLanguage = "en",
+                resolveTitle = titlesFor("en"),
                 assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
                 runtimeSink = RecordingAdblockSink(),
@@ -182,6 +208,7 @@ class ChromiumPhaseC2UnitTest {
             val mergeMgr = ChromiumAdblockManager(
                 filesDir = mergeDir,
                 defaultLocaleLanguage = "en",
+                resolveTitle = titlesFor("en"),
                 assetReader = { rel -> File(assetDir, rel).readText(Charsets.UTF_8) },
                 scope = scope,
                 runtimeSink = mergeSink,

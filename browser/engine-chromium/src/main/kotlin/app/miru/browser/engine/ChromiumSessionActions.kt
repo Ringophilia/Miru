@@ -9,7 +9,6 @@ import app.miru.data.BrowsingDataClearResult
 import app.miru.data.BrowsingDataType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 /**
  * Owns tab closing/undo-restore stack management and `clearBrowsingData` (including `FORM_DATA`
@@ -30,13 +29,14 @@ internal class ChromiumSessionActions(
         val permissions: ChromiumPermissionsController
         val contextMenus: ChromiumContextMenusController
         val notifications: ChromiumNotificationsController
-        var automaticNewTabId: String?
         fun prepareTab(record: ChromiumTabRecord)
         fun createFreshNativeTab(record: ChromiumTabRecord): MiruChromiumTab
         fun setActiveNativeTab(tab: MiruChromiumTab?)
         fun publishState(selectedTabId: String? = null, pageNeedsReload: Boolean? = null)
         fun saveSession()
     }
+
+    val tabCreation = ChromiumTabCreation(host.tabsById)
 
     fun closeAllTabs(isPrivate: Boolean) {
         closeTabs(host.tabsById.values.filter { it.isPrivate == isPrivate }.mapTo(mutableSetOf()) { it.id })
@@ -94,7 +94,6 @@ internal class ChromiumSessionActions(
                     ?: group.take(index).lastOrNull { it.id !in ids }
             }
         }
-        if (host.automaticNewTabId in ids) host.automaticNewTabId = null
         ids.forEach { id ->
             host.prompts.invalidateTab(id)
             host.permissions.invalidateTab(id)
@@ -108,11 +107,7 @@ internal class ChromiumSessionActions(
                 host.tabBlockedLog.clearTab(id)
             }
         }
-        if (host.tabsById.isEmpty() || host.tabsById.values.all { it.isPrivate }) {
-            val replacementId = UUID.randomUUID().toString()
-            host.tabsById[replacementId] = ChromiumTabRecord(id = replacementId, isPrivate = false, url = NEW_TAB_URL)
-            host.automaticNewTabId = replacementId
-        }
+        tabCreation.ensureRegularTab()
         host.mediaManager.retainTabs(host.tabsById.keys.toSet())
         val nextSelected = next?.id?.takeIf(host.tabsById::containsKey)
             ?: host.tabsById.values.lastOrNull { !it.isPrivate }?.id
@@ -128,12 +123,8 @@ internal class ChromiumSessionActions(
 
     fun undoClose() {
         val batch = host.sessionStore.popUndoBatch() ?: return
+        tabCreation.beforeUndo(batch)
         val existing = host.tabsById.values.toMutableList()
-        host.automaticNewTabId?.let { autoId ->
-            existing.removeAll { it.id == autoId && it.url == NEW_TAB_URL }
-            host.tabsById.remove(autoId)
-        }
-        host.automaticNewTabId = null
         batch.tabs.sortedBy { it.index }.forEach { entry ->
             if (existing.any { it.id == entry.state.id }) return@forEach
             val restored = ChromiumTabRecord(

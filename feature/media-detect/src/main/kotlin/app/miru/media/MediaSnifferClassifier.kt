@@ -100,8 +100,12 @@ class MediaSnifferCoordinator(private val index: MediaIndex = MediaIndex()) {
         contentType: String? = null,
         contentLength: Long? = null,
         headers: Map<String, String> = emptyMap(),
+        decodedVideo: Boolean = false,
     ): DetectedMedia? {
-        val kind = MediaSnifferClassifier.classify(mediaUrl, contentType, contentLength) ?: return null
+        // A decoded <video> can be served from an extensionless URL, including a cache hit
+        // without a network event. Reuse the classifier's host and segment exclusions.
+        val typeHint = contentType ?: "video/*".takeIf { decodedVideo }
+        val kind = MediaSnifferClassifier.classify(mediaUrl, typeHint, contentLength) ?: return null
         val key = MediaSnifferClassifier.dedupKey(mediaUrl) ?: return null
         val bucket = buckets.getOrPut(tabId) { TabBucket(pageUrl, isPrivate) }
         if (bucket.pageUrl != pageUrl || bucket.isPrivate != isPrivate) {
@@ -130,6 +134,10 @@ class MediaSnifferCoordinator(private val index: MediaIndex = MediaIndex()) {
         bucket.byKey[key] = entry
         index.replace(tabId, bucket.byKey.values.toList())
         return entry
+    }
+
+    fun onSameDocumentNavigation(tabId: String, pageUrl: String) {
+        buckets[tabId]?.pageUrl = pageUrl
     }
 
     fun onNavigation(tabId: String) {

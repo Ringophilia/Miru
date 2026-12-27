@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">應用程式語言</string>
+    <string name="app_language_system">跟隨系統</string>
+    <string name="app_language_unavailable">此裝置無法開啟語言設定。</string>
+</resources>

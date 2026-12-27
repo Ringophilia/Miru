@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">連結</string>
+    <string name="context_image_label">圖片</string>
+    <string name="context_video_label">影片</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">在新分頁中開啟</string>
+    <string name="context_private_tab">在無痕分頁中開啟</string>
+    <string name="context_copy_link">複製連結</string>
+    <string name="context_copy_text">複製連結文字</string>
+    <string name="context_download_link">下載連結</string>
+    <string name="context_share_link">分享連結</string>
+    <string name="context_open_image">在新分頁中開啟圖片</string>
+    <string name="context_download_image">下載圖片</string>
+    <string name="context_copy_image">複製圖片</string>
+    <string name="context_share_image">分享圖片</string>
+    <string name="context_play_video">用 Miru 播放器播放</string>
+    <string name="context_download_video">下載影片</string>
+    <string name="context_copy_video">複製影片網址</string>
+    <string name="context_preparing_image">正在準備圖片…</string>
+    <string name="context_copied">已複製</string>
+    <string name="context_expired">頁面已改變，請重新長按</string>
+    <string name="context_action_failed">暫時無法完成此操作</string>
+    <string name="context_image_failed">無法讀取此圖片，請重試或下載圖片</string>
+</resources>

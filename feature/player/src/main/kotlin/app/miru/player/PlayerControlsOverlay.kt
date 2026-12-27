@@ -48,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -56,9 +57,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.miru.design.MiruMotion
 
@@ -175,7 +179,7 @@ internal fun PlayerControlsOverlay(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                horizontalArrangement = Arrangement.Absolute.spacedBy(28.dp),
             ) {
                 IconButton(
                     onClick = { onSeekBy(-10_000) },
@@ -250,19 +254,22 @@ internal fun PlayerControlsOverlay(
                     // gesture without touching the main video's output surface.
                     key(state.sourceRevision, embedded, orientationKey) {
                         val sliderSourceRevision = state.sourceRevision
-                        PlayerProgressBar(
-                            state = state,
-                            diskRanges = diskRanges,
-                            seekPreview = seekPreview,
-                            drag = drag,
-                            dragSourceRevision = dragSourceRevision,
-                            seekEnabled = seekEnabled,
-                            sliderSourceRevision = sliderSourceRevision,
-                            seekInteractions = seekInteractions,
-                            reducedMotion = reducedMotion,
-                            onValueChange = { pos -> onSeekValueChange(sliderSourceRevision, pos) },
-                            onValueChangeFinished = { onSeekValueChangeFinished(sliderSourceRevision) },
-                        )
+                        // Match the video gesture coordinates and the custom Canvas timeline.
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            PlayerProgressBar(
+                                state = state,
+                                diskRanges = diskRanges,
+                                seekPreview = seekPreview,
+                                drag = drag,
+                                dragSourceRevision = dragSourceRevision,
+                                seekEnabled = seekEnabled,
+                                sliderSourceRevision = sliderSourceRevision,
+                                seekInteractions = seekInteractions,
+                                reducedMotion = reducedMotion,
+                                onValueChange = { pos -> onSeekValueChange(sliderSourceRevision, pos) },
+                                onValueChangeFinished = { onSeekValueChangeFinished(sliderSourceRevision) },
+                            )
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -270,11 +277,11 @@ internal fun PlayerControlsOverlay(
                         "${playerTime(state.position)} / ${playerTime(state.duration)}",
                         Modifier.weight(1f),
                         color = Color.White,
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr),
                     )
                     if (!embedded) {
                         TextButton(onClick = onSpeed, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
-                            Text("${state.speed}x")
+                            Text(playerSpeedLabel(state.speed))
                         }
                         TextButton(onClick = onCycleFit, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
                             Text(stringResource(fitLabel))

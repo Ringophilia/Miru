@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,12 +58,12 @@ internal object AdblockStatsFormatter {
             .map { (host, count) -> BlockedHostEntry(host, count, samples[host].orEmpty()) }
     }
 
-    fun formatEstimatedSaved(blockedCount: Long): String {
+    fun formatEstimatedSaved(blockedCount: Long, locale: Locale = Locale.ROOT): String {
         val kb = (blockedCount.coerceAtLeast(0L) * ESTIMATED_KB_PER_BLOCKED_REQUEST).toDouble()
         return when {
-            kb >= 1024.0 * 1024.0 -> String.format(Locale.US, "%.1f GB", kb / (1024.0 * 1024.0))
-            kb >= 1024.0 -> String.format(Locale.US, "%.1f MB", kb / 1024.0)
-            else -> String.format(Locale.US, "%.0f KB", kb)
+            kb >= 1024.0 * 1024.0 -> String.format(locale, "%.1f GB", kb / (1024.0 * 1024.0))
+            kb >= 1024.0 -> String.format(locale, "%.1f MB", kb / 1024.0)
+            else -> String.format(locale, "%.0f KB", kb)
         }
     }
 
@@ -115,7 +116,7 @@ internal fun AdblockBlockedLogSection(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "${entry.host} (${entry.count})",
+                                text = "%s (%d)".format(LocalConfiguration.current.locales[0], entry.host, entry.count),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

@@ -1,0 +1,46 @@
+<resources>
+    <string name="reload_needed">페이지를 불러올 때 광고 차단이 준비되었는지 확인하지 못했습니다. 차단을 완전히 적용하려면 페이지를 새로고침하세요.</string>
+    <string name="protection_unconfirmed">차단 상태를 확인하려면 이 페이지를 새로고침하세요</string>
+    <string name="reload">페이지 새로고침</string>
+    <string name="title">광고 차단</string>
+    <string name="back">뒤로</string>
+    <string name="global_switch">광고 차단</string>
+    <string name="enabled">uBlock Origin %1$s · 켜짐</string>
+    <string name="disabled">uBlock Origin %1$s · 꺼짐</string>
+    <string name="installing">uBlock Origin 준비 중…</string>
+    <string name="failed">광고 차단을 시작할 수 없습니다. ‘다시 시도’를 탭하세요.</string>
+    <string name="retry">다시 시도</string>
+    <plurals name="blocked_on_page">
+        <item quantity="other">이 페이지에서 요청 %1$d건 차단</item>
+    </plurals>
+    <string name="site_controls">이 사이트의 광고 차단</string>
+    <string name="site_controls_detail">uBlock Origin 패널을 열고 전원 버튼으로 이 사이트의 광고 차단을 켜거나 끄세요. 새로고침하면 적용됩니다.</string>
+    <string name="close_and_reload">패널 닫고 페이지 새로고침</string>
+    <string name="popup_hint">전원 버튼으로 이 사이트의 광고 차단을 켜거나 끌 수 있습니다. 패널을 닫으면 페이지를 새로고침합니다.</string>
+    <string name="advanced">필터 및 고급 설정</string>
+    <string name="advanced_detail">uBlock Origin 대시보드 열기</string>
+    <string name="exceptions">예외 사이트</string>
+    <string name="exceptions_detail">uBlock Origin에서 신뢰할 수 있는 사이트 확인 및 수정</string>
+    <string name="privacy">공식 서명이 있는 uBlock Origin을 사용합니다. 필터 목록은 확장 프로그램에서 관리하고 업데이트합니다. Miru는 방문 기록이나 차단 통계를 업로드하지 않습니다.</string>
+    <string name="native_site_toggle">이 사이트의 광고 차단</string>
+    <string name="native_site_toggle_detail">변경하면 페이지를 자동으로 새로고침합니다</string>
+    <string name="native_element_picker">페이지 요소 차단</string>
+    <string name="native_filter_lists">필터 목록 및 맞춤 규칙</string>
+    <string name="native_engine_summary">네이티브 규칙 엔진(%1$s) · 앱 시작 즉시 작동</string>
+    <string name="native_update_lists">필터 목록 업데이트</string>
+    <plurals name="native_rule_count">
+        <item quantity="other">규칙 %1$d개</item>
+    </plurals>
+    <string name="native_no_exceptions">예외 사이트가 없습니다</string>
+    <string name="native_custom_rules">맞춤 필터 규칙</string>
+    <string name="native_custom_rule_hint">예: ||ads.example.com^ 또는 example.com##.banner</string>
+    <string name="native_add_rule">추가</string>
+    <string name="native_remove_rule">삭제</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="other">요청 %1$d건 차단 · 약 %2$s 절약</item>
+    </plurals>
+    <string name="native_blocked_log_title">이 페이지에서 차단한 도메인(%1$d)</string>
+    <string name="native_blocked_log_expand">차단된 요청 펼치기</string>
+    <string name="native_blocked_log_collapse">차단된 요청 접기</string>
+    <string name="native_allow_blocked_host">허용</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">เล่นเนื้อหาที่มีการคุ้มครอง</string>
+    <string name="site_protected_media_detail">อนุญาตให้เว็บไซต์นี้เล่นเนื้อหาแบบ DRM ซึ่งอาจต้องติดต่อบริการออกใบอนุญาต ระบบจะจำตัวเลือกนี้ไว้ คุณเปลี่ยนได้ในสิทธิ์ของเว็บไซต์ การเล่นขึ้นอยู่กับการรองรับของอุปกรณ์และใบอนุญาตของเว็บไซต์</string>
+    <string name="site_protected_media_private">จำเฉพาะในเซสชันส่วนตัวนี้ เว็บไซต์และบริการออกใบอนุญาตอาจยังระบุอุปกรณ์ที่ใช้เล่นได้ การเล่นขึ้นอยู่กับการรองรับของอุปกรณ์และใบอนุญาตของเว็บไซต์</string>
+    <string name="site_autoplay_title">เล่นอัตโนมัติ</string>
+    <string name="site_autoplay_allow_all">อนุญาตทั้งหมด</string>
+    <string name="site_autoplay_block_audible">บล็อกการเล่นที่มีเสียง</string>
+    <string name="site_autoplay_block_all">บล็อกทั้งหมด</string>
+    <string name="site_autoplay_detail">ควบคุมการเล่นสื่อก่อนที่คุณจะแตะเล่น เมื่อเปลี่ยนการตั้งค่า เว็บไซต์นี้จะโหลดซ้ำ</string>
+    <string name="site_permission_notifications">การแจ้งเตือน</string>
+    <string name="site_notification_remember">จำตัวเลือกสำหรับเว็บไซต์นี้ คุณเปลี่ยนได้ในสิทธิ์ของเว็บไซต์ และต้องอนุญาตการแจ้งเตือนใน Android ด้วย</string>
+    <string name="site_notification_private_notice">จำเฉพาะในเซสชันส่วนตัวนี้ การแจ้งเตือนของระบบจะซ่อนชื่อเว็บไซต์และข้อความ และจะถูกลบเมื่อปิดแท็บส่วนตัวทั้งหมด</string>
+    <string name="site_permission_title">สิทธิ์ของเว็บไซต์</string>
+    <string name="site_permission_request">อนุญาตให้เว็บไซต์นี้ใช้สิทธิ์ต่อไปนี้ไหม</string>
+    <string name="site_permission_camera">กล้อง</string>
+    <string name="site_permission_microphone">ไมโครโฟน</string>
+    <string name="site_permission_location">ตำแหน่ง</string>
+    <string name="site_permission_allow">อนุญาต</string>
+    <string name="site_permission_block">บล็อก</string>
+    <string name="site_permission_ask">ถามทุกครั้ง</string>
+    <string name="site_permission_remember">จำตัวเลือกสำหรับเว็บไซต์นี้</string>
+    <string name="site_permission_private_remember">จำไว้ระหว่างการท่องเว็บแบบส่วนตัวครั้งนี้</string>
+    <string name="site_permission_embedded">ฝังอยู่ใน %1$s</string>
+    <string name="site_permission_private">สิทธิ์ของแท็บส่วนตัวจะมีผลเฉพาะระหว่างการท่องเว็บแบบส่วนตัวครั้งนี้</string>
+    <string name="site_permission_system_missing">Android ไม่อนุญาต</string>
+    <string name="site_permission_settings">เปิดการตั้งค่าสิทธิ์ของระบบ</string>
+    <string name="site_permission_reset">รีเซ็ตสิทธิ์ของเว็บไซต์นี้</string>
+    <string name="site_permission_reload_notice">เมื่อเปลี่ยนสิทธิ์ ระบบจะโหลดหน้าเว็บที่เปิดอยู่ของเว็บไซต์นี้ซ้ำ</string>
+    <string name="site_permission_failed">อัปเดตสิทธิ์ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="site_permission_settings_title">ต้องใช้สิทธิ์ของระบบ</string>
+    <string name="site_permission_settings_detail">Android ยังไม่ได้ให้สิทธิ์ที่จำเป็น เปลี่ยนสิทธิ์ของ Miru ในการตั้งค่าระบบ แล้วกลับมาที่หน้าเว็บเพื่อลองอีกครั้ง</string>
+    <string name="site_permission_change">เปลี่ยนสิทธิ์ %1$s</string>
+</resources>

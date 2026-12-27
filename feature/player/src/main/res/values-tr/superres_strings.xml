@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Kalite ✦</string>
+    <string name="player_superres">Süper çözünürlük</string>
+    <string name="player_superres_off">Kapalı</string>
+    <string name="player_superres_auto">Otomatik</string>
+    <string name="player_superres_anime">Animasyon</string>
+    <string name="player_superres_general">Genel</string>
+    <string name="player_superres_fast">Hızlı</string>
+    <string name="player_superres_balanced">Dengeli</string>
+    <string name="player_superres_quality">Kalite</string>
+    <string name="player_superres_tier">İşleme düzeyi</string>
+    <string name="player_superres_compare">Orijinaliyle karşılaştır</string>
+    <string name="player_superres_split">Orijinal ve iyileştirilmiş görüntü arasındaki ayırıcının konumu</string>
+    <string name="player_superres_original">Orijinal</string>
+    <string name="player_superres_enhanced">İyileştirilmiş</string>
+    <string name="player_superres_source">Kaynak  %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Çıkış  %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU  %1$.1f ms/kare (sınır %2$.1f ms)</string>
+    <string name="player_superres_render_time">İşleme  %1$.1f ms/kare (eşzamanlı ölçüm)</string>
+    <string name="player_superres_waiting">Kodu çözülmüş video ve işleme istatistikleri bekleniyor…</string>
+    <string name="player_superres_failed">Süper çözünürlük devre dışı: %1$s</string>
+    <string name="player_superres_reduced">Süper çözünürlük düzeyi düşürüldü: %1$s</string>
+    <string name="player_superres_disabled_heat">Cihaz sıcak. Süper çözünürlük duraklatıldı</string>
+    <string name="player_superres_disabled_load">Cihaz yükü yüksek. Bu oynatma için süper çözünürlük devre dışı bırakıldı</string>
+    <string name="player_superres_limit">Cihazın kararlı çalıştığı sınır: %1$s</string>
+    <string name="player_superres_benchmark">Cihaz performansını test et</string>
+    <string name="player_superres_bypass_off">Kodu çözülmüş video doğrudan gösteriliyor</string>
+    <string name="player_superres_bypass_native">Kaynak ve çıkış çözünürlükleri birbirine yakın. Otomatik mod işlemeyi atlar</string>
+    <string name="player_superres_bypass_hdr">HDR videolarda doğrudan çıkış kullanılır</string>
+    <string name="player_superres_bypass_secure">Korumalı içeriklerde doğrudan çıkış kullanılır</string>
+    <string name="player_superres_bypass_speed">Oynatma hızı 1,5× üzerinde. Süper çözünürlük duraklatıldı</string>
+    <string name="player_superres_bypass_pip">Resim içinde resim modunda süper çözünürlük duraklatıldı</string>
+    <string name="player_superres_bypass_error">Bu oynatmada doğrudan çıkışa dönüldü</string>
+</resources>

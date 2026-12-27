@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">북마크</string>
+    <string name="bookmarks_back">뒤로</string>
+    <string name="bookmarks_search">북마크 검색</string>
+    <string name="bookmarks_clear_search">검색어 지우기</string>
+    <string name="bookmarks_empty">메뉴에서 별표를 탭하면 페이지를 북마크에 추가할 수 있습니다.</string>
+    <string name="bookmarks_no_results">일치하는 북마크가 없습니다</string>
+    <string name="bookmarks_more">추가 작업: %1$s</string>
+    <string name="bookmarks_open_new_tab">새 탭에서 열기</string>
+    <string name="bookmarks_open_private">비공개 탭에서 열기</string>
+    <string name="bookmarks_edit">북마크 수정</string>
+    <string name="bookmarks_copy">링크 복사</string>
+    <string name="bookmarks_delete">삭제</string>
+    <string name="bookmarks_deleted">북마크를 삭제했습니다</string>
+    <string name="bookmarks_undo">실행 취소</string>
+    <string name="bookmarks_name">이름</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">http 또는 https로 시작하는 올바른 URL을 입력하세요</string>
+    <string name="bookmarks_cancel">취소</string>
+    <string name="bookmarks_save">저장</string>
+    <string name="bookmarks_mobile_folder">모바일 북마크</string>
+    <string name="bookmarks_folder">폴더</string>
+    <string name="bookmarks_new_folder">새 폴더</string>
+    <string name="bookmarks_rename_folder">폴더 이름 변경</string>
+    <string name="bookmarks_move_folder">폴더 이동</string>
+    <string name="bookmarks_choose_folder">폴더 선택</string>
+    <string name="bookmarks_delete_folder">폴더 삭제</string>
+    <string name="bookmarks_delete_folder_detail">‘%1$s’ 안의 북마크와 하위 폴더가 상위 폴더로 이동합니다.</string>
+    <string name="bookmarks_empty_folder">폴더가 비어 있습니다</string>
+</resources>

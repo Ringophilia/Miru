@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Phụ đề và âm thanh</string>
+    <string name="player_audio_tracks">Bản âm thanh</string>
+    <string name="player_no_audio_tracks">Không có bản âm thanh nào để chọn</string>
+    <string name="player_track_number">Bản %1$d</string>
+    <string name="player_subtitles">Phụ đề</string>
+    <string name="player_subtitle_off">Tắt phụ đề</string>
+    <string name="player_local_subtitle">Phụ đề trên thiết bị</string>
+    <string name="player_subtitle_import">Tải phụ đề từ thiết bị</string>
+    <string name="player_subtitle_loading">Đang đọc phụ đề…</string>
+    <string name="player_subtitle_loaded">Đã tải: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT và ASS dạng văn bản thuần túy · Tối đa 2 MB</string>
+    <string name="player_subtitle_import_error">Không đọc được phụ đề. Hãy chọn tệp SRT, VTT hoặc ASS hợp lệ.</string>
+    <string name="player_subtitle_size">Cỡ phụ đề</string>
+    <string name="player_subtitle_size_value">Cỡ phụ đề %1$d sp</string>
+    <string name="player_subtitle_margin">Lề dưới phụ đề</string>
+    <string name="player_subtitle_background">Độ đục của nền phụ đề</string>
+    <string name="player_source_resolution">Nguồn %1$s · %2$d×%3$d</string>
+</resources>

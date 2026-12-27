@@ -1,0 +1,29 @@
+<resources>
+    <string name="toolbar_page_progress">Ladefortschritt der Seite</string>
+    <string name="toolbar_media">Videos auf dieser Seite</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Lade diese Seite neu, um die Werbung vollständig zu blockieren</string>
+    <string name="toolbar_search_hint">Suchen oder Adresse eingeben</string>
+    <string name="toolbar_copy_link">Link kopieren</string>
+    <string name="toolbar_paste_and_go">Einfügen und öffnen</string>
+    <string name="toolbar_share_link">Link teilen</string>
+    <string name="toolbar_link_copied">Link kopiert</string>
+    <string name="toolbar_cancel_edit">Bearbeitung abbrechen</string>
+    <string name="toolbar_clear_input">Eingabe löschen</string>
+    <string name="toolbar_site_info">Website-Informationen</string>
+    <string name="toolbar_adblock">Werbeblocker</string>
+    <string name="toolbar_adblock_unavailable">Der Werbeblocker ist noch nicht aktiviert</string>
+    <string name="toolbar_menu">Menü öffnen</string>
+    <string name="toolbar_tabs">Tabs wechseln</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d Tab</item>
+        <item quantity="other">%d Tabs</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="one">%d Element blockiert</item>
+        <item quantity="other">%d Elemente blockiert</item>
+    </plurals>
+</resources>

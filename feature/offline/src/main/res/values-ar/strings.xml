@@ -1,0 +1,21 @@
+<resources>
+    <string name="offline_title">فيديوهات بلا إنترنت</string>
+    <string name="offline_video">فيديو بلا إنترنت</string>
+    <plurals name="offline_downloading">
+        <item quantity="zero">عدد الفيديوهات الجاري تنزيلها: %1$d</item>
+        <item quantity="one">عدد الفيديوهات الجاري تنزيلها: %1$d</item>
+        <item quantity="two">عدد الفيديوهات الجاري تنزيلها: %1$d</item>
+        <item quantity="few">جارٍ تنزيل %1$d فيديوهات</item>
+        <item quantity="many">جارٍ تنزيل %1$d فيديو</item>
+        <item quantity="other">جارٍ تنزيل %1$d فيديو</item>
+    </plurals>
+    <string name="offline_waiting_network">بانتظار الاتصال بالشبكة</string>
+    <string name="offline_complete">الفيديو جاهز للمشاهدة بلا إنترنت</string>
+    <string name="offline_paused">متوقف مؤقتًا</string>
+    <string name="offline_failed">فشل التنزيل. انقر لعرض التفاصيل</string>
+    <string name="offline_auth_required">عُد إلى الصفحة الأصلية وسجّل الدخول مجددًا</string>
+    <string name="offline_pause_all">إيقاف الكل مؤقتًا</string>
+    <string name="offline_cancel_all">إلغاء الكل</string>
+    <string name="offline_resume">استئناف</string>
+    <string name="offline_cancel">إلغاء</string>
+</resources>

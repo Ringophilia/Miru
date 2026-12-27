@@ -60,6 +60,6 @@ internal fun AdblockIndicator(count: Int, needsReload: Boolean, reducedMotion: B
 
 @Composable
 private fun AdblockCountLabel(label: String, modifier: Modifier) {
-    Text(label, modifier.clearAndSetSemantics { testTag = "toolbar-adblock-count-$label" },
+    Text(toolbarNumber(label), modifier.clearAndSetSemantics { testTag = "toolbar-adblock-count-$label" },
         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1)
 }

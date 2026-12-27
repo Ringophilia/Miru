@@ -1,0 +1,27 @@
+<resources>
+    <string name="toolbar_page_progress">網頁載入進度</string>
+    <string name="toolbar_media">本頁影片</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">%d 個影片</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">廣告攔截需要重新整理網頁</string>
+    <string name="toolbar_search_hint">搜尋或輸入網址</string>
+    <string name="toolbar_copy_link">複製連結</string>
+    <string name="toolbar_paste_and_go">貼上並前往</string>
+    <string name="toolbar_share_link">分享連結</string>
+    <string name="toolbar_link_copied">已複製連結</string>
+    <string name="toolbar_cancel_edit">取消編輯</string>
+    <string name="toolbar_clear_input">清空輸入</string>
+    <string name="toolbar_site_info">網站資訊</string>
+    <string name="toolbar_adblock">廣告攔截</string>
+    <string name="toolbar_adblock_unavailable">廣告攔截尚未啟用</string>
+    <string name="toolbar_menu">開啟選單</string>
+    <string name="toolbar_tabs">切換分頁</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="one">%d 個分頁</item>
+        <item quantity="other">%d 個分頁</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">已攔截 %d 項</item>
+    </plurals>
+</resources>

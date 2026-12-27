@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Ketuk elemen yang ingin diblokir</string>
+    <string name="picker_cancel">Batal</string>
+    <string name="picker_block">Blokir</string>
+    <string name="filter_core">EasyList (iklan umum)</string>
+    <string name="filter_privacy">EasyPrivacy (privasi dan pelacak)</string>
+    <string name="filter_hosts">Daftar iklan dan pelacak Peter Lowe</string>
+    <string name="filter_mobile">AdGuard (iklan seluler)</string>
+    <string name="filter_trackers">HaGeZi Multi Light (pelacak dan SDK)</string>
+    <string name="filter_annoyances">AdGuard (cookie dan pop-up)</string>
+    <string name="filter_cn">EasyList China (situs berbahasa Mandarin)</string>
+</resources>

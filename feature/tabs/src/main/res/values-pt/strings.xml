@@ -1,0 +1,25 @@
+<resources>
+    <string name="tabs_new">Nova aba</string>
+    <string name="tabs_regular">Abas</string>
+    <string name="tabs_incognito">Privadas</string>
+    <string name="tabs_menu">Menu de abas</string>
+    <string name="tabs_close_all">Fechar todas as abas</string>
+    <string name="tabs_dismiss">Voltar à navegação</string>
+    <string name="tabs_empty">Ainda não há abas</string>
+    <string name="tabs_empty_incognito">Ainda não há abas privadas</string>
+    <string name="tabs_close_named">Fechar %1$s</string>
+    <string name="tabs_private_preview">Prévia da aba privada oculta</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Selecionar abas</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">%1$d aba selecionada</item>
+        <item quantity="many">%1$d abas selecionadas</item>
+        <item quantity="other">%1$d abas selecionadas</item>
+    </plurals>
+    <string name="tabs_select_all">Selecionar tudo</string>
+    <string name="tabs_deselect_all">Limpar seleção</string>
+    <string name="tabs_close_selected">Fechar abas selecionadas</string>
+    <string name="tabs_exit_selection">Sair da seleção</string>
+    <string name="tabs_move_earlier">Mover para antes</string>
+    <string name="tabs_move_later">Mover para depois</string>
+</resources>

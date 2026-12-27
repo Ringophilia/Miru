@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">Hapus sekarang</string>
+    <string name="player_settings">Pemutar</string>
+    <string name="player_cache_group">Cache dan lanjutkan pemutaran</string>
+    <string name="player_cache_limit">Batas cache pemutaran</string>
+    <string name="player_prebuffer">Durasi pemuatan awal</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d detik</item>
+    </plurals>
+    <string name="player_buffer_detail">Setelan buffer berlaku saat Anda membuka video berikutnya. Jika Penghemat Data sistem aktif di jaringan berbayar sesuai pemakaian, pemuatan awal dibatasi hingga 30 detik.</string>
+    <string name="player_cache_used">Cache pemutaran terpakai</string>
+    <string name="player_clear_progress">Progres pemutaran</string>
+    <string name="player_private_cache_detail">Pemutaran pribadi tidak menggunakan cache disk, membaca progres, atau menyimpan progres pemutaran.</string>
+    <string name="player_gestures">Gestur pemutaran</string>
+    <string name="player_double_tap">Durasi lompatan saat diketuk dua kali</string>
+    <string name="player_hold">Kecepatan saat ditekan lama</string>
+    <string name="player_drag_range">Durasi lompatan saat menggeser selebar layar</string>
+    <string name="player_center_double_tap">Ketuk dua kali di tengah untuk memutar atau menjeda</string>
+    <string name="player_brightness_gesture">Geser sisi kiri untuk mengatur kecerahan</string>
+    <string name="player_volume_gesture">Geser sisi kanan untuk mengatur volume</string>
+    <string name="player_haptics">Getaran saat menggunakan gestur</string>
+    <string name="player_behavior">Perilaku pemutaran</string>
+    <string name="player_default_speed">Kecepatan pemutaran default</string>
+    <string name="player_remember_progress">Ingat posisi pemutaran</string>
+    <string name="player_default_aspect">Rasio aspek default</string>
+    <string name="player_default_decoder">Dekoder default</string>
+    <string name="player_auto_pip">Masuk otomatis ke mode gambar dalam gambar</string>
+    <string name="player_clear">Hapus</string>
+    <string name="player_cancel">Batal</string>
+    <string name="player_clear_cache_title">Hapus cache pemutaran?</string>
+    <string name="player_clear_cache_detail">Hanya file streaming sementara yang dihapus. Unduhan tetap disimpan. Media yang sedang diputar dapat masuk ke cache lagi.</string>
+    <string name="player_clear_progress_title">Hapus semua progres pemutaran?</string>
+    <string name="player_clear_progress_detail">Video akan diputar dari awal. Progres video yang sedang diputar akan tetap disimpan.</string>
+    <string name="player_data_cleared">Dihapus</string>
+    <string name="player_settings_failed">Tindakan tidak dapat diselesaikan. Coba lagi nanti.</string>
+</resources>

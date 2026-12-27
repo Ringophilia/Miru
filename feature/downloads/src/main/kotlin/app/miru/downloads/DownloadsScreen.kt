@@ -380,7 +380,8 @@ fun DownloadConfirmSheet(request:DownloadRequest,onDismiss:()->Unit,onConfirm:(D
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.download_confirm_title),style=MaterialTheme.typography.titleLarge)
             OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true,label={Text(stringResource(R.string.download_filename))})
-            Text(if(request.contentLength>=0)formatDownloadBytes(request.contentLength)else stringResource(R.string.download_unknown_size),style=MaterialTheme.typography.bodyMedium)
+            Text(if (request.contentLength >= 0) formatDownloadBytes(request.contentLength, LocalConfiguration.current.locales[0])
+                else stringResource(R.string.download_unknown_size), style = MaterialTheme.typography.bodyMedium)
             DownloadFolderPicker(directory, onSelected = { directory = it }) { open ->
                 TextButton(onClick = open) {
                     Icon(Icons.Outlined.FolderOpen, null)

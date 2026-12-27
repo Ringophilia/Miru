@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">اختبار أداء الدقة الفائقة</string>
+    <string name="superres_benchmark_detail">اختبِر مستويات Anime4K الثلاثة بدقة إخراج فعلية تبلغ 1080p باستخدام مقطع محلي بدقة 720p مدته 3 ثوانٍ. يُعرض 60 إطارًا على الأقل لكل مستوى. أبقِ التطبيق في المقدمة.</string>
+    <string name="superres_benchmark_preview">معاينة اختبار أداء الدقة الفائقة بدقة 1080p</string>
+    <string name="superres_benchmark_preparing">جارٍ تجهيز المعاينة…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d من 60 إطارًا</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f مللي ثانية لكل إطار · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">مؤقّت معالج الرسومات المدمج</string>
+    <string name="superres_benchmark_sync_timer">زمن العرض المتزامن</string>
+    <string name="superres_benchmark_fast">سريع</string>
+    <string name="superres_benchmark_balanced">متوازن</string>
+    <string name="superres_benchmark_quality">جودة عالية</string>
+    <string name="superres_benchmark_recommendation">المستوى المقترح: %1$s، وهو أعلى مستوى استغرق أقل من 16 مللي ثانية لكل إطار.</string>
+    <string name="superres_benchmark_no_recommendation">لم يحقق أي مستوى زمنًا أقل من 16 مللي ثانية لكل إطار. يُنصح بإبقاء الدقة الفائقة متوقفة.</string>
+    <string name="superres_benchmark_limitations">على الأجهزة التي لا تحتوي على مؤقّت مدمج في معالج الرسومات، يظهر زمن العرض المتزامن. تعكس النتائج أداء هذا الجهاز ودرجة حرارته الحالية، ولا تغني عن اختبارات قبول الأداء على أجهزة فعلية.</string>
+    <string name="superres_benchmark_hot">حرارة الجهاز مرتفعة. اتركه يبرد قبل إعادة الاختبار.</string>
+    <string name="superres_benchmark_timeout">انتهت مهلة الاختبار قبل عرض عدد كافٍ من الإطارات الصالحة للقياس.</string>
+    <string name="superres_benchmark_release_timeout">لم يحرّر العارض موارده في الوقت المحدد. توقّف الاختبار.</string>
+    <string name="superres_benchmark_decode_failed">تعذّر فك ترميز مقطع الاختبار المحلي.</string>
+    <string name="superres_benchmark_render_failed">فشل العرض بالدقة الفائقة. لم تصدر نتيجة للاختبار.</string>
+    <string name="superres_benchmark_interrupted">انقطع الاختبار. افتحه من جديد للمحاولة مرة أخرى.</string>
+    <string name="superres_benchmark_apply">تطبيق المستوى المقترح</string>
+    <string name="superres_benchmark_cancel">إلغاء الاختبار</string>
+    <string name="superres_benchmark_close">إغلاق</string>
+</resources>

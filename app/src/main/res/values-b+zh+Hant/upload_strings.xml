@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">上傳檔案</string>
+    <string name="upload_folder_title">上傳資料夾</string>
+    <string name="upload_folder_choose">選擇資料夾</string>
+    <string name="upload_folder_confirm_title">允許上傳資料夾內容？</string>
+    <string name="upload_folder_confirm_detail">網頁將能夠讀取“%1$s”內的檔案及其目錄名稱。</string>
+    <string name="upload_folder_allow">允許上傳</string>
+    <string name="upload_folder_unavailable">無法完整準備這個資料夾。請選擇其他資料夾；若仍失敗，請關閉此分頁並在新分頁中重試。</string>
+    <string name="upload_choose">選擇檔案</string>
+    <string name="upload_photo">拍照</string>
+    <string name="upload_video">錄影</string>
+    <string name="upload_audio">錄音</string>
+    <string name="upload_preparing">正在準備檔案…</string>
+    <string name="upload_waiting">正在等待系統選擇…</string>
+    <string name="upload_unavailable">無法開啟檔案選擇或錄製應用。</string>
+    <string name="upload_permission_denied">未獲得錄製所需的系統權限。</string>
+    <string name="upload_too_many">一次最多選擇512個檔案。</string>
+    <string name="upload_busy">請先完成或取消系統中的檔案選擇。</string>
+    <string name="upload_unreadable">無法讀取所選檔案或可用空間不足，請重新選擇。</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Dateien hochladen</string>
+    <string name="upload_folder_title">Ordner hochladen</string>
+    <string name="upload_folder_choose">Ordner auswählen</string>
+    <string name="upload_folder_confirm_title">Hochladen dieses Ordners erlauben?</string>
+    <string name="upload_folder_confirm_detail">Die Website kann Dateien und Ordnernamen in „%1$s“ lesen.</string>
+    <string name="upload_folder_allow">Hochladen erlauben</string>
+    <string name="upload_folder_unavailable">Der Ordner konnte nicht vollständig vorbereitet werden. Wähle einen anderen Ordner. Falls das Problem weiterhin besteht, schließe diesen Tab und versuche es in einem neuen Tab erneut.</string>
+    <string name="upload_choose">Dateien auswählen</string>
+    <string name="upload_photo">Foto aufnehmen</string>
+    <string name="upload_video">Video aufnehmen</string>
+    <string name="upload_audio">Audio aufnehmen</string>
+    <string name="upload_preparing">Dateien werden vorbereitet…</string>
+    <string name="upload_waiting">Warten auf die Systemauswahl…</string>
+    <string name="upload_unavailable">Die Dateiauswahl oder die Aufnahmefunktion konnte nicht geöffnet werden.</string>
+    <string name="upload_permission_denied">Die Aufnahmeberechtigung wurde vom System nicht erteilt.</string>
+    <string name="upload_too_many">Wähle höchstens 512 Dateien auf einmal aus.</string>
+    <string name="upload_busy">Schließe zuerst die Dateiauswahl des Systems ab oder brich sie ab.</string>
+    <string name="upload_unreadable">Die ausgewählten Dateien konnten nicht gelesen werden oder der Speicher ist voll. Wähle die Dateien erneut aus.</string>
+</resources>

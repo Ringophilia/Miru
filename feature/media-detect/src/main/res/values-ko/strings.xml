@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">이 페이지의 동영상</string>
+    <string name="media_empty">아직 재생 가능한 미디어를 찾지 못했습니다</string>
+    <string name="media_number">동영상 %1$d</string>
+    <string name="media_play">Miru에서 재생</string>
+    <string name="media_download">이 동영상 다운로드</string>
+    <string name="media_copy_link">링크 복사</string>
+    <string name="media_link_copied">링크를 복사했습니다</string>
+    <string name="media_web_only">이 미디어는 웹페이지에서 재생하세요</string>
+    <plurals name="media_short">
+        <item quantity="other">다른 짧은 동영상 %1$d개</item>
+    </plurals>
+    <string name="media_hide_short">짧은 동영상 숨기기</string>
+    <string name="media_probe_loading">동영상 화질 확인 중…</string>
+    <string name="media_probe_unknown">화질 알 수 없음</string>
+</resources>

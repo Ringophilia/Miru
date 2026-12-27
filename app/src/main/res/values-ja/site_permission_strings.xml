@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">保護されたコンテンツを再生</string>
+    <string name="site_protected_media_detail">このサイトで DRM を使った再生を許可します。ライセンスサービスに接続する場合があります。選択内容は保存され、サイトの権限で変更できます。再生できるかどうかは端末の対応状況とサイトのライセンスによって異なります。</string>
+    <string name="site_protected_media_private">今回のプライベートブラウジング中のみ選択内容を記憶します。サイトやライセンスサービスが再生端末を識別できる場合があります。再生できるかどうかは端末の対応状況とサイトのライセンスによって異なります。</string>
+    <string name="site_autoplay_title">自動再生</string>
+    <string name="site_autoplay_allow_all">すべて許可</string>
+    <string name="site_autoplay_block_audible">音声付きの自動再生をブロック</string>
+    <string name="site_autoplay_block_all">すべてブロック</string>
+    <string name="site_autoplay_detail">再生ボタンをタップする前にメディアの再生を許可するかどうかを設定します。変更するとこのサイトが再読み込みされます。</string>
+    <string name="site_permission_notifications">通知</string>
+    <string name="site_notification_remember">このサイトでの選択を記憶します。サイトの権限で変更できます。Android でも通知を許可してください。</string>
+    <string name="site_notification_private_notice">今回のプライベートブラウジング中のみ選択内容を記憶します。システム通知にはサイト名とメッセージを表示しません。プライベートタブをすべて閉じると通知が消えます。</string>
+    <string name="site_permission_title">サイトの権限</string>
+    <string name="site_permission_request">このサイトに以下の権限を許可しますか？</string>
+    <string name="site_permission_camera">カメラ</string>
+    <string name="site_permission_microphone">マイク</string>
+    <string name="site_permission_location">位置情報</string>
+    <string name="site_permission_allow">許可</string>
+    <string name="site_permission_block">ブロック</string>
+    <string name="site_permission_ask">毎回確認する</string>
+    <string name="site_permission_remember">このサイトでの選択を記憶する</string>
+    <string name="site_permission_private_remember">今回のプライベートブラウジング中のみ記憶する</string>
+    <string name="site_permission_embedded">%1$s に埋め込まれています</string>
+    <string name="site_permission_private">プライベートタブの権限は今回のプライベートブラウジング中のみ有効です。</string>
+    <string name="site_permission_system_missing">Android で許可されていません</string>
+    <string name="site_permission_settings">システムの権限設定を開く</string>
+    <string name="site_permission_reset">このサイトの権限をリセット</string>
+    <string name="site_permission_reload_notice">権限を変更すると、開いているこのサイトのページが再読み込みされます。</string>
+    <string name="site_permission_failed">権限を更新できませんでした。もう一度お試しください。</string>
+    <string name="site_permission_settings_title">システムの権限が必要です</string>
+    <string name="site_permission_settings_detail">必要な権限が Android で許可されていません。システム設定で Miru の権限を変更してから、ページに戻ってもう一度お試しください。</string>
+    <string name="site_permission_change">%1$sの権限を変更</string>
+</resources>

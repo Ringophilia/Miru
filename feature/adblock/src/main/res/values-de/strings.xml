@@ -1,0 +1,49 @@
+<resources>
+    <string name="reload_needed">Beim Laden der Seite war noch unklar, ob der Werbeblocker bereit war. Lade die Seite neu, um alle Filter anzuwenden.</string>
+    <string name="protection_unconfirmed">Seite neu laden, um den Werbeblocker zu überprüfen</string>
+    <string name="reload">Seite neu laden</string>
+    <string name="title">Werbeblocker</string>
+    <string name="back">Zurück</string>
+    <string name="global_switch">Werbeblocker</string>
+    <string name="enabled">uBlock Origin %1$s · Ein</string>
+    <string name="disabled">uBlock Origin %1$s · Aus</string>
+    <string name="installing">uBlock Origin wird vorbereitet…</string>
+    <string name="failed">Der Werbeblocker konnte nicht gestartet werden. Tippe auf „Erneut versuchen“.</string>
+    <string name="retry">Erneut versuchen</string>
+    <plurals name="blocked_on_page">
+        <item quantity="one">%1$d Anfrage auf dieser Seite blockiert</item>
+        <item quantity="other">%1$d Anfragen auf dieser Seite blockiert</item>
+    </plurals>
+    <string name="site_controls">Werbeblocker für diese Website</string>
+    <string name="site_controls_detail">Öffne das Bedienfeld von uBlock Origin. Schalte dort den Werbeblocker für diese Website über die Ein/Aus-Taste ein oder aus. Lade die Seite danach neu.</string>
+    <string name="close_and_reload">Bedienfeld schließen und Seite neu laden</string>
+    <string name="popup_hint">Die Ein/Aus-Taste steuert den Werbeblocker für diese Website. Beim Schließen des Bedienfelds wird die Seite neu geladen.</string>
+    <string name="advanced">Filter und erweiterte Einstellungen</string>
+    <string name="advanced_detail">Dashboard von uBlock Origin öffnen</string>
+    <string name="exceptions">Website-Ausnahmen</string>
+    <string name="exceptions_detail">Vertrauenswürdige Websites in uBlock Origin ansehen und bearbeiten</string>
+    <string name="privacy">Miru verwendet die offiziell signierte Erweiterung uBlock Origin. Sie verwaltet und aktualisiert die Filterlisten. Miru lädt weder deinen Browserverlauf noch Blockierstatistiken hoch.</string>
+    <string name="native_site_toggle">Werbung auf dieser Website blockieren</string>
+    <string name="native_site_toggle_detail">Nach einer Änderung wird die Seite automatisch neu geladen</string>
+    <string name="native_element_picker">Seitenelement blockieren</string>
+    <string name="native_filter_lists">Filterlisten und eigene Regeln</string>
+    <string name="native_engine_summary">Native Filter-Engine (%1$s) · Keine Wartezeit beim Kaltstart</string>
+    <string name="native_update_lists">Filterlisten aktualisieren</string>
+    <plurals name="native_rule_count">
+        <item quantity="one">%1$d Regel</item>
+        <item quantity="other">%1$d Regeln</item>
+    </plurals>
+    <string name="native_no_exceptions">Noch keine Website-Ausnahmen</string>
+    <string name="native_custom_rules">Eigene Filterregeln</string>
+    <string name="native_custom_rule_hint">z. B. ||ads.example.com^ oder example.com##.banner</string>
+    <string name="native_add_rule">Hinzufügen</string>
+    <string name="native_remove_rule">Entfernen</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="one">%1$d Anfrage blockiert · ca. %2$s gespart</item>
+        <item quantity="other">%1$d Anfragen blockiert · ca. %2$s gespart</item>
+    </plurals>
+    <string name="native_blocked_log_title">Blockierte Domains auf dieser Seite (%1$d)</string>
+    <string name="native_blocked_log_expand">Blockierte Anfragen einblenden</string>
+    <string name="native_blocked_log_collapse">Blockierte Anfragen ausblenden</string>
+    <string name="native_allow_blocked_host">Erlauben</string>
+</resources>

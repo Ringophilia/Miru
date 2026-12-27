@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">Lihat sertifikat</string>
+    <string name="certificate_title">Sertifikat situs web</string>
+    <string name="certificate_unavailable">Tidak ada sertifikat untuk halaman ini</string>
+    <string name="certificate_unverified">Koneksi ini belum diverifikasi</string>
+    <string name="certificate_domain">Situs web</string>
+    <string name="certificate_subject">Diterbitkan untuk</string>
+    <string name="certificate_issuer">Diterbitkan oleh</string>
+    <string name="certificate_from">Berlaku mulai</string>
+    <string name="certificate_until">Berlaku hingga</string>
+    <string name="certificate_serial">Nomor seri</string>
+    <string name="certificate_sha256">Sidik jari SHA-256</string>
+</resources>

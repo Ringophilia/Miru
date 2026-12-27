@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">オフライン動画 · %1$s</string>
+    <string name="download_removing">オフラインコンテンツを削除しています</string>
+    <string name="download_delete_offline">オフライン動画を削除しますか？</string>
+    <string name="download_delete_offline_detail">オフライン動画とそのダウンロード履歴を削除します。6 秒以内であれば元に戻せます。</string>
+    <string name="download_keep_ordinary_files">通常のダウンロードファイルは残す</string>
+    <string name="download_clear_completed_offline">完了したダウンロードの履歴とオフライン動画を削除します。通常のダウンロードファイルは端末に残ります。</string>
+    <string name="offline_download_title">動画をオフライン用に保存</string>
+    <string name="offline_video_name">動画名</string>
+    <string name="offline_quality_title">画質を選択</string>
+    <string name="offline_quality_unavailable">ダウンロードできる画質がありません</string>
+    <string name="offline_download_detail">［ダウンロード］→［動画］からオフラインで再生できます。ダウンロードサイズは動画の長さと画質によって異なります。</string>
+    <string name="offline_private_warning">プライベートタブの動画です。プライベートタブを閉じても、オフライン動画とダウンロード履歴はこの端末に残ります。</string>
+    <string name="offline_private_acknowledgement">オフライン動画がこの端末に残ることを確認しました</string>
+</resources>

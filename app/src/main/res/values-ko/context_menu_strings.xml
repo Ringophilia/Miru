@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">링크</string>
+    <string name="context_image_label">이미지</string>
+    <string name="context_video_label">동영상</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">새 탭에서 열기</string>
+    <string name="context_private_tab">비공개 탭에서 열기</string>
+    <string name="context_copy_link">링크 주소 복사</string>
+    <string name="context_copy_text">링크 텍스트 복사</string>
+    <string name="context_download_link">링크 대상 다운로드</string>
+    <string name="context_share_link">링크 공유</string>
+    <string name="context_open_image">새 탭에서 이미지 열기</string>
+    <string name="context_download_image">이미지 다운로드</string>
+    <string name="context_copy_image">이미지 복사</string>
+    <string name="context_share_image">이미지 공유</string>
+    <string name="context_play_video">Miru 플레이어에서 재생</string>
+    <string name="context_download_video">동영상 다운로드</string>
+    <string name="context_copy_video">동영상 주소 복사</string>
+    <string name="context_preparing_image">이미지 준비 중…</string>
+    <string name="context_copied">복사했습니다</string>
+    <string name="context_expired">페이지가 변경되었습니다. 다시 길게 누르세요</string>
+    <string name="context_action_failed">현재 이 작업을 수행할 수 없습니다</string>
+    <string name="context_image_failed">이미지를 불러올 수 없습니다. 다시 시도하거나 다운로드하세요.</string>
+</resources>

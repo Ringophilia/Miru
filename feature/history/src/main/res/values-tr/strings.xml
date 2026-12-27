@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Geçmiş</string>
+    <string name="history_back">Geri</string>
+    <string name="history_search">Geçmişte ara</string>
+    <string name="history_clear_search">Aramayı temizle</string>
+    <string name="history_empty">Ziyaret ettiğiniz sayfalar burada görünür. Gizli sekmeler geçmişte iz bırakmaz.</string>
+    <string name="history_no_results">Geçmişte eşleşme yok</string>
+    <string name="history_today">Bugün</string>
+    <string name="history_yesterday">Dün</string>
+    <string name="history_clear">Geçmişi temizle…</string>
+    <string name="history_clear_title">Geçmişi temizle</string>
+    <string name="history_range_hour">Son saat</string>
+    <string name="history_range_today">Bugün</string>
+    <string name="history_range_all">Tüm zamanlar</string>
+    <string name="history_clear_confirm">Temizle</string>
+    <string name="history_cancel">İptal</string>
+    <string name="history_deleted">1 öğe silindi</string>
+    <string name="history_cleared">Geçmiş temizlendi</string>
+    <string name="history_undo">Geri al</string>
+    <string name="history_more">Diğer işlemler: %1$s</string>
+    <string name="history_open_new_tab">Yeni sekmede aç</string>
+    <string name="history_open_private">Gizli sekmede aç</string>
+    <string name="history_copy">Bağlantıyı kopyala</string>
+    <string name="history_delete">Sil</string>
+</resources>

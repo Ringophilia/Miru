@@ -33,6 +33,6 @@ internal data class OfflineMetadata(
                 val private = input.readBoolean()
                 OfflineMetadata(title, page.takeIf { !private && it.isNotEmpty() }, quality, private, input.readBoolean(), input.readBoolean())
             }
-        }.getOrElse { OfflineMetadata("Offline video", null, "", true, true, true) }
+        }.getOrElse { OfflineMetadata("", null, "", true, true, true) }
     }
 }

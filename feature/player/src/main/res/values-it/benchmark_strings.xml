@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Test della super risoluzione</string>
+    <string name="superres_benchmark_detail">Prova i tre livelli di Anime4K con un’uscita reale a 1080p e un filmato locale di 3 secondi a 720p. Ogni livello elabora almeno 60 fotogrammi. Mantieni l’app in primo piano.</string>
+    <string name="superres_benchmark_preview">Anteprima del test della super risoluzione a 1080p</string>
+    <string name="superres_benchmark_preparing">Preparazione dell’anteprima…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 fotogrammi</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/fotogramma · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">timer hardware della GPU</string>
+    <string name="superres_benchmark_sync_timer">tempo di rendering sincronizzato</string>
+    <string name="superres_benchmark_fast">Veloce</string>
+    <string name="superres_benchmark_balanced">Bilanciato</string>
+    <string name="superres_benchmark_quality">Qualità</string>
+    <string name="superres_benchmark_recommendation">Consigliato: %1$s, il livello più alto con un tempo inferiore a 16 ms per fotogramma.</string>
+    <string name="superres_benchmark_no_recommendation">Nessun livello è sceso sotto i 16 ms per fotogramma. Ti consigliamo di lasciare disattivata la super risoluzione.</string>
+    <string name="superres_benchmark_limitations">I dispositivi senza timer hardware della GPU mostrano il tempo di rendering sincronizzato. I risultati dipendono dal dispositivo e dalla temperatura attuale e non sostituiscono le prove di prestazioni su dispositivi reali.</string>
+    <string name="superres_benchmark_hot">Il dispositivo è troppo caldo. Lascialo raffreddare prima di ripetere il test.</string>
+    <string name="superres_benchmark_timeout">Tempo scaduto prima di elaborare un numero sufficiente di fotogrammi validi.</string>
+    <string name="superres_benchmark_release_timeout">Il motore di rendering non ha rilasciato le risorse in tempo. Test interrotto.</string>
+    <string name="superres_benchmark_decode_failed">Impossibile decodificare il filmato di test locale.</string>
+    <string name="superres_benchmark_render_failed">Rendering in super risoluzione non riuscito. Nessun risultato generato.</string>
+    <string name="superres_benchmark_interrupted">Test interrotto. Riaprilo per riprovare.</string>
+    <string name="superres_benchmark_apply">Applica il livello consigliato</string>
+    <string name="superres_benchmark_cancel">Annulla test</string>
+    <string name="superres_benchmark_close">Chiudi</string>
+</resources>

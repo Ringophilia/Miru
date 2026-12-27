@@ -1,0 +1,29 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="one">%1$d активная загрузка</item>
+        <item quantity="few">%1$d активные загрузки</item>
+        <item quantity="many">%1$d активных загрузок</item>
+        <item quantity="other">%1$d активных загрузок</item>
+    </plurals>
+    <string name="menu_forward">Вперёд</string>
+    <string name="menu_bookmark">Добавить в закладки</string>
+    <string name="menu_download_page">Скачать страницу</string>
+    <string name="menu_page_info">Сведения о странице</string>
+    <string name="menu_reload">Обновить</string>
+    <string name="menu_stop">Остановить загрузку</string>
+    <string name="menu_new_tab">Новая вкладка</string>
+    <string name="menu_new_incognito">Новая приватная вкладка</string>
+    <string name="menu_history">История</string>
+    <string name="menu_downloads">Загрузки</string>
+    <string name="menu_bookmarks">Закладки</string>
+    <string name="menu_share">Поделиться…</string>
+    <string name="menu_find">Найти на странице</string>
+    <string name="menu_add_to_home">Добавить на главный экран</string>
+    <string name="menu_desktop_site">Версия для компьютера</string>
+    <string name="menu_adblock">Блокировка рекламы</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_quit">Выйти</string>
+    <string name="menu_bookmark_remove">Убрать из закладок</string>
+    <string name="menu_adblock_page_and_total">%1$s · Всего %2$s</string>
+    <string name="menu_adblock_total">Всего %1$s</string>
+</resources>

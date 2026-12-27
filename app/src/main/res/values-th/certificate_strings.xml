@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">ดูใบรับรอง</string>
+    <string name="certificate_title">ใบรับรองเว็บไซต์</string>
+    <string name="certificate_unavailable">ไม่มีใบรับรองสำหรับหน้านี้</string>
+    <string name="certificate_unverified">การเชื่อมต่อนี้ยังไม่ได้รับการยืนยัน</string>
+    <string name="certificate_domain">เว็บไซต์</string>
+    <string name="certificate_subject">ออกให้แก่</string>
+    <string name="certificate_issuer">ออกโดย</string>
+    <string name="certificate_from">เริ่มใช้ได้ตั้งแต่</string>
+    <string name="certificate_until">ใช้ได้ถึง</string>
+    <string name="certificate_serial">หมายเลขซีเรียล</string>
+    <string name="certificate_sha256">ลายนิ้วมือ SHA-256</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">방문 기록</string>
+    <string name="history_back">뒤로</string>
+    <string name="history_search">방문 기록 검색</string>
+    <string name="history_clear_search">검색어 지우기</string>
+    <string name="history_empty">방문한 페이지가 여기에 표시됩니다. 비공개 탭에서는 방문 기록이 남지 않습니다.</string>
+    <string name="history_no_results">일치하는 방문 기록이 없습니다</string>
+    <string name="history_today">오늘</string>
+    <string name="history_yesterday">어제</string>
+    <string name="history_clear">방문 기록 지우기…</string>
+    <string name="history_clear_title">방문 기록 지우기</string>
+    <string name="history_range_hour">지난 1시간</string>
+    <string name="history_range_today">오늘</string>
+    <string name="history_range_all">전체 기간</string>
+    <string name="history_clear_confirm">지우기</string>
+    <string name="history_cancel">취소</string>
+    <string name="history_deleted">항목 1개를 삭제했습니다</string>
+    <string name="history_cleared">방문 기록을 지웠습니다</string>
+    <string name="history_undo">실행 취소</string>
+    <string name="history_more">추가 작업: %1$s</string>
+    <string name="history_open_new_tab">새 탭에서 열기</string>
+    <string name="history_open_private">비공개 탭에서 열기</string>
+    <string name="history_copy">링크 복사</string>
+    <string name="history_delete">삭제</string>
+</resources>

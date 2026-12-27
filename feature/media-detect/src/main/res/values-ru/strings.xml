@@ -1,0 +1,19 @@
+<resources>
+    <string name="media_title">Видео на этой странице</string>
+    <string name="media_empty">Пока не найдено доступных для воспроизведения медиафайлов</string>
+    <string name="media_number">Видео %1$d</string>
+    <string name="media_play">Воспроизвести в Miru</string>
+    <string name="media_download">Скачать это видео</string>
+    <string name="media_copy_link">Копировать ссылку</string>
+    <string name="media_link_copied">Ссылка скопирована</string>
+    <string name="media_web_only">Воспроизвести на веб-странице</string>
+    <plurals name="media_short">
+        <item quantity="one">Ещё %1$d короткое видео</item>
+        <item quantity="few">Ещё %1$d коротких видео</item>
+        <item quantity="many">Ещё %1$d коротких видео</item>
+        <item quantity="other">Ещё %1$d коротких видео</item>
+    </plurals>
+    <string name="media_hide_short">Скрыть короткие видео</string>
+    <string name="media_probe_loading">Проверка качества видео…</string>
+    <string name="media_probe_unknown">Качество неизвестно</string>
+</resources>

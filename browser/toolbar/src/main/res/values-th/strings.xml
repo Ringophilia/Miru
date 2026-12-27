@@ -1,0 +1,26 @@
+<resources>
+    <string name="toolbar_page_progress">ความคืบหน้าในการโหลดหน้าเว็บ</string>
+    <string name="toolbar_media">วิดีโอในหน้านี้</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">วิดีโอ %d รายการ</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">โหลดหน้านี้ซ้ำเพื่อให้การบล็อกโฆษณามีผลอย่างเต็มที่</string>
+    <string name="toolbar_search_hint">ค้นหาหรือป้อนที่อยู่</string>
+    <string name="toolbar_copy_link">คัดลอกลิงก์</string>
+    <string name="toolbar_paste_and_go">วางแล้วไป</string>
+    <string name="toolbar_share_link">แชร์ลิงก์</string>
+    <string name="toolbar_link_copied">คัดลอกลิงก์แล้ว</string>
+    <string name="toolbar_cancel_edit">ยกเลิกการแก้ไข</string>
+    <string name="toolbar_clear_input">ล้างข้อความที่ป้อน</string>
+    <string name="toolbar_site_info">ข้อมูลเว็บไซต์</string>
+    <string name="toolbar_adblock">การบล็อกโฆษณา</string>
+    <string name="toolbar_adblock_unavailable">ยังไม่ได้เปิดการบล็อกโฆษณา</string>
+    <string name="toolbar_menu">เปิดเมนู</string>
+    <string name="toolbar_tabs">สลับแท็บ</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="other">%d แท็บ</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">บล็อกแล้ว %d รายการ</item>
+    </plurals>
+</resources>

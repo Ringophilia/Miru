@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_web_hold">웹 동영상을 길게 눌러 빠르게 재생</string>
+    <string name="player_auto_takeover">재생 중인 웹 동영상을 Miru 플레이어에서 자동으로 열기</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Vídeo sin conexión · %1$s</string>
+    <string name="download_removing">Eliminando contenido sin conexión</string>
+    <string name="download_delete_offline">¿Eliminar vídeos sin conexión?</string>
+    <string name="download_delete_offline_detail">Se eliminarán los vídeos sin conexión y sus registros de descarga. Tienes 6 segundos para deshacer la acción.</string>
+    <string name="download_keep_ordinary_files">Conservar los archivos de descarga normales</string>
+    <string name="download_clear_completed_offline">Se borrarán los registros de descargas completadas y los vídeos sin conexión. Los demás archivos descargados se conservarán en el dispositivo.</string>
+    <string name="offline_download_title">Descargar vídeo para verlo sin conexión</string>
+    <string name="offline_video_name">Nombre del vídeo</string>
+    <string name="offline_quality_title">Elegir calidad</string>
+    <string name="offline_quality_unavailable">No hay opciones de calidad para descargar</string>
+    <string name="offline_download_detail">Reproduce el vídeo sin conexión en Descargas → Vídeos. El tamaño de la descarga depende de la duración y la calidad del vídeo.</string>
+    <string name="offline_private_warning">Este vídeo procede de una pestaña privada. El vídeo sin conexión y su registro de descarga se conservarán en este dispositivo al cerrar las pestañas privadas.</string>
+    <string name="offline_private_acknowledgement">Entiendo que esta descarga sin conexión se conservará en este dispositivo</string>
+</resources>

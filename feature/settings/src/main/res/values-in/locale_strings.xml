@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Bahasa aplikasi</string>
+    <string name="app_language_system">Default sistem</string>
+    <string name="app_language_unavailable">Setelan bahasa tidak tersedia di perangkat ini.</string>
+</resources>

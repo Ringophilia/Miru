@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">全画面表示</string>
+    <string name="player_exit_fullscreen">全画面表示を終了</string>
+    <string name="player_playback_options">再生オプション</string>
+    <string name="player_source_site">配信元：%1$s</string>
+    <string name="player_speed_value">速度 %1$s 倍</string>
+    <string name="player_brightness_control">画面の明るさ</string>
+    <string name="player_volume_control">メディアの音量</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">音量を変更できませんでした。端末の音量ボタンを使用してください。</string>
+    <string name="player_options_done">完了</string>
+</resources>

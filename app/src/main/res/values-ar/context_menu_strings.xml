@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">رابط</string>
+    <string name="context_image_label">صورة</string>
+    <string name="context_video_label">فيديو</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">فتح في علامة تبويب جديدة</string>
+    <string name="context_private_tab">فتح في علامة تبويب خاصة</string>
+    <string name="context_copy_link">نسخ عنوان الرابط</string>
+    <string name="context_copy_text">نسخ نص الرابط</string>
+    <string name="context_download_link">تنزيل الرابط</string>
+    <string name="context_share_link">مشاركة الرابط</string>
+    <string name="context_open_image">فتح الصورة في علامة تبويب جديدة</string>
+    <string name="context_download_image">تنزيل الصورة</string>
+    <string name="context_copy_image">نسخ الصورة</string>
+    <string name="context_share_image">مشاركة الصورة</string>
+    <string name="context_play_video">تشغيل في مشغّل Miru</string>
+    <string name="context_download_video">تنزيل الفيديو</string>
+    <string name="context_copy_video">نسخ عنوان الفيديو</string>
+    <string name="context_preparing_image">جارٍ تجهيز الصورة…</string>
+    <string name="context_copied">تم النسخ</string>
+    <string name="context_expired">تغيّرت الصفحة. اضغط مطوّلًا مرة أخرى</string>
+    <string name="context_action_failed">هذا الإجراء غير متاح مؤقتًا</string>
+    <string name="context_image_failed">تعذّرت قراءة هذه الصورة. حاوِل مرة أخرى أو نزّلها.</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">搜尋或輸入網址</string>
+    <string name="ntp_incognito_title">無痕瀏覽</string>
+    <string name="ntp_incognito_description">無痕模式不會儲存瀏覽記錄、Cookie 和表單資料。下載的檔案會保留。</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">嗶哩嗶哩</string>
+    <string name="shortcut_wikipedia">維基百科</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">知乎</string>
+    <string name="shortcut_weibo">微博</string>
+    <string name="shortcut_baidu">百度</string>
+    <string name="ntp_shortcut_add">新增</string>
+    <string name="ntp_shortcut_add_title">新增捷徑</string>
+    <string name="ntp_shortcut_edit">編輯捷徑</string>
+    <string name="ntp_shortcut_open_new_tab">在新分頁開啟</string>
+    <string name="ntp_shortcut_open_incognito">在無痕分頁開啟</string>
+    <string name="ntp_shortcut_remove">移除</string>
+    <string name="ntp_shortcut_removed">已移除捷徑</string>
+    <string name="ntp_undo">撤銷</string>
+    <string name="ntp_shortcut_name">名稱</string>
+    <string name="ntp_shortcut_url">網址</string>
+    <string name="ntp_shortcut_invalid_url">請輸入有效的 http 或 https 網址</string>
+    <string name="ntp_cancel">取消</string>
+    <string name="ntp_save">儲存</string>
+    <string name="ntp_shortcut_save_failed">無法儲存捷徑，請重試</string>
+    <string name="ntp_voice_search">語音搜尋</string>
+    <string name="ntp_continue_watching">繼續觀看</string>
+    <string name="ntp_continue_watching_offline">離線影片</string>
+    <string name="ntp_continue_watching_remove">從繼續觀看移除</string>
+    <string name="ntp_continue_watching_removed">已從繼續觀看移除</string>
+</resources>

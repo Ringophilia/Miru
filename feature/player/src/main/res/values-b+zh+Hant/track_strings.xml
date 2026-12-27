@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">字幕與音軌</string>
+    <string name="player_audio_tracks">音軌</string>
+    <string name="player_no_audio_tracks">目前沒有可選擇的音軌</string>
+    <string name="player_track_number">軌道 %1$d</string>
+    <string name="player_subtitles">字幕</string>
+    <string name="player_subtitle_off">關閉字幕</string>
+    <string name="player_local_subtitle">本地字幕</string>
+    <string name="player_subtitle_import">載入本地字幕</string>
+    <string name="player_subtitle_loading">正在讀取字幕…</string>
+    <string name="player_subtitle_loaded">已載入：%1$s</string>
+    <string name="player_subtitle_formats">支援 SRT、VTT、ASS（純文字），最大 2 MB</string>
+    <string name="player_subtitle_import_error">無法讀取字幕，請選擇有效的 SRT、VTT 或 ASS 檔案。</string>
+    <string name="player_subtitle_size">字幕字號</string>
+    <string name="player_subtitle_size_value">字幕字號 %1$d sp</string>
+    <string name="player_subtitle_margin">字幕底邊距</string>
+    <string name="player_subtitle_background">字幕背景不透明度</string>
+    <string name="player_source_resolution">片源 %1$s · %2$d×%3$d</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">Web sitesi bildirimleri</string>
+    <string name="web_notification_private_title">Gizli moddaki bir siteden bildirim</string>
+    <string name="web_notification_private_text">Gizli gezinmeye dönmek için dokunun</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">الدخول إلى وضع ملء الشاشة</string>
+    <string name="player_exit_fullscreen">الخروج من وضع ملء الشاشة</string>
+    <string name="player_playback_options">خيارات التشغيل</string>
+    <string name="player_source_site">المصدر: \u2068%1$s\u2069</string>
+    <string name="player_speed_value">السرعة \u2066%1$s×\u2069</string>
+    <string name="player_brightness_control">سطوع الشاشة</string>
+    <string name="player_volume_control">مستوى صوت الوسائط</string>
+    <string name="player_level_value">%1$s \u2066%2$d%%\u2069</string>
+    <string name="player_volume_unavailable">تعذّر تغيير مستوى الصوت. استخدم أزرار الصوت في الجهاز.</string>
+    <string name="player_options_done">تم</string>
+</resources>

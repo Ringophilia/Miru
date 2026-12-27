@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">Masuk layar penuh</string>
+    <string name="player_exit_fullscreen">Keluar dari layar penuh</string>
+    <string name="player_playback_options">Opsi pemutaran</string>
+    <string name="player_source_site">Sumber: %1$s</string>
+    <string name="player_speed_value">Kecepatan %1$s×</string>
+    <string name="player_brightness_control">Kecerahan layar</string>
+    <string name="player_volume_control">Volume media</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">Volume tidak dapat diubah. Gunakan tombol volume perangkat.</string>
+    <string name="player_options_done">Selesai</string>
+</resources>

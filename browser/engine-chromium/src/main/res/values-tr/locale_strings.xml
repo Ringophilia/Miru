@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Engellemek için bir öğeye dokunun</string>
+    <string name="picker_cancel">İptal</string>
+    <string name="picker_block">Engelle</string>
+    <string name="filter_core">EasyList (Genel reklamlar)</string>
+    <string name="filter_privacy">EasyPrivacy (Gizlilik ve izleyiciler)</string>
+    <string name="filter_hosts">Peter Lowe reklam ve izleme listesi</string>
+    <string name="filter_mobile">AdGuard mobil reklamları</string>
+    <string name="filter_trackers">HaGeZi Multi Light (İzleyiciler ve SDK’lar)</string>
+    <string name="filter_annoyances">AdGuard (Çerezler ve açılır pencereler)</string>
+    <string name="filter_cn">EasyList China (Çince siteler)</string>
+</resources>

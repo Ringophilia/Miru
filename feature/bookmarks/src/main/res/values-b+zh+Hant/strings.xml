@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">書籤</string>
+    <string name="bookmarks_back">返回</string>
+    <string name="bookmarks_search">搜尋書籤</string>
+    <string name="bookmarks_clear_search">清空搜尋</string>
+    <string name="bookmarks_empty">點選單裡的星標，把網頁加入書籤。</string>
+    <string name="bookmarks_no_results">沒有找到匹配的書籤</string>
+    <string name="bookmarks_more">更多操作：%1$s</string>
+    <string name="bookmarks_open_new_tab">在新分頁中開啟</string>
+    <string name="bookmarks_open_private">在無痕分頁中開啟</string>
+    <string name="bookmarks_edit">編輯書籤</string>
+    <string name="bookmarks_copy">複製連結</string>
+    <string name="bookmarks_delete">刪除</string>
+    <string name="bookmarks_deleted">已刪除書籤</string>
+    <string name="bookmarks_undo">撤銷</string>
+    <string name="bookmarks_name">名稱</string>
+    <string name="bookmarks_url">網址</string>
+    <string name="bookmarks_invalid_url">請輸入有效的 http 或 https 網址</string>
+    <string name="bookmarks_cancel">取消</string>
+    <string name="bookmarks_save">儲存</string>
+    <string name="bookmarks_mobile_folder">移動裝置書籤</string>
+    <string name="bookmarks_folder">資料夾</string>
+    <string name="bookmarks_new_folder">新建資料夾</string>
+    <string name="bookmarks_rename_folder">重新命名資料夾</string>
+    <string name="bookmarks_move_folder">移動資料夾</string>
+    <string name="bookmarks_choose_folder">選擇資料夾</string>
+    <string name="bookmarks_delete_folder">刪除資料夾</string>
+    <string name="bookmarks_delete_folder_detail">刪除「%1$s」後，其中的書籤和子資料夾會移到上一級。</string>
+    <string name="bookmarks_empty_folder">此資料夾為空</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">Vào chế độ toàn màn hình</string>
+    <string name="player_exit_fullscreen">Thoát chế độ toàn màn hình</string>
+    <string name="player_playback_options">Tùy chọn phát</string>
+    <string name="player_source_site">Nguồn: %1$s</string>
+    <string name="player_speed_value">Tốc độ %1$s×</string>
+    <string name="player_brightness_control">Độ sáng màn hình</string>
+    <string name="player_volume_control">Âm lượng nội dung đa phương tiện</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">Không thể thay đổi âm lượng. Hãy dùng phím âm lượng trên thiết bị.</string>
+    <string name="player_options_done">Xong</string>
+</resources>

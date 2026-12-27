@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Vidéo hors connexion · %1$s</string>
+    <string name="download_removing">Suppression du contenu hors connexion</string>
+    <string name="download_delete_offline">Supprimer les vidéos hors connexion ?</string>
+    <string name="download_delete_offline_detail">Les vidéos hors connexion et leur historique de téléchargement seront supprimés. Vous aurez 6 secondes pour annuler.</string>
+    <string name="download_keep_ordinary_files">Conserver les fichiers téléchargés classiques</string>
+    <string name="download_clear_completed_offline">L’historique des téléchargements terminés et les vidéos hors connexion seront supprimés. Les autres fichiers téléchargés resteront sur cet appareil.</string>
+    <string name="offline_download_title">Télécharger pour regarder hors connexion</string>
+    <string name="offline_video_name">Nom de la vidéo</string>
+    <string name="offline_quality_title">Choisir la qualité</string>
+    <string name="offline_quality_unavailable">Aucune qualité disponible au téléchargement</string>
+    <string name="offline_download_detail">Regardez la vidéo hors connexion dans Téléchargements → Vidéos. La taille du téléchargement dépend de la durée et de la qualité de la vidéo.</string>
+    <string name="offline_private_warning">Cette vidéo provient d’un onglet privé. La vidéo hors connexion et sa trace dans les téléchargements resteront sur cet appareil après la fermeture des onglets privés.</string>
+    <string name="offline_private_acknowledgement">Je comprends que ce téléchargement hors connexion restera sur cet appareil</string>
+</resources>

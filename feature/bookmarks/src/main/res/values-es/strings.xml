@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Marcadores</string>
+    <string name="bookmarks_back">Atrás</string>
+    <string name="bookmarks_search">Buscar en marcadores</string>
+    <string name="bookmarks_clear_search">Borrar búsqueda</string>
+    <string name="bookmarks_empty">Toca la estrella del menú para añadir la página a tus marcadores.</string>
+    <string name="bookmarks_no_results">No se encontraron marcadores</string>
+    <string name="bookmarks_more">Más acciones: %1$s</string>
+    <string name="bookmarks_open_new_tab">Abrir en una pestaña nueva</string>
+    <string name="bookmarks_open_private">Abrir en pestaña privada</string>
+    <string name="bookmarks_edit">Editar marcador</string>
+    <string name="bookmarks_copy">Copiar enlace</string>
+    <string name="bookmarks_delete">Eliminar</string>
+    <string name="bookmarks_deleted">Marcador eliminado</string>
+    <string name="bookmarks_undo">Deshacer</string>
+    <string name="bookmarks_name">Nombre</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Introduce una URL http o https válida</string>
+    <string name="bookmarks_cancel">Cancelar</string>
+    <string name="bookmarks_save">Guardar</string>
+    <string name="bookmarks_mobile_folder">Marcadores del móvil</string>
+    <string name="bookmarks_folder">Carpeta</string>
+    <string name="bookmarks_new_folder">Nueva carpeta</string>
+    <string name="bookmarks_rename_folder">Cambiar nombre de carpeta</string>
+    <string name="bookmarks_move_folder">Mover carpeta</string>
+    <string name="bookmarks_choose_folder">Elegir carpeta</string>
+    <string name="bookmarks_delete_folder">Eliminar carpeta</string>
+    <string name="bookmarks_delete_folder_detail">Los marcadores y las subcarpetas de «%1$s» se moverán a la carpeta superior.</string>
+    <string name="bookmarks_empty_folder">Esta carpeta está vacía</string>
+</resources>

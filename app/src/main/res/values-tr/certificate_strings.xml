@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">Sertifikayı görüntüle</string>
+    <string name="certificate_title">Web sitesi sertifikası</string>
+    <string name="certificate_unavailable">Bu sayfa için sertifika yok</string>
+    <string name="certificate_unverified">Bu bağlantı doğrulanmadı</string>
+    <string name="certificate_domain">Web sitesi</string>
+    <string name="certificate_subject">Verilen</string>
+    <string name="certificate_issuer">Veren</string>
+    <string name="certificate_from">Başlangıç tarihi</string>
+    <string name="certificate_until">Bitiş tarihi</string>
+    <string name="certificate_serial">Seri numarası</string>
+    <string name="certificate_sha256">SHA-256 parmak izi</string>
+</resources>

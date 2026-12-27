@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Yer imleri</string>
+    <string name="bookmarks_back">Geri</string>
+    <string name="bookmarks_search">Yer imlerinde ara</string>
+    <string name="bookmarks_clear_search">Aramayı temizle</string>
+    <string name="bookmarks_empty">Bir sayfayı yer imlerine eklemek için menüdeki yıldıza dokunun.</string>
+    <string name="bookmarks_no_results">Eşleşen yer imi yok</string>
+    <string name="bookmarks_more">Diğer işlemler: %1$s</string>
+    <string name="bookmarks_open_new_tab">Yeni sekmede aç</string>
+    <string name="bookmarks_open_private">Gizli sekmede aç</string>
+    <string name="bookmarks_edit">Yer imini düzenle</string>
+    <string name="bookmarks_copy">Bağlantıyı kopyala</string>
+    <string name="bookmarks_delete">Sil</string>
+    <string name="bookmarks_deleted">Yer imi silindi</string>
+    <string name="bookmarks_undo">Geri al</string>
+    <string name="bookmarks_name">Ad</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Geçerli bir http veya https URL’si girin</string>
+    <string name="bookmarks_cancel">İptal</string>
+    <string name="bookmarks_save">Kaydet</string>
+    <string name="bookmarks_mobile_folder">Mobil yer imleri</string>
+    <string name="bookmarks_folder">Klasör</string>
+    <string name="bookmarks_new_folder">Yeni klasör</string>
+    <string name="bookmarks_rename_folder">Klasörü yeniden adlandır</string>
+    <string name="bookmarks_move_folder">Klasörü taşı</string>
+    <string name="bookmarks_choose_folder">Klasör seç</string>
+    <string name="bookmarks_delete_folder">Klasörü sil</string>
+    <string name="bookmarks_delete_folder_detail">“%1$s” içindeki yer imleri ve alt klasörler üst klasöre taşınacak.</string>
+    <string name="bookmarks_empty_folder">Bu klasör boş</string>
+</resources>

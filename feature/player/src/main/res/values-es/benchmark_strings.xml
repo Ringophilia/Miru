@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Prueba de superresolución</string>
+    <string name="superres_benchmark_detail">Prueba los tres niveles de Anime4K con una salida real de 1080p y un vídeo local de 3 segundos en 720p. Se renderizan al menos 60 fotogramas por nivel. Mantén la app en primer plano.</string>
+    <string name="superres_benchmark_preview">Vista previa de la prueba de superresolución a 1080p</string>
+    <string name="superres_benchmark_preparing">Preparando vista previa…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 fotogramas</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/fotograma · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">temporizador de hardware de la GPU</string>
+    <string name="superres_benchmark_sync_timer">tiempo de renderizado sincronizado</string>
+    <string name="superres_benchmark_fast">Rápido</string>
+    <string name="superres_benchmark_balanced">Equilibrado</string>
+    <string name="superres_benchmark_quality">Calidad</string>
+    <string name="superres_benchmark_recommendation">Recomendado: %1$s, el nivel más alto con un tiempo inferior a 16 ms por fotograma.</string>
+    <string name="superres_benchmark_no_recommendation">Ningún nivel tardó menos de 16 ms por fotograma. Se recomienda dejar desactivada la superresolución.</string>
+    <string name="superres_benchmark_limitations">Los dispositivos sin temporizador de hardware de la GPU muestran el tiempo de renderizado sincronizado. Los resultados dependen del dispositivo y su temperatura y no sustituyen las pruebas de rendimiento en dispositivos físicos.</string>
+    <string name="superres_benchmark_hot">El dispositivo está demasiado caliente. Deja que se enfríe antes de repetir la prueba.</string>
+    <string name="superres_benchmark_timeout">Se agotó el tiempo de la prueba sin que se renderizaran suficientes fotogramas válidos.</string>
+    <string name="superres_benchmark_release_timeout">El motor de renderizado no liberó los recursos a tiempo. Se detuvo la prueba.</string>
+    <string name="superres_benchmark_decode_failed">No se pudo decodificar el vídeo de prueba local.</string>
+    <string name="superres_benchmark_render_failed">Error al renderizar en superresolución. No se generaron resultados.</string>
+    <string name="superres_benchmark_interrupted">La prueba se ha interrumpido. Vuelve a abrirla para repetirla.</string>
+    <string name="superres_benchmark_apply">Aplicar nivel recomendado</string>
+    <string name="superres_benchmark_cancel">Cancelar prueba</string>
+    <string name="superres_benchmark_close">Cerrar</string>
+</resources>

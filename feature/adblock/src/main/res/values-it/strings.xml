@@ -1,0 +1,52 @@
+<resources>
+    <string name="reload_needed">Al caricamento della pagina non è stato possibile verificare se il blocco fosse pronto. Ricaricala per applicarlo completamente.</string>
+    <string name="protection_unconfirmed">Ricarica la pagina per verificare il blocco</string>
+    <string name="reload">Ricarica pagina</string>
+    <string name="title">Blocco annunci</string>
+    <string name="back">Indietro</string>
+    <string name="global_switch">Blocco annunci</string>
+    <string name="enabled">uBlock Origin %1$s · Attivo</string>
+    <string name="disabled">uBlock Origin %1$s · Disattivato</string>
+    <string name="installing">Preparazione di uBlock Origin…</string>
+    <string name="failed">Impossibile avviare il blocco degli annunci. Tocca Riprova.</string>
+    <string name="retry">Riprova</string>
+    <plurals name="blocked_on_page">
+        <item quantity="one">%1$d richiesta bloccata su questa pagina</item>
+        <item quantity="many">%1$d richieste bloccate su questa pagina</item>
+        <item quantity="other">%1$d richieste bloccate su questa pagina</item>
+    </plurals>
+    <string name="site_controls">Blocco annunci per questo sito</string>
+    <string name="site_controls_detail">Apri il pannello di uBlock Origin e usa il pulsante di accensione per attivare o disattivare il blocco su questo sito. Ricarica la pagina per applicare la modifica.</string>
+    <string name="close_and_reload">Chiudi pannello e ricarica pagina</string>
+    <string name="popup_hint">Il pulsante di accensione controlla il blocco su questo sito. Chiudendo il pannello si ricarica la pagina.</string>
+    <string name="advanced">Filtri e impostazioni avanzate</string>
+    <string name="advanced_detail">Apri il pannello di controllo di uBlock Origin</string>
+    <string name="exceptions">Eccezioni per i siti</string>
+    <string name="exceptions_detail">Visualizza e modifica i siti attendibili in uBlock Origin</string>
+    <string name="privacy">Viene usata la versione di uBlock Origin con firma ufficiale. L’estensione gestisce e aggiorna gli elenchi di filtri. Miru non invia la cronologia di navigazione né le statistiche di blocco.</string>
+    <string name="native_site_toggle">Blocca annunci su questo sito</string>
+    <string name="native_site_toggle_detail">Ricarica automaticamente la pagina dopo la modifica</string>
+    <string name="native_element_picker">Blocca elemento della pagina</string>
+    <string name="native_filter_lists">Elenchi di filtri e regole personalizzate</string>
+    <string name="native_engine_summary">Motore di regole nativo (%1$s) · Nessuna attesa all’avvio a freddo</string>
+    <string name="native_update_lists">Aggiorna elenchi di filtri</string>
+    <plurals name="native_rule_count">
+        <item quantity="one">%1$d regola</item>
+        <item quantity="many">%1$d regole</item>
+        <item quantity="other">%1$d regole</item>
+    </plurals>
+    <string name="native_no_exceptions">Nessuna eccezione per i siti</string>
+    <string name="native_custom_rules">Regole di filtro personalizzate</string>
+    <string name="native_custom_rule_hint">Es. ||ads.example.com^ o example.com##.banner</string>
+    <string name="native_add_rule">Aggiungi</string>
+    <string name="native_remove_rule">Rimuovi</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="one">%1$d richiesta bloccata · Risparmio di circa %2$s</item>
+        <item quantity="many">%1$d richieste bloccate · Risparmio di circa %2$s</item>
+        <item quantity="other">%1$d richieste bloccate · Risparmio di circa %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">Domini bloccati su questa pagina (%1$d)</string>
+    <string name="native_blocked_log_expand">Mostra richieste bloccate</string>
+    <string name="native_blocked_log_collapse">Nascondi richieste bloccate</string>
+    <string name="native_allow_blocked_host">Consenti</string>
+</resources>

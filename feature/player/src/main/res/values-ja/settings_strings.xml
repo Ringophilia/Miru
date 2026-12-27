@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">今すぐ消去</string>
+    <string name="player_settings">プレーヤー</string>
+    <string name="player_cache_group">キャッシュと続きからの再生</string>
+    <string name="player_cache_limit">再生キャッシュの上限</string>
+    <string name="player_prebuffer">先読み時間</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <string name="player_buffer_detail">バッファ設定は次に動画を開いたときに適用されます。システムのデータセーバーがオンの場合、従量制ネットワークでは先読みが 30 秒に制限されます。</string>
+    <string name="player_cache_used">再生キャッシュの使用量</string>
+    <string name="player_clear_progress">再生履歴（再生位置）</string>
+    <string name="player_private_cache_detail">プライベート再生ではディスクキャッシュを使用せず、再生位置の読み込みや保存も行いません。</string>
+    <string name="player_gestures">再生ジェスチャー</string>
+    <string name="player_double_tap">ダブルタップで移動する秒数</string>
+    <string name="player_hold">長押し時の再生速度</string>
+    <string name="player_drag_range">画面幅いっぱいにスワイプしたときの移動時間</string>
+    <string name="player_center_double_tap">中央をダブルタップして再生・一時停止</string>
+    <string name="player_brightness_gesture">左側をスワイプして明るさを調整</string>
+    <string name="player_volume_gesture">右側をスワイプして音量を調整</string>
+    <string name="player_haptics">ジェスチャー操作時に振動</string>
+    <string name="player_behavior">再生時の動作</string>
+    <string name="player_default_speed">既定の再生速度</string>
+    <string name="player_remember_progress">再生位置を記憶する</string>
+    <string name="player_default_aspect">既定のアスペクト比</string>
+    <string name="player_default_decoder">既定のデコーダー</string>
+    <string name="player_auto_pip">自動でピクチャー イン ピクチャーに切り替える</string>
+    <string name="player_clear">クリア</string>
+    <string name="player_cancel">キャンセル</string>
+    <string name="player_clear_cache_title">再生キャッシュを消去しますか？</string>
+    <string name="player_clear_cache_detail">ストリーミングの一時ファイルのみを削除します。ダウンロードしたファイルは残ります。再生中の動画は再びキャッシュされることがあります。</string>
+    <string name="player_clear_progress_title">保存した再生位置をすべて消去しますか？</string>
+    <string name="player_clear_progress_detail">動画は最初から再生されます。現在再生中の動画は引き続き再生位置を保存します。</string>
+    <string name="player_data_cleared">消去しました</string>
+    <string name="player_settings_failed">操作を完了できませんでした。しばらくしてからもう一度お試しください。</string>
+</resources>

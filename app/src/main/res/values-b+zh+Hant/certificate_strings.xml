@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">檢視證書</string>
+    <string name="certificate_title">網站證書</string>
+    <string name="certificate_unavailable">目前頁面沒有可檢視的證書</string>
+    <string name="certificate_unverified">該連線未透過驗證</string>
+    <string name="certificate_domain">網站</string>
+    <string name="certificate_subject">簽發給</string>
+    <string name="certificate_issuer">簽發機構</string>
+    <string name="certificate_from">生效時間</string>
+    <string name="certificate_until">到期時間</string>
+    <string name="certificate_serial">序列號</string>
+    <string name="certificate_sha256">SHA-256 指紋</string>
+</resources>

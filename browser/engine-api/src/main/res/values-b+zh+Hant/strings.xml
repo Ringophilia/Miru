@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">網站通知</string>
+    <string name="web_notification_private_title">無痕網站發來通知</string>
+    <string name="web_notification_private_text">輕觸返回無痕瀏覽</string>
+</resources>

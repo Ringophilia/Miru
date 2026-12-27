@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">วิดีโอในหน้านี้</string>
+    <string name="media_empty">ยังไม่พบสื่อที่เล่นได้</string>
+    <string name="media_number">วิดีโอ %1$d</string>
+    <string name="media_play">เล่นด้วย Miru</string>
+    <string name="media_download">ดาวน์โหลดวิดีโอนี้</string>
+    <string name="media_copy_link">คัดลอกลิงก์</string>
+    <string name="media_link_copied">คัดลอกลิงก์แล้ว</string>
+    <string name="media_web_only">เล่นสื่อนี้บนหน้าเว็บ</string>
+    <plurals name="media_short">
+        <item quantity="other">วิดีโอสั้นอื่นๆ อีก %1$d รายการ</item>
+    </plurals>
+    <string name="media_hide_short">ซ่อนวิดีโอสั้น</string>
+    <string name="media_probe_loading">กำลังตรวจสอบคุณภาพวิดีโอ…</string>
+    <string name="media_probe_unknown">ไม่ทราบคุณภาพ</string>
+</resources>

@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from typing import Any
 
@@ -206,6 +207,33 @@ def inspect_elf_libraries(
     return results
 
 
+def inspect_locale_configs(configurations: str) -> list[str]:
+    config = pathlib.Path(__file__).resolve().parents[1] / "app/src/main/res/xml/locales_config.xml"
+    tags = {node.attrib["{http://schemas.android.com/apk/res/android}name"] for node in ET.parse(config).iter("locale")}
+    # AAPT prints Android's legacy language codes and BCP 47 qualifiers (b+zh+Hant).
+    aliases = {"in": "id", "iw": "he", "ji": "yi"}
+    allowed = {aliases.get(lang, lang) for lang in (tag.split("-")[0] for tag in tags)}
+    found = {}
+    for line in configurations.splitlines():
+        cfg = line.strip()
+        match = re.match(r"^(?:mcc\d+-)?(?:mnc\d+-)?(?:b\+)?([a-z]{2,3})(?=[+-]|$)", cfg)
+        if match and match[1] != "car":  # UI mode, not a locale.
+            found[cfg] = aliases.get(match[1], match[1])
+    unexpected = sorted(key for key, language in found.items() if language not in allowed)
+    if unexpected:
+        raise AssertionError(f"Undeclared locale configs found: {unexpected[:15]}")
+    # English is stored in unqualified resources, so an explicit en entry is optional.
+    missing = allowed.difference(found.values(), {"en"})
+    if missing:
+        raise AssertionError(f"Missing packaged languages: {sorted(missing)}")
+    for tag in tags:
+        if "-" in tag:
+            qualifier = "b+" + tag.replace("-", "+")
+            if not any(c == qualifier or c.startswith(qualifier + "-") for c in found):
+                raise AssertionError(f"Missing packaged locale: {tag}")
+    return sorted(found)
+
+
 def inspect_badging_and_locales(apk_path: pathlib.Path, aapt2_path: pathlib.Path) -> dict[str, Any]:
     badging = subprocess.run([str(aapt2_path), "dump", "badging", str(apk_path)], capture_output=True, text=True, encoding="utf-8", check=True)
     stdout = badging.stdout
@@ -216,21 +244,7 @@ def inspect_badging_and_locales(apk_path: pathlib.Path, aapt2_path: pathlib.Path
         raise AssertionError("Release APK must NOT have application-debuggable")
 
     configs = subprocess.run([str(aapt2_path), "dump", "configurations", str(apk_path)], capture_output=True, text=True, encoding="utf-8", check=True)
-    locale_configs = sorted(
-        {
-            line.strip()
-            for line in configs.stdout.splitlines()
-            if re.search(r"(?:^|-)(en|zh)(?:-|$)", line.strip())
-        }
-    )
-    all_configs = [line.strip() for line in configs.stdout.splitlines() if line.strip()]
-    unexpected_locales = [
-        cfg
-        for cfg in all_configs
-        if re.fullmatch(r"[a-z]{2,3}(?:-r[A-Z]{2})?", cfg) and not cfg.startswith(("en", "zh"))
-    ]
-    if unexpected_locales:
-        raise AssertionError(f"Unpruned non-en/zh locale configs found: {unexpected_locales[:15]}")
+    locale_configs = inspect_locale_configs(configs.stdout)
 
     return {
         "packageName": pkg_match.group(1),
@@ -238,7 +252,7 @@ def inspect_badging_and_locales(apk_path: pathlib.Path, aapt2_path: pathlib.Path
         "versionName": pkg_match.group(3),
         "debuggable": False,
         "localeConfigurations": locale_configs,
-        "unexpectedLocaleConfigurations": unexpected_locales,
+        "unexpectedLocaleConfigurations": [],
     }
 
 

@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">Đo hiệu năng siêu phân giải</string>
+    <string name="superres_benchmark_detail">Kiểm tra cả ba mức Anime4K với đầu ra thực tế 1080p bằng một đoạn video 720p dài 3 giây trên thiết bị. Mỗi mức kết xuất ít nhất 60 khung hình. Hãy giữ ứng dụng trên màn hình.</string>
+    <string name="superres_benchmark_preview">Xem trước bài đo siêu phân giải 1080p</string>
+    <string name="superres_benchmark_preparing">Đang chuẩn bị bản xem trước…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 khung hình</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f ms/khung hình · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">bộ đếm thời gian phần cứng GPU</string>
+    <string name="superres_benchmark_sync_timer">thời gian kết xuất đồng bộ</string>
+    <string name="superres_benchmark_fast">Nhanh</string>
+    <string name="superres_benchmark_balanced">Cân bằng</string>
+    <string name="superres_benchmark_quality">Chất lượng</string>
+    <string name="superres_benchmark_recommendation">Đề xuất: %1$s, mức cao nhất có thời gian xử lý dưới 16 ms mỗi khung hình.</string>
+    <string name="superres_benchmark_no_recommendation">Không có mức nào đạt dưới 16 ms mỗi khung hình. Bạn nên tiếp tục tắt tính năng siêu phân giải.</string>
+    <string name="superres_benchmark_limitations">Thiết bị không có bộ đếm thời gian phần cứng GPU sẽ hiển thị thời gian kết xuất đồng bộ. Kết quả phụ thuộc vào thiết bị và nhiệt độ hiện tại, không thay thế việc nghiệm thu hiệu năng trên thiết bị thật.</string>
+    <string name="superres_benchmark_hot">Thiết bị quá nóng. Hãy đợi thiết bị nguội rồi thử lại.</string>
+    <string name="superres_benchmark_timeout">Đã hết thời gian đo trước khi thu được đủ khung hình kết xuất hợp lệ.</string>
+    <string name="superres_benchmark_release_timeout">Trình kết xuất không giải phóng tài nguyên kịp thời. Đã dừng bài đo.</string>
+    <string name="superres_benchmark_decode_failed">Không thể giải mã đoạn video thử nghiệm trên thiết bị.</string>
+    <string name="superres_benchmark_render_failed">Kết xuất siêu phân giải không thành công. Không có kết quả đo.</string>
+    <string name="superres_benchmark_interrupted">Bài đo bị gián đoạn. Mở lại để thử lần nữa.</string>
+    <string name="superres_benchmark_apply">Áp dụng mức đề xuất</string>
+    <string name="superres_benchmark_cancel">Hủy đo</string>
+    <string name="superres_benchmark_close">Đóng</string>
+</resources>

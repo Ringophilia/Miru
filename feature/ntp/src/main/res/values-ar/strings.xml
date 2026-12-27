@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">ابحث أو أدخِل عنوانًا</string>
+    <string name="ntp_incognito_title">التصفّح الخاص</string>
+    <string name="ntp_incognito_description">لا يحفظ التصفّح الخاص سجلّ التصفّح أو ملفات تعريف الارتباط أو بيانات النماذج. تبقى الملفات التي تنزّلها على جهازك.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">ويكيبيديا</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">إضافة</string>
+    <string name="ntp_shortcut_add_title">إضافة اختصار</string>
+    <string name="ntp_shortcut_edit">تعديل الاختصار</string>
+    <string name="ntp_shortcut_open_new_tab">فتح في علامة تبويب جديدة</string>
+    <string name="ntp_shortcut_open_incognito">فتح في علامة تبويب خاصة</string>
+    <string name="ntp_shortcut_remove">إزالة</string>
+    <string name="ntp_shortcut_removed">تمت إزالة الاختصار</string>
+    <string name="ntp_undo">تراجع</string>
+    <string name="ntp_shortcut_name">الاسم</string>
+    <string name="ntp_shortcut_url">العنوان</string>
+    <string name="ntp_shortcut_invalid_url">أدخِل عنوانًا صالحًا يبدأ بـ http أو https</string>
+    <string name="ntp_cancel">إلغاء</string>
+    <string name="ntp_save">حفظ</string>
+    <string name="ntp_shortcut_save_failed">تعذّر حفظ الاختصار. حاوِل مرة أخرى.</string>
+    <string name="ntp_voice_search">البحث الصوتي</string>
+    <string name="ntp_continue_watching">متابعة المشاهدة</string>
+    <string name="ntp_continue_watching_offline">فيديو بلا إنترنت</string>
+    <string name="ntp_continue_watching_remove">إزالة من «متابعة المشاهدة»</string>
+    <string name="ntp_continue_watching_removed">تمت الإزالة من «متابعة المشاهدة»</string>
+</resources>

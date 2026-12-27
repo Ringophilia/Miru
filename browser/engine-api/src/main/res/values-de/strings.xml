@@ -1,0 +1,5 @@
+<resources>
+    <string name="web_notification_channel">Website-Benachrichtigungen</string>
+    <string name="web_notification_private_title">Benachrichtigung von einer Website im privaten Modus</string>
+    <string name="web_notification_private_text">Tippen, um zum privaten Surfen zurückzukehren</string>
+</resources>

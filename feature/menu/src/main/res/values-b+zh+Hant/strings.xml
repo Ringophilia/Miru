@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="other">%1$d 項進行中</item>
+    </plurals>
+    <string name="menu_forward">前進</string>
+    <string name="menu_bookmark">新增書籤</string>
+    <string name="menu_download_page">下載此頁</string>
+    <string name="menu_page_info">頁面資訊</string>
+    <string name="menu_reload">重新整理</string>
+    <string name="menu_stop">停止載入</string>
+    <string name="menu_new_tab">新分頁</string>
+    <string name="menu_new_incognito">新無痕分頁</string>
+    <string name="menu_history">歷史記錄</string>
+    <string name="menu_downloads">下載內容</string>
+    <string name="menu_bookmarks">書籤</string>
+    <string name="menu_share">分享…</string>
+    <string name="menu_find">在網頁中查詢</string>
+    <string name="menu_add_to_home">新增到主螢幕</string>
+    <string name="menu_desktop_site">桌面版網站</string>
+    <string name="menu_adblock">廣告攔截</string>
+    <string name="menu_settings">設定</string>
+    <string name="menu_quit">離開</string>
+    <string name="menu_bookmark_remove">移除書籤</string>
+    <string name="menu_adblock_page_and_total">本頁 %1$s · 共 %2$s</string>
+    <string name="menu_adblock_total">共 %1$s</string>
+</resources>

@@ -1,0 +1,52 @@
+<resources>
+    <string name="reload_needed">Não foi possível confirmar se o bloqueio estava pronto quando a página foi carregada. Recarregue a página para aplicá-lo por completo.</string>
+    <string name="protection_unconfirmed">Recarregue a página para confirmar o bloqueio</string>
+    <string name="reload">Recarregar página</string>
+    <string name="title">Bloqueio de anúncios</string>
+    <string name="back">Voltar</string>
+    <string name="global_switch">Bloqueio de anúncios</string>
+    <string name="enabled">uBlock Origin %1$s · Ativado</string>
+    <string name="disabled">uBlock Origin %1$s · Desativado</string>
+    <string name="installing">Preparando o uBlock Origin…</string>
+    <string name="failed">Não foi possível iniciar o bloqueio de anúncios. Toque em Tentar de novo.</string>
+    <string name="retry">Tentar de novo</string>
+    <plurals name="blocked_on_page">
+        <item quantity="one">%1$d solicitação bloqueada nesta página</item>
+        <item quantity="many">%1$d solicitações bloqueadas nesta página</item>
+        <item quantity="other">%1$d solicitações bloqueadas nesta página</item>
+    </plurals>
+    <string name="site_controls">Bloqueio de anúncios neste site</string>
+    <string name="site_controls_detail">Abra o painel do uBlock Origin e use o botão de ligar para ativar ou desativar o bloqueio neste site. Recarregue a página para aplicar as mudanças.</string>
+    <string name="close_and_reload">Fechar painel e recarregar página</string>
+    <string name="popup_hint">O botão de ligar controla o bloqueio neste site. Fechar o painel recarrega a página.</string>
+    <string name="advanced">Filtros e configurações avançadas</string>
+    <string name="advanced_detail">Abrir o painel de controle do uBlock Origin</string>
+    <string name="exceptions">Exceções de sites</string>
+    <string name="exceptions_detail">Ver e editar sites confiáveis no uBlock Origin</string>
+    <string name="privacy">O Miru usa a versão do uBlock Origin com assinatura oficial. A extensão gerencia e atualiza as listas de filtros. O Miru não envia o histórico de navegação nem as estatísticas de bloqueio.</string>
+    <string name="native_site_toggle">Bloquear anúncios neste site</string>
+    <string name="native_site_toggle_detail">Recarrega a página automaticamente após a mudança</string>
+    <string name="native_element_picker">Bloquear elemento da página</string>
+    <string name="native_filter_lists">Listas de filtros e regras personalizadas</string>
+    <string name="native_engine_summary">Mecanismo de regras nativo (%1$s) · Sem espera na inicialização a frio</string>
+    <string name="native_update_lists">Atualizar listas de filtros</string>
+    <plurals name="native_rule_count">
+        <item quantity="one">%1$d regra</item>
+        <item quantity="many">%1$d regras</item>
+        <item quantity="other">%1$d regras</item>
+    </plurals>
+    <string name="native_no_exceptions">Ainda não há exceções de sites</string>
+    <string name="native_custom_rules">Regras de filtragem personalizadas</string>
+    <string name="native_custom_rule_hint">Ex.: ||ads.example.com^ ou example.com##.banner</string>
+    <string name="native_add_rule">Adicionar</string>
+    <string name="native_remove_rule">Remover</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="one">%1$d solicitação bloqueada · Economia de cerca de %2$s</item>
+        <item quantity="many">%1$d solicitações bloqueadas · Economia de cerca de %2$s</item>
+        <item quantity="other">%1$d solicitações bloqueadas · Economia de cerca de %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">Domínios bloqueados nesta página (%1$d)</string>
+    <string name="native_blocked_log_expand">Mostrar solicitações bloqueadas</string>
+    <string name="native_blocked_log_collapse">Ocultar solicitações bloqueadas</string>
+    <string name="native_allow_blocked_host">Permitir</string>
+</resources>

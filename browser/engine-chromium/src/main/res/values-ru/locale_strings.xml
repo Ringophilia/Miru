@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Нажмите на элемент для блокировки</string>
+    <string name="picker_cancel">Отмена</string>
+    <string name="picker_block">Блокировать</string>
+    <string name="filter_core">EasyList (обычная реклама)</string>
+    <string name="filter_privacy">EasyPrivacy (приватность и трекеры)</string>
+    <string name="filter_hosts">Список рекламы и трекеров Питера Лоу</string>
+    <string name="filter_mobile">AdGuard (мобильная реклама)</string>
+    <string name="filter_trackers">HaGeZi Multi Light (трекеры и SDK)</string>
+    <string name="filter_annoyances">AdGuard (файлы cookie и всплывающие окна)</string>
+    <string name="filter_cn">EasyList China (сайты на китайском)</string>
+</resources>

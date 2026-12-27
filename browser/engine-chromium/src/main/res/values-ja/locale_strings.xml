@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">ブロックする要素をタップ</string>
+    <string name="picker_cancel">キャンセル</string>
+    <string name="picker_block">ブロック</string>
+    <string name="filter_core">EasyList（一般広告）</string>
+    <string name="filter_privacy">EasyPrivacy（プライバシーとトラッカー）</string>
+    <string name="filter_hosts">Peter Lowe の広告・トラッカーリスト</string>
+    <string name="filter_mobile">AdGuard モバイル広告</string>
+    <string name="filter_trackers">HaGeZi Multi Light（トラッカーと SDK）</string>
+    <string name="filter_annoyances">AdGuard 迷惑要素（Cookie とポップアップ）</string>
+    <string name="filter_cn">EasyList China（中国語サイト）</string>
+</resources>

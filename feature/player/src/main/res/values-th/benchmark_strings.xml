@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">ทดสอบประสิทธิภาพความละเอียดสูงพิเศษ</string>
+    <string name="superres_benchmark_detail">ทดสอบ Anime4K ทั้ง 3 ระดับด้วยคลิป 720p ความยาว 3 วินาทีในเครื่อง โดยแสดงผลจริงที่ 1080p แต่ละระดับจะเรนเดอร์อย่างน้อย 60 เฟรม โปรดเปิดแอปไว้บนหน้าจอ</string>
+    <string name="superres_benchmark_preview">ตัวอย่างการทดสอบความละเอียดสูงพิเศษ 1080p</string>
+    <string name="superres_benchmark_preparing">กำลังเตรียมตัวอย่าง…</string>
+    <string name="superres_benchmark_progress">%1$s: %2$d / 60 เฟรม</string>
+    <string name="superres_benchmark_result">%1$s: %2$.1f มิลลิวินาที/เฟรม · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">ตัวจับเวลาฮาร์ดแวร์ GPU</string>
+    <string name="superres_benchmark_sync_timer">เวลาเรนเดอร์แบบซิงโครไนซ์</string>
+    <string name="superres_benchmark_fast">เร็ว</string>
+    <string name="superres_benchmark_balanced">สมดุล</string>
+    <string name="superres_benchmark_quality">คุณภาพ</string>
+    <string name="superres_benchmark_recommendation">แนะนำระดับ %1$s ซึ่งเป็นระดับสูงสุดที่ใช้เวลาต่ำกว่า 16 มิลลิวินาทีต่อเฟรม</string>
+    <string name="superres_benchmark_no_recommendation">ไม่มีระดับใดใช้เวลาต่ำกว่า 16 มิลลิวินาทีต่อเฟรม แนะนำให้ปิดความละเอียดสูงพิเศษไว้</string>
+    <string name="superres_benchmark_limitations">อุปกรณ์ที่ไม่มีตัวจับเวลาฮาร์ดแวร์ GPU จะแสดงเวลาเรนเดอร์แบบซิงโครไนซ์ ผลลัพธ์ขึ้นอยู่กับอุปกรณ์และอุณหภูมิขณะทดสอบ และใช้แทนการตรวจรับประสิทธิภาพบนอุปกรณ์จริงไม่ได้</string>
+    <string name="superres_benchmark_hot">อุปกรณ์ร้อนเกินไป รอให้เย็นลงก่อนทดสอบอีกครั้ง</string>
+    <string name="superres_benchmark_timeout">หมดเวลาทดสอบก่อนจะได้เฟรมที่เรนเดอร์สมบูรณ์เพียงพอ</string>
+    <string name="superres_benchmark_release_timeout">ตัวเรนเดอร์คืนทรัพยากรไม่ทันเวลา จึงหยุดการทดสอบ</string>
+    <string name="superres_benchmark_decode_failed">ถอดรหัสคลิปทดสอบในเครื่องไม่ได้</string>
+    <string name="superres_benchmark_render_failed">เรนเดอร์ภาพความละเอียดสูงพิเศษไม่สำเร็จ จึงไม่มีผลการทดสอบ</string>
+    <string name="superres_benchmark_interrupted">การทดสอบถูกขัดจังหวะ เปิดอีกครั้งเพื่อลองใหม่</string>
+    <string name="superres_benchmark_apply">ใช้ระดับที่แนะนำ</string>
+    <string name="superres_benchmark_cancel">ยกเลิกการทดสอบ</string>
+    <string name="superres_benchmark_close">ปิด</string>
+</resources>

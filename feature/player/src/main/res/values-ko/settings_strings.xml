@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">지금 지우기</string>
+    <string name="player_settings">플레이어</string>
+    <string name="player_cache_group">캐시 및 이어보기</string>
+    <string name="player_cache_limit">재생 캐시 한도</string>
+    <string name="player_prebuffer">미리 버퍼링할 시간</string>
+    <string name="player_megabytes">%1$dMB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d초</item>
+    </plurals>
+    <string name="player_buffer_detail">버퍼 설정은 다음에 동영상을 열 때 적용됩니다. 시스템 데이터 절약 모드가 켜져 있고 데이터 요금이 부과되는 네트워크에 연결된 경우 최대 30초까지 미리 버퍼링합니다.</string>
+    <string name="player_cache_used">사용 중인 재생 캐시</string>
+    <string name="player_clear_progress">재생 진행 상황</string>
+    <string name="player_private_cache_detail">비공개 재생 중에는 디스크 캐시를 사용하지 않으며 재생 위치를 불러오거나 저장하지 않습니다.</string>
+    <string name="player_gestures">재생 제스처</string>
+    <string name="player_double_tap">두 번 탭할 때 이동할 시간</string>
+    <string name="player_hold">길게 누를 때 재생 속도</string>
+    <string name="player_drag_range">화면 전체 너비로 스와이프할 때 이동할 시간</string>
+    <string name="player_center_double_tap">가운데를 두 번 탭하여 재생 또는 일시중지</string>
+    <string name="player_brightness_gesture">왼쪽을 스와이프하여 밝기 조절</string>
+    <string name="player_volume_gesture">오른쪽을 스와이프하여 음량 조절</string>
+    <string name="player_haptics">제스처 사용 시 진동</string>
+    <string name="player_behavior">재생 동작</string>
+    <string name="player_default_speed">기본 재생 속도</string>
+    <string name="player_remember_progress">재생 위치 기억</string>
+    <string name="player_default_aspect">기본 화면 비율</string>
+    <string name="player_default_decoder">기본 디코더</string>
+    <string name="player_auto_pip">자동으로 PIP 모드로 전환</string>
+    <string name="player_clear">지우기</string>
+    <string name="player_cancel">취소</string>
+    <string name="player_clear_cache_title">재생 캐시를 지우시겠습니까?</string>
+    <string name="player_clear_cache_detail">스트리밍 중 임시로 저장된 미디어만 삭제합니다. 다운로드한 파일은 유지됩니다. 재생 중인 미디어는 다시 캐시될 수 있습니다.</string>
+    <string name="player_clear_progress_title">저장된 재생 위치를 모두 지우시겠습니까?</string>
+    <string name="player_clear_progress_detail">동영상이 처음부터 재생됩니다. 현재 재생 중인 동영상의 위치는 계속 저장됩니다.</string>
+    <string name="player_data_cleared">지웠습니다</string>
+    <string name="player_settings_failed">작업을 완료할 수 없습니다. 나중에 다시 시도하세요.</string>
+</resources>

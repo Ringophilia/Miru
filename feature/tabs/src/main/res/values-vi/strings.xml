@@ -1,0 +1,23 @@
+<resources>
+    <string name="tabs_new">Thẻ mới</string>
+    <string name="tabs_regular">Thẻ</string>
+    <string name="tabs_incognito">Riêng tư</string>
+    <string name="tabs_menu">Trình đơn thẻ</string>
+    <string name="tabs_close_all">Đóng tất cả thẻ</string>
+    <string name="tabs_dismiss">Quay lại duyệt web</string>
+    <string name="tabs_empty">Chưa có thẻ nào</string>
+    <string name="tabs_empty_incognito">Chưa có thẻ riêng tư nào</string>
+    <string name="tabs_close_named">Đóng %1$s</string>
+    <string name="tabs_private_preview">Đã ẩn bản xem trước của thẻ riêng tư</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Chọn thẻ</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="other">Đã chọn %1$d thẻ</item>
+    </plurals>
+    <string name="tabs_select_all">Chọn tất cả</string>
+    <string name="tabs_deselect_all">Bỏ chọn</string>
+    <string name="tabs_close_selected">Đóng các thẻ đã chọn</string>
+    <string name="tabs_exit_selection">Thoát chế độ chọn</string>
+    <string name="tabs_move_earlier">Di chuyển lên trước</string>
+    <string name="tabs_move_later">Di chuyển ra sau</string>
+</resources>

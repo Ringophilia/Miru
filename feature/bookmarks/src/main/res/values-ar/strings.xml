@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">الإشارات المرجعية</string>
+    <string name="bookmarks_back">رجوع</string>
+    <string name="bookmarks_search">البحث في الإشارات المرجعية</string>
+    <string name="bookmarks_clear_search">محو البحث</string>
+    <string name="bookmarks_empty">لإضافة الصفحة إلى الإشارات المرجعية، انقر على النجمة في القائمة.</string>
+    <string name="bookmarks_no_results">ما من إشارات مرجعية مطابقة</string>
+    <string name="bookmarks_more">إجراءات أخرى: \u2068%1$s\u2069</string>
+    <string name="bookmarks_open_new_tab">فتح في علامة تبويب جديدة</string>
+    <string name="bookmarks_open_private">فتح في علامة تبويب خاصة</string>
+    <string name="bookmarks_edit">تعديل الإشارة المرجعية</string>
+    <string name="bookmarks_copy">نسخ الرابط</string>
+    <string name="bookmarks_delete">حذف</string>
+    <string name="bookmarks_deleted">تم حذف الإشارة المرجعية</string>
+    <string name="bookmarks_undo">تراجع</string>
+    <string name="bookmarks_name">الاسم</string>
+    <string name="bookmarks_url">عنوان URL</string>
+    <string name="bookmarks_invalid_url">أدخِل عنوان URL صالحًا يبدأ بـ http أو https</string>
+    <string name="bookmarks_cancel">إلغاء</string>
+    <string name="bookmarks_save">حفظ</string>
+    <string name="bookmarks_mobile_folder">الإشارات المرجعية للأجهزة الجوّالة</string>
+    <string name="bookmarks_folder">المجلد</string>
+    <string name="bookmarks_new_folder">مجلد جديد</string>
+    <string name="bookmarks_rename_folder">إعادة تسمية المجلد</string>
+    <string name="bookmarks_move_folder">نقل المجلد</string>
+    <string name="bookmarks_choose_folder">اختيار مجلد</string>
+    <string name="bookmarks_delete_folder">حذف المجلد</string>
+    <string name="bookmarks_delete_folder_detail">ستُنقل الإشارات المرجعية والمجلدات الفرعية في «\u2068%1$s\u2069» إلى المجلد الرئيسي الذي يحتويه.</string>
+    <string name="bookmarks_empty_folder">هذا المجلد فارغ</string>
+</resources>

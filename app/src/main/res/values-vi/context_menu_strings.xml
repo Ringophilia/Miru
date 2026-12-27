@@ -1,0 +1,24 @@
+<resources>
+    <string name="context_link_label">Đường liên kết</string>
+    <string name="context_image_label">Hình ảnh</string>
+    <string name="context_video_label">Video</string>
+    <string name="context_clipboard_label">Miru</string>
+    <string name="context_new_tab">Mở trong thẻ mới</string>
+    <string name="context_private_tab">Mở trong thẻ riêng tư</string>
+    <string name="context_copy_link">Sao chép địa chỉ liên kết</string>
+    <string name="context_copy_text">Sao chép văn bản liên kết</string>
+    <string name="context_download_link">Tải nội dung liên kết xuống</string>
+    <string name="context_share_link">Chia sẻ liên kết</string>
+    <string name="context_open_image">Mở hình ảnh trong thẻ mới</string>
+    <string name="context_download_image">Tải hình ảnh xuống</string>
+    <string name="context_copy_image">Sao chép hình ảnh</string>
+    <string name="context_share_image">Chia sẻ hình ảnh</string>
+    <string name="context_play_video">Phát bằng trình phát Miru</string>
+    <string name="context_download_video">Tải video xuống</string>
+    <string name="context_copy_video">Sao chép địa chỉ video</string>
+    <string name="context_preparing_image">Đang chuẩn bị hình ảnh…</string>
+    <string name="context_copied">Đã sao chép</string>
+    <string name="context_expired">Trang đã thay đổi. Hãy nhấn giữ lại</string>
+    <string name="context_action_failed">Tạm thời không thể thực hiện thao tác này</string>
+    <string name="context_image_failed">Không đọc được hình ảnh này. Hãy thử lại hoặc tải hình ảnh xuống.</string>
+</resources>

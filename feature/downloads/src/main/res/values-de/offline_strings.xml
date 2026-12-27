@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Offlinevideo · %1$s</string>
+    <string name="download_removing">Offlineinhalte werden entfernt</string>
+    <string name="download_delete_offline">Offlinevideos löschen?</string>
+    <string name="download_delete_offline_detail">Die Offlinevideos und ihre Downloadeinträge werden gelöscht. Du kannst dies innerhalb von 6 Sekunden rückgängig machen.</string>
+    <string name="download_keep_ordinary_files">Regulär heruntergeladene Dateien behalten</string>
+    <string name="download_clear_completed_offline">Die Einträge abgeschlossener Downloads und die Offlinevideos werden gelöscht. Regulär heruntergeladene Dateien bleiben auf diesem Gerät.</string>
+    <string name="offline_download_title">Video zur Offlinewiedergabe herunterladen</string>
+    <string name="offline_video_name">Videoname</string>
+    <string name="offline_quality_title">Qualität auswählen</string>
+    <string name="offline_quality_unavailable">Keine Qualitätsstufe zum Herunterladen verfügbar</string>
+    <string name="offline_download_detail">Spiele das Video unter „Downloads → Videos“ ohne Internetverbindung ab. Die Downloadgröße hängt von der Länge und Qualität des Videos ab.</string>
+    <string name="offline_private_warning">Dieses Video stammt aus einem privaten Tab. Das Offlinevideo und der Downloadeintrag bleiben nach dem Schließen der privaten Tabs auf diesem Gerät.</string>
+    <string name="offline_private_acknowledgement">Ich weiß, dass dieser Offlinedownload auf dem Gerät bleibt</string>
+</resources>

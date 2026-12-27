@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">คำบรรยายและเสียง</string>
+    <string name="player_audio_tracks">แทร็กเสียง</string>
+    <string name="player_no_audio_tracks">ไม่มีแทร็กเสียงให้เลือก</string>
+    <string name="player_track_number">แทร็ก %1$d</string>
+    <string name="player_subtitles">คำบรรยาย</string>
+    <string name="player_subtitle_off">ปิดคำบรรยาย</string>
+    <string name="player_local_subtitle">คำบรรยายในเครื่อง</string>
+    <string name="player_subtitle_import">โหลดคำบรรยายจากเครื่อง</string>
+    <string name="player_subtitle_loading">กำลังอ่านคำบรรยาย…</string>
+    <string name="player_subtitle_loaded">โหลดแล้ว: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT และ ASS แบบข้อความล้วน · ไม่เกิน 2 MB</string>
+    <string name="player_subtitle_import_error">อ่านคำบรรยายไม่ได้ โปรดเลือกไฟล์ SRT, VTT หรือ ASS ที่ถูกต้อง</string>
+    <string name="player_subtitle_size">ขนาดคำบรรยาย</string>
+    <string name="player_subtitle_size_value">ขนาดคำบรรยาย %1$d sp</string>
+    <string name="player_subtitle_margin">ระยะห่างจากขอบล่างของคำบรรยาย</string>
+    <string name="player_subtitle_background">ความทึบของพื้นหลังคำบรรยาย</string>
+    <string name="player_source_resolution">ต้นฉบับ %1$s · %2$d×%3$d</string>
+</resources>

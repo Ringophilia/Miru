@@ -10,6 +10,9 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -276,8 +279,12 @@ internal class PlayerTouch(
 
 internal data class PinchSample(val x: Float, val y: Float, val distance: Float)
 
+@Composable
 internal fun playerTime(milliseconds: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
     val seconds = milliseconds.coerceAtLeast(0) / 1000
-    return if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
-    else "%d:%02d".format(seconds / 60, seconds % 60)
+    return remember(seconds, locale) {
+        if (seconds >= 3600) "%d:%02d:%02d".format(locale, seconds / 3600, seconds / 60 % 60, seconds % 60)
+        else "%d:%02d".format(locale, seconds / 60, seconds % 60)
+    }
 }

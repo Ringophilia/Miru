@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -149,10 +150,11 @@ private fun groupByDay(entries: List<HistoryEntry>): List<Pair<LocalDate, List<H
 @Composable
 private fun DayHeader(day: LocalDate) {
     val today = LocalDate.now()
+    val locale = LocalConfiguration.current.locales[0]
     val label = when (day) {
         today -> stringResource(R.string.history_today)
         today.minusDays(1) -> stringResource(R.string.history_yesterday)
-        else -> remember(day) { day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }
+        else -> remember(day, locale) { day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
     }
     Text(label, Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
@@ -165,7 +167,9 @@ private fun HistoryRow(entry: HistoryEntry, onOpen: () -> Unit, onOpenInNewTab: 
     LaunchedEffect(dismiss.currentValue) { if (dismiss.currentValue == SwipeToDismissBoxValue.EndToStart) onDelete() }
     val host = remember(entry.url) { siteHost(entry.url) }
     val title = entry.title.ifBlank { host }
-    val time = remember(entry.lastVisited) { DateFormat.getTimeFormat(context).format(entry.lastVisited) }
+    val time = remember(entry.lastVisited, LocalConfiguration.current.locales) {
+        DateFormat.getTimeFormat(context).format(entry.lastVisited)
+    }
     var menu by remember { mutableStateOf(false) }
     SwipeToDismissBox(
         state = dismiss,

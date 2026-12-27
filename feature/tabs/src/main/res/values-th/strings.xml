@@ -1,0 +1,23 @@
+<resources>
+    <string name="tabs_new">แท็บใหม่</string>
+    <string name="tabs_regular">แท็บ</string>
+    <string name="tabs_incognito">ส่วนตัว</string>
+    <string name="tabs_menu">เมนูแท็บ</string>
+    <string name="tabs_close_all">ปิดทุกแท็บ</string>
+    <string name="tabs_dismiss">กลับไปท่องเว็บ</string>
+    <string name="tabs_empty">ยังไม่มีแท็บ</string>
+    <string name="tabs_empty_incognito">ยังไม่มีแท็บส่วนตัว</string>
+    <string name="tabs_close_named">ปิด %1$s</string>
+    <string name="tabs_private_preview">ซ่อนตัวอย่างแท็บส่วนตัวไว้</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">เลือกแท็บ</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="other">เลือกแล้ว %1$d แท็บ</item>
+    </plurals>
+    <string name="tabs_select_all">เลือกทั้งหมด</string>
+    <string name="tabs_deselect_all">ยกเลิกการเลือก</string>
+    <string name="tabs_close_selected">ปิดแท็บที่เลือก</string>
+    <string name="tabs_exit_selection">ออกจากโหมดเลือก</string>
+    <string name="tabs_move_earlier">ย้ายไปก่อนหน้า</string>
+    <string name="tabs_move_later">ย้ายไปถัดไป</string>
+</resources>

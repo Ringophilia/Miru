@@ -1,0 +1,16 @@
+<resources>
+    <string name="offline_title">影片離線</string>
+    <string name="offline_video">離線影片</string>
+    <plurals name="offline_downloading">
+        <item quantity="other">正在下載 %1$d 個影片</item>
+    </plurals>
+    <string name="offline_waiting_network">等待網路</string>
+    <string name="offline_complete">離線影片已就緒</string>
+    <string name="offline_paused">已暫停</string>
+    <string name="offline_failed">下載失敗，輕觸以檢視</string>
+    <string name="offline_auth_required">請返回原網頁重新驗證登入後繼續</string>
+    <string name="offline_pause_all">全部暫停</string>
+    <string name="offline_cancel_all">全部取消</string>
+    <string name="offline_resume">繼續</string>
+    <string name="offline_cancel">取消</string>
+</resources>

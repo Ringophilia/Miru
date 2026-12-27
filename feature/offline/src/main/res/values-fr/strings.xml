@@ -1,0 +1,18 @@
+<resources>
+    <string name="offline_title">Vidéos hors connexion</string>
+    <string name="offline_video">Vidéo hors connexion</string>
+    <plurals name="offline_downloading">
+        <item quantity="one">Téléchargement de %1$d vidéo</item>
+        <item quantity="many">Téléchargement de %1$d vidéos</item>
+        <item quantity="other">Téléchargement de %1$d vidéos</item>
+    </plurals>
+    <string name="offline_waiting_network">En attente de connexion</string>
+    <string name="offline_complete">Vidéo prête pour la lecture hors connexion</string>
+    <string name="offline_paused">En pause</string>
+    <string name="offline_failed">Échec du téléchargement. Appuyez pour afficher les détails</string>
+    <string name="offline_auth_required">Revenez à la page d’origine et reconnectez-vous</string>
+    <string name="offline_pause_all">Tout mettre en pause</string>
+    <string name="offline_cancel_all">Tout annuler</string>
+    <string name="offline_resume">Reprendre</string>
+    <string name="offline_cancel">Annuler</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">超分效能測試</string>
+    <string name="superres_benchmark_detail">使用本地 3 秒 720P 片段，在真實 1080P 畫面上依次測試 Anime4K 三檔，每檔至少渲染 60 幀。請保持應用在前臺。</string>
+    <string name="superres_benchmark_preview">1080P 超分測試畫面</string>
+    <string name="superres_benchmark_preparing">正在準備測試畫面…</string>
+    <string name="superres_benchmark_progress">%1$s：%2$d / 60 幀</string>
+    <string name="superres_benchmark_result">%1$s：%2$.1f ms／幀 · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">GPU 硬體計時</string>
+    <string name="superres_benchmark_sync_timer">同步渲染耗時</string>
+    <string name="superres_benchmark_fast">極速</string>
+    <string name="superres_benchmark_balanced">均衡</string>
+    <string name="superres_benchmark_quality">高畫質</string>
+    <string name="superres_benchmark_recommendation">推薦%1$s：這是測得每幀耗時低於 16 ms 的最高檔。</string>
+    <string name="superres_benchmark_no_recommendation">三檔均未達到每幀低於 16 ms，建議保持關閉。</string>
+    <string name="superres_benchmark_limitations">不支援 GPU 硬體計時的裝置會顯示同步渲染耗時。結果僅代表目前裝置和溫度，不能代替真機效能驗收。</string>
+    <string name="superres_benchmark_hot">裝置溫度較高，請降溫後再測試。</string>
+    <string name="superres_benchmark_timeout">測試超時，未能取得足夠的有效渲染幀。</string>
+    <string name="superres_benchmark_release_timeout">渲染器未能及時釋放，測試已停止。</string>
+    <string name="superres_benchmark_decode_failed">無法解碼本地測試片段。</string>
+    <string name="superres_benchmark_render_failed">超分渲染失敗，未生成測試結果。</string>
+    <string name="superres_benchmark_interrupted">測試已中斷，請重新開啟後再試。</string>
+    <string name="superres_benchmark_apply">應用推薦檔位</string>
+    <string name="superres_benchmark_cancel">取消測試</string>
+    <string name="superres_benchmark_close">關閉</string>
+</resources>

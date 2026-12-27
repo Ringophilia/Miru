@@ -281,11 +281,17 @@ def generate_inventory(repo_root: pathlib.Path, deps_file: pathlib.Path | None, 
         sorted(Counter(", ".join(sorted(l["name"] for l in e["licenses"])) or "UNKNOWN" for e in gradle_entries).items())
     )
 
+    app_build = (repo_root / "app/build.gradle.kts").read_text(encoding="utf-8")
+    version_name = re.search(r'^\s*versionName\s*=\s*"([^"]+)"', app_build, re.MULTILINE)
+    version_code = re.search(r"^\s*versionCode\s*=\s*(\d+)\s*$", app_build, re.MULTILINE)
+    if not version_name or not version_code:
+        raise ValueError("Missing app version in app/build.gradle.kts")
+
     return {
         "schemaVersion": 2,
         "architecture": "v2.0-chromium-rust",
-        "appVersionName": "2.0.0-beta.1",
-        "appVersionCode": 33,
+        "appVersionName": version_name[1],
+        "appVersionCode": int(version_code[1]),
         "policyChecks": {
             "forbiddenMavenArtifacts": 0,
             "forbiddenCargoCopyleftCrates": 0,

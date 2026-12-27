@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">Посмотреть сертификат</string>
+    <string name="certificate_title">Сертификат сайта</string>
+    <string name="certificate_unavailable">Для этой страницы нет доступного сертификата</string>
+    <string name="certificate_unverified">Подлинность соединения не подтверждена</string>
+    <string name="certificate_domain">Сайт</string>
+    <string name="certificate_subject">Кому выдан</string>
+    <string name="certificate_issuer">Кем выдан</string>
+    <string name="certificate_from">Действителен с</string>
+    <string name="certificate_until">Действителен до</string>
+    <string name="certificate_serial">Серийный номер</string>
+    <string name="certificate_sha256">Отпечаток SHA-256</string>
+</resources>

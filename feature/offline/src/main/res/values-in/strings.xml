@@ -1,0 +1,16 @@
+<resources>
+    <string name="offline_title">Video offline</string>
+    <string name="offline_video">Video offline</string>
+    <plurals name="offline_downloading">
+        <item quantity="other">Mengunduh %1$d video</item>
+    </plurals>
+    <string name="offline_waiting_network">Menunggu jaringan</string>
+    <string name="offline_complete">Video offline siap diputar</string>
+    <string name="offline_paused">Dijeda</string>
+    <string name="offline_failed">Unduhan gagal. Ketuk untuk melihat</string>
+    <string name="offline_auth_required">Kembali ke halaman asal dan login lagi</string>
+    <string name="offline_pause_all">Jeda semua</string>
+    <string name="offline_cancel_all">Batalkan semua</string>
+    <string name="offline_resume">Lanjutkan</string>
+    <string name="offline_cancel">Batal</string>
+</resources>

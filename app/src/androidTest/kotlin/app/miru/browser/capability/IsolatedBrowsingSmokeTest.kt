@@ -7,6 +7,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -28,6 +30,7 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -66,6 +69,33 @@ class IsolatedBrowsingSmokeTest {
             } finally {
                 if (restoreNotificationPrompt) runBlocking { container.settings.setPrivateNotificationPrompted(false) }
             }
+        }
+    }
+
+    @Test fun addAfterClosingAllUsesTheReplacementOnlyOnce() {
+        val activity = compose.activity
+        // Only use a fresh isolated profile. No existing browsing sessions are closed.
+        val blank = engine.state.value.tabs.single()
+        assertEquals(app.miru.browser.engine.NEW_TAB_URL, blank.url)
+        compose.runOnIdle { engine.newTab() }
+        fun showTabs() {
+            compose.onNodeWithContentDescription(activity.getString(app.miru.toolbar.R.string.toolbar_tabs)).performClick()
+            compose.waitForIdle()
+        }
+        showTabs()
+        compose.onNodeWithContentDescription(activity.getString(app.miru.tabs.R.string.tabs_menu)).performClick()
+        compose.onNodeWithText(activity.getString(app.miru.tabs.R.string.tabs_close_all)).performClick()
+        try {
+            compose.waitUntil(5_000) { engine.state.value.tabs.size == 1 }
+            val replacement = engine.state.value.tabs.single()
+            compose.onNodeWithTag("tabs-add-button").performClick()
+            compose.waitForIdle()
+            assertEquals(replacement.id, engine.state.value.tabs.single().id)
+            showTabs()
+            compose.onNodeWithTag("tabs-add-button").performClick()
+            compose.waitUntil(5_000) { engine.state.value.tabs.size == 2 }
+        } finally {
+            compose.runOnIdle { if (engine.state.value.tabs.none { it.id == blank.id }) engine.undoClose() }
         }
     }
 

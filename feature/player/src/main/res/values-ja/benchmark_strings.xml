@@ -1,0 +1,25 @@
+<resources>
+    <string name="superres_benchmark_title">超解像ベンチマーク</string>
+    <string name="superres_benchmark_detail">端末内の 3 秒間の 720p 動画を実際に 1080p で出力し、Anime4K の 3 段階の設定をテストします。各設定で 60 フレーム以上を描画します。テスト中はアプリを前面に表示してください。</string>
+    <string name="superres_benchmark_preview">1080p 超解像ベンチマークのプレビュー</string>
+    <string name="superres_benchmark_preparing">プレビューを準備しています…</string>
+    <string name="superres_benchmark_progress">%1$s：%2$d / 60 フレーム</string>
+    <string name="superres_benchmark_result">%1$s：%2$.1f ms/フレーム · %3$s</string>
+    <string name="superres_benchmark_gpu_timer">GPU ハードウェアタイマー</string>
+    <string name="superres_benchmark_sync_timer">同期描画時間</string>
+    <string name="superres_benchmark_fast">高速</string>
+    <string name="superres_benchmark_balanced">バランス</string>
+    <string name="superres_benchmark_quality">高画質</string>
+    <string name="superres_benchmark_recommendation">推奨：%1$s。1 フレームの処理時間が 16 ms 未満だった設定の中で最も高画質です。</string>
+    <string name="superres_benchmark_no_recommendation">どの設定でも 1 フレームの処理に 16 ms 以上かかりました。超解像はオフのままにすることをおすすめします。</string>
+    <string name="superres_benchmark_limitations">GPU ハードウェアタイマーのない端末では同期描画時間を表示します。結果は現在の端末と温度によって異なり、実機での性能検証に代わるものではありません。</string>
+    <string name="superres_benchmark_hot">端末の温度が高すぎます。冷めてからもう一度テストしてください。</string>
+    <string name="superres_benchmark_timeout">有効な描画フレームが十分に集まる前にタイムアウトしました。</string>
+    <string name="superres_benchmark_release_timeout">レンダラーの解放が時間内に完了しなかったため、テストを停止しました。</string>
+    <string name="superres_benchmark_decode_failed">端末内のテスト動画をデコードできませんでした。</string>
+    <string name="superres_benchmark_render_failed">超解像処理に失敗したため、結果を取得できませんでした。</string>
+    <string name="superres_benchmark_interrupted">ベンチマークが中断されました。もう一度開いてお試しください。</string>
+    <string name="superres_benchmark_apply">推奨設定を適用</string>
+    <string name="superres_benchmark_cancel">ベンチマークをキャンセル</string>
+    <string name="superres_benchmark_close">閉じる</string>
+</resources>

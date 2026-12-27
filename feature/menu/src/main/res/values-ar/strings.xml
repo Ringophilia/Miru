@@ -1,0 +1,31 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="zero">التنزيلات النشطة: %1$d</item>
+        <item quantity="one">التنزيلات النشطة: %1$d</item>
+        <item quantity="two">التنزيلات النشطة: %1$d</item>
+        <item quantity="few">%1$d تنزيلات نشطة</item>
+        <item quantity="many">%1$d تنزيلًا نشطًا</item>
+        <item quantity="other">%1$d تنزيل نشط</item>
+    </plurals>
+    <string name="menu_forward">للأمام</string>
+    <string name="menu_bookmark">إضافة الصفحة إلى الإشارات المرجعية</string>
+    <string name="menu_download_page">تنزيل الصفحة</string>
+    <string name="menu_page_info">معلومات الصفحة</string>
+    <string name="menu_reload">إعادة التحميل</string>
+    <string name="menu_stop">إيقاف التحميل</string>
+    <string name="menu_new_tab">علامة تبويب جديدة</string>
+    <string name="menu_new_incognito">علامة تبويب خاصة جديدة</string>
+    <string name="menu_history">السجلّ</string>
+    <string name="menu_downloads">التنزيلات</string>
+    <string name="menu_bookmarks">الإشارات المرجعية</string>
+    <string name="menu_share">مشاركة…</string>
+    <string name="menu_find">البحث في الصفحة</string>
+    <string name="menu_add_to_home">إضافة إلى الشاشة الرئيسية</string>
+    <string name="menu_desktop_site">موقع سطح المكتب</string>
+    <string name="menu_adblock">حظر الإعلانات</string>
+    <string name="menu_settings">الإعدادات</string>
+    <string name="menu_quit">خروج</string>
+    <string name="menu_bookmark_remove">إزالة الإشارة المرجعية</string>
+    <string name="menu_adblock_page_and_total">%1$s · الإجمالي %2$s</string>
+    <string name="menu_adblock_total">الإجمالي %1$s</string>
+</resources>

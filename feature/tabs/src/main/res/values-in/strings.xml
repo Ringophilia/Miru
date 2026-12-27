@@ -1,0 +1,23 @@
+<resources>
+    <string name="tabs_new">Tab baru</string>
+    <string name="tabs_regular">Tab</string>
+    <string name="tabs_incognito">Pribadi</string>
+    <string name="tabs_menu">Menu tab</string>
+    <string name="tabs_close_all">Tutup semua tab</string>
+    <string name="tabs_dismiss">Kembali menjelajah</string>
+    <string name="tabs_empty">Belum ada tab</string>
+    <string name="tabs_empty_incognito">Belum ada tab pribadi</string>
+    <string name="tabs_close_named">Tutup %1$s</string>
+    <string name="tabs_private_preview">Pratinjau tab pribadi disembunyikan</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Pilih tab</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="other">%1$d tab dipilih</item>
+    </plurals>
+    <string name="tabs_select_all">Pilih semua</string>
+    <string name="tabs_deselect_all">Batalkan pilihan</string>
+    <string name="tabs_close_selected">Tutup tab yang dipilih</string>
+    <string name="tabs_exit_selection">Keluar dari mode pemilihan</string>
+    <string name="tabs_move_earlier">Pindahkan ke posisi sebelumnya</string>
+    <string name="tabs_move_later">Pindahkan ke posisi berikutnya</string>
+</resources>

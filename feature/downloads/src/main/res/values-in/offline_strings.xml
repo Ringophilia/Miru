@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Video offline · %1$s</string>
+    <string name="download_removing">Menghapus konten offline</string>
+    <string name="download_delete_offline">Hapus video offline?</string>
+    <string name="download_delete_offline_detail">Video offline dan histori unduhannya akan dihapus. Anda dapat mengurungkan tindakan ini dalam 6 detik.</string>
+    <string name="download_keep_ordinary_files">Simpan file unduhan biasa</string>
+    <string name="download_clear_completed_offline">Histori unduhan yang selesai dan video offline akan dihapus. File unduhan biasa tetap ada di perangkat ini.</string>
+    <string name="offline_download_title">Unduh video untuk ditonton offline</string>
+    <string name="offline_video_name">Nama video</string>
+    <string name="offline_quality_title">Pilih kualitas</string>
+    <string name="offline_quality_unavailable">Tidak ada pilihan kualitas yang dapat diunduh</string>
+    <string name="offline_download_detail">Putar tanpa koneksi dari Unduhan → Video. Ukuran unduhan bergantung pada durasi dan kualitas video.</string>
+    <string name="offline_private_warning">Video ini berasal dari tab pribadi. Video offline dan histori unduhannya tetap ada di perangkat ini setelah tab pribadi ditutup.</string>
+    <string name="offline_private_acknowledgement">Saya mengerti bahwa video offline ini tetap tersimpan di perangkat ini</string>
+</resources>

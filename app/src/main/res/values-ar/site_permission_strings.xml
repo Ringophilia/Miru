@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">تشغيل المحتوى المحمي</string>
+    <string name="site_protected_media_detail">السماح لهذا الموقع بتشغيل محتوى محمي بتقنية DRM. قد يتصل الموقع بخدمة ترخيص. سيُحفظ اختيارك ويمكنك تغييره في أذونات الموقع. يعتمد التشغيل على دعم الجهاز وترخيص الموقع.</string>
+    <string name="site_protected_media_private">يُحفظ اختيارك لجلسة التصفّح الخاص هذه فقط. قد يظل بإمكان الموقع وخدمة الترخيص التعرّف على جهاز التشغيل. يعتمد التشغيل على دعم الجهاز وترخيص الموقع.</string>
+    <string name="site_autoplay_title">التشغيل التلقائي</string>
+    <string name="site_autoplay_allow_all">السماح بالكل</string>
+    <string name="site_autoplay_block_audible">منع التشغيل بصوت</string>
+    <string name="site_autoplay_block_all">منع الكل</string>
+    <string name="site_autoplay_detail">تحكّم في الوسائط التي يبدأ تشغيلها قبل النقر على زر التشغيل. سيُعاد تحميل الموقع عند تغيير الإعداد.</string>
+    <string name="site_permission_notifications">الإشعارات</string>
+    <string name="site_notification_remember">سيُحفظ اختيارك لهذا الموقع. يمكنك تغييره في أذونات الموقع. يجب أيضًا السماح بالإشعارات في Android.</string>
+    <string name="site_notification_private_notice">يُحفظ اختيارك لجلسة التصفّح الخاص هذه فقط. لا تعرض إشعارات النظام اسم الموقع أو نص الرسالة، وتُزال عند إغلاق كل علامات التبويب الخاصة.</string>
+    <string name="site_permission_title">أذونات الموقع</string>
+    <string name="site_permission_request">هل تريد منح هذا الموقع هذه الأذونات؟</string>
+    <string name="site_permission_camera">الكاميرا</string>
+    <string name="site_permission_microphone">الميكروفون</string>
+    <string name="site_permission_location">الموقع الجغرافي</string>
+    <string name="site_permission_allow">سماح</string>
+    <string name="site_permission_block">منع</string>
+    <string name="site_permission_ask">السؤال في كل مرة</string>
+    <string name="site_permission_remember">تذكّر اختياري لهذا الموقع</string>
+    <string name="site_permission_private_remember">تذكّر اختياري خلال جلسة التصفّح الخاص هذه</string>
+    <string name="site_permission_embedded">مضمّن في \u2068%1$s\u2069</string>
+    <string name="site_permission_private">تُحفظ أذونات التصفّح الخاص خلال هذه الجلسة الخاصة فقط.</string>
+    <string name="site_permission_system_missing">غير مسموح به في Android</string>
+    <string name="site_permission_settings">فتح إعدادات أذونات النظام</string>
+    <string name="site_permission_reset">إعادة ضبط أذونات هذا الموقع</string>
+    <string name="site_permission_reload_notice">سيؤدي تغيير الأذونات إلى إعادة تحميل الصفحات المفتوحة من هذا الموقع.</string>
+    <string name="site_permission_failed">تعذّر تحديث الأذونات. حاوِل مرة أخرى.</string>
+    <string name="site_permission_settings_title">يلزم إذن من النظام</string>
+    <string name="site_permission_settings_detail">لم يمنح Android الأذونات المطلوبة. يمكنك تغييرها في إعدادات النظام لتطبيق Miru، ثم العودة إلى الصفحة والمحاولة مرة أخرى.</string>
+    <string name="site_permission_change">تغيير إذن %1$s</string>
+</resources>

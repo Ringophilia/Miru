@@ -1,0 +1,15 @@
+<resources>
+    <string name="download_offline_quality">Video offline · %1$s</string>
+    <string name="download_removing">Rimozione dei contenuti offline</string>
+    <string name="download_delete_offline">Eliminare i video offline?</string>
+    <string name="download_delete_offline_detail">Verranno eliminati i video offline e le relative voci nei download. Hai 6 secondi per annullare.</string>
+    <string name="download_keep_ordinary_files">Conserva i normali file scaricati</string>
+    <string name="download_clear_completed_offline">Verranno eliminate le voci dei download completati e i video offline. Gli altri file scaricati resteranno sul dispositivo.</string>
+    <string name="offline_download_title">Scarica video per la visione offline</string>
+    <string name="offline_video_name">Nome video</string>
+    <string name="offline_quality_title">Scegli qualità</string>
+    <string name="offline_quality_unavailable">Nessuna opzione di qualità disponibile per il download</string>
+    <string name="offline_download_detail">Guarda il video senza connessione da Download → Video. Le dimensioni del download dipendono dalla durata e dalla qualità del video.</string>
+    <string name="offline_private_warning">Il video proviene da una scheda privata. Il video offline e la relativa voce nei download resteranno sul dispositivo dopo la chiusura delle schede private.</string>
+    <string name="offline_private_acknowledgement">Ho capito che questo download offline resterà sul dispositivo</string>
+</resources>

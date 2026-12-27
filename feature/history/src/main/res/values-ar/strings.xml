@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">السجلّ</string>
+    <string name="history_back">رجوع</string>
+    <string name="history_search">البحث في السجلّ</string>
+    <string name="history_clear_search">محو البحث</string>
+    <string name="history_empty">تظهر هنا الصفحات التي تزورها. لا تُسجَّل زياراتك في علامات التبويب الخاصة.</string>
+    <string name="history_no_results">ما من نتائج مطابقة في السجلّ</string>
+    <string name="history_today">اليوم</string>
+    <string name="history_yesterday">أمس</string>
+    <string name="history_clear">محو السجلّ…</string>
+    <string name="history_clear_title">محو السجلّ</string>
+    <string name="history_range_hour">آخر ساعة</string>
+    <string name="history_range_today">اليوم</string>
+    <string name="history_range_all">كل الوقت</string>
+    <string name="history_clear_confirm">محو</string>
+    <string name="history_cancel">إلغاء</string>
+    <string name="history_deleted">تم حذف عنصر واحد</string>
+    <string name="history_cleared">تم محو السجلّ</string>
+    <string name="history_undo">تراجع</string>
+    <string name="history_more">إجراءات أخرى: \u2068%1$s\u2069</string>
+    <string name="history_open_new_tab">فتح في علامة تبويب جديدة</string>
+    <string name="history_open_private">فتح في علامة تبويب خاصة</string>
+    <string name="history_copy">نسخ الرابط</string>
+    <string name="history_delete">حذف</string>
+</resources>

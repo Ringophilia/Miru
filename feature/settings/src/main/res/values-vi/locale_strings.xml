@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Ngôn ngữ ứng dụng</string>
+    <string name="app_language_system">Mặc định của hệ thống</string>
+    <string name="app_language_unavailable">Thiết bị này không hỗ trợ cài đặt ngôn ngữ.</string>
+</resources>

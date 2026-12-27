@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">ประวัติ</string>
+    <string name="history_back">ย้อนกลับ</string>
+    <string name="history_search">ค้นหาประวัติ</string>
+    <string name="history_clear_search">ล้างการค้นหา</string>
+    <string name="history_empty">หน้าที่คุณเข้าชมจะแสดงที่นี่ แท็บส่วนตัวจะไม่บันทึกประวัติ</string>
+    <string name="history_no_results">ไม่มีประวัติที่ตรงกัน</string>
+    <string name="history_today">วันนี้</string>
+    <string name="history_yesterday">เมื่อวาน</string>
+    <string name="history_clear">ล้างประวัติ…</string>
+    <string name="history_clear_title">ล้างประวัติ</string>
+    <string name="history_range_hour">ชั่วโมงที่ผ่านมา</string>
+    <string name="history_range_today">วันนี้</string>
+    <string name="history_range_all">ทั้งหมด</string>
+    <string name="history_clear_confirm">ล้าง</string>
+    <string name="history_cancel">ยกเลิก</string>
+    <string name="history_deleted">ลบแล้ว 1 รายการ</string>
+    <string name="history_cleared">ล้างประวัติแล้ว</string>
+    <string name="history_undo">เลิกทำ</string>
+    <string name="history_more">การดำเนินการเพิ่มเติม: %1$s</string>
+    <string name="history_open_new_tab">เปิดในแท็บใหม่</string>
+    <string name="history_open_private">เปิดในแท็บส่วนตัว</string>
+    <string name="history_copy">คัดลอกลิงก์</string>
+    <string name="history_delete">ลบ</string>
+</resources>

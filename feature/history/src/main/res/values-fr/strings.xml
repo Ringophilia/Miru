@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">Historique</string>
+    <string name="history_back">Retour</string>
+    <string name="history_search">Rechercher dans l’historique</string>
+    <string name="history_clear_search">Effacer la recherche</string>
+    <string name="history_empty">Les pages consultées apparaissent ici. Les onglets privés ne laissent aucune trace dans l’historique.</string>
+    <string name="history_no_results">Aucun résultat dans l’historique</string>
+    <string name="history_today">Aujourd’hui</string>
+    <string name="history_yesterday">Hier</string>
+    <string name="history_clear">Effacer l’historique…</string>
+    <string name="history_clear_title">Effacer l’historique</string>
+    <string name="history_range_hour">Dernière heure</string>
+    <string name="history_range_today">Aujourd’hui</string>
+    <string name="history_range_all">Depuis toujours</string>
+    <string name="history_clear_confirm">Effacer</string>
+    <string name="history_cancel">Annuler</string>
+    <string name="history_deleted">1 élément supprimé</string>
+    <string name="history_cleared">Historique effacé</string>
+    <string name="history_undo">Annuler</string>
+    <string name="history_more">Autres actions : %1$s</string>
+    <string name="history_open_new_tab">Ouvrir dans un nouvel onglet</string>
+    <string name="history_open_private">Ouvrir dans un onglet privé</string>
+    <string name="history_copy">Copier le lien</string>
+    <string name="history_delete">Supprimer</string>
+</resources>

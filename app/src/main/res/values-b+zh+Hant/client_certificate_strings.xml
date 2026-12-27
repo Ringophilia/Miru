@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">未選擇證書或沒有匹配證書，本次驗證已取消</string>
+    <string name="client_certificate_unavailable">系統證書選擇器暫不可用，本次驗證已取消</string>
+    <string name="client_certificate_title">網站請求客戶端證書</string>
+    <string name="client_certificate_detail">網站使用客戶端證書驗證身分。選擇後由 Android 開啟系統證書選擇器，也可以取消本次驗證。</string>
+    <string name="client_certificate_private">系統證書選擇器及其授權由 Android 管理。Miru 不記住所選別名，網站仍會獲知你選擇的證書身分。</string>
+    <string name="client_certificate_waiting">請先完成已開啟的系統證書選擇器</string>
+    <string name="client_certificate_choose">選擇系統證書</string>
+    <string name="client_certificate_page">目前頁面：%1$s</string>
+</resources>

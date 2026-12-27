@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">انقر على العنصر المراد حظره</string>
+    <string name="picker_cancel">إلغاء</string>
+    <string name="picker_block">حظر</string>
+    <string name="filter_core">EasyList (الإعلانات العامة)</string>
+    <string name="filter_privacy">EasyPrivacy (الخصوصية وأدوات التتبّع)</string>
+    <string name="filter_hosts">قائمة Peter Lowe للإعلانات وأدوات التتبّع</string>
+    <string name="filter_mobile">AdGuard لإعلانات الجوّال</string>
+    <string name="filter_trackers">HaGeZi Multi Light (أدوات التتبّع وحِزم تطوير البرامج)</string>
+    <string name="filter_annoyances">AdGuard (ملفات تعريف الارتباط والنوافذ المنبثقة)</string>
+    <string name="filter_cn">EasyList China (المواقع الصينية)</string>
+</resources>

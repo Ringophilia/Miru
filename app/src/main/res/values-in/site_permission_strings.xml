@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Putar konten yang dilindungi</string>
+    <string name="site_protected_media_detail">Izinkan situs ini memutar konten dengan DRM. Situs mungkin menghubungi layanan lisensi. Pilihan Anda akan disimpan dan dapat diubah di izin situs. Pemutaran bergantung pada dukungan perangkat dan lisensi situs.</string>
+    <string name="site_protected_media_private">Pilihan hanya diingat selama sesi pribadi ini. Situs dan layanan lisensi mungkin tetap dapat mengenali perangkat pemutar. Pemutaran bergantung pada dukungan perangkat dan lisensi situs.</string>
+    <string name="site_autoplay_title">Putar otomatis</string>
+    <string name="site_autoplay_allow_all">Izinkan semua</string>
+    <string name="site_autoplay_block_audible">Blokir pemutaran bersuara</string>
+    <string name="site_autoplay_block_all">Blokir semua</string>
+    <string name="site_autoplay_detail">Atur media yang boleh diputar sebelum Anda mengetuk Putar. Situs ini akan dimuat ulang saat pengaturan diubah.</string>
+    <string name="site_permission_notifications">Notifikasi</string>
+    <string name="site_notification_remember">Pilihan untuk situs ini akan diingat. Anda dapat mengubahnya di izin situs. Notifikasi juga harus diizinkan di Android.</string>
+    <string name="site_notification_private_notice">Pilihan hanya diingat selama sesi pribadi ini. Nama situs dan pesan disembunyikan di notifikasi sistem. Notifikasi dihapus saat semua tab pribadi ditutup.</string>
+    <string name="site_permission_title">Izin situs</string>
+    <string name="site_permission_request">Izinkan situs ini menggunakan izin berikut?</string>
+    <string name="site_permission_camera">Kamera</string>
+    <string name="site_permission_microphone">Mikrofon</string>
+    <string name="site_permission_location">Lokasi</string>
+    <string name="site_permission_allow">Izinkan</string>
+    <string name="site_permission_block">Blokir</string>
+    <string name="site_permission_ask">Selalu tanyakan</string>
+    <string name="site_permission_remember">Ingat pilihan untuk situs ini</string>
+    <string name="site_permission_private_remember">Ingat selama sesi penjelajahan pribadi ini</string>
+    <string name="site_permission_embedded">Disematkan di %1$s</string>
+    <string name="site_permission_private">Izin tab pribadi hanya berlaku selama sesi penjelajahan pribadi ini.</string>
+    <string name="site_permission_system_missing">Tidak diizinkan oleh Android</string>
+    <string name="site_permission_settings">Buka pengaturan izin sistem</string>
+    <string name="site_permission_reset">Setel ulang izin situs ini</string>
+    <string name="site_permission_reload_notice">Halaman yang terbuka dari situs ini akan dimuat ulang saat izin berubah.</string>
+    <string name="site_permission_failed">Izin tidak dapat diperbarui. Coba lagi.</string>
+    <string name="site_permission_settings_title">Perlu izin sistem</string>
+    <string name="site_permission_settings_detail">Android belum memberikan izin yang diperlukan. Ubah izin Miru di pengaturan sistem, lalu kembali ke halaman dan coba lagi.</string>
+    <string name="site_permission_change">Ubah izin %1$s</string>
+</resources>

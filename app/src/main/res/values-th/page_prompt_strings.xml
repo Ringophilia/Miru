@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">ข้อความจากหน้าเว็บ</string>
+    <string name="page_prompt_unknown_origin">ไม่ทราบแหล่งที่มา</string>
+    <string name="page_prompt_embedded">หน้าปัจจุบัน: %1$s</string>
+    <string name="page_prompt_confirm">ตกลง</string>
+    <string name="page_prompt_cancel">ยกเลิก</string>
+    <string name="page_prompt_input">คำตอบของคุณ</string>
+    <string name="page_prompt_stop_dialogs">ไม่ให้หน้านี้แสดงกล่องโต้ตอบอีก</string>
+    <string name="page_prompt_leave_title">ออกจากหน้านี้ไหม</string>
+    <string name="page_prompt_leave_detail">การเปลี่ยนแปลงที่ยังไม่ได้บันทึกอาจหายไป</string>
+    <string name="page_prompt_leave">ออก</string>
+    <string name="page_prompt_stay">อยู่ในหน้านี้ต่อ</string>
+    <string name="page_prompt_repost_title">ส่งแบบฟอร์มนี้อีกครั้งไหม</string>
+    <string name="page_prompt_repost_detail">การดำเนินการนี้จะส่งข้อมูลที่เคยส่งไปแล้วอีกครั้ง</string>
+    <string name="page_prompt_resubmit">ส่งอีกครั้ง</string>
+    <string name="page_prompt_auth_title">การตรวจสอบสิทธิ์เว็บไซต์</string>
+    <string name="page_prompt_proxy_title">การตรวจสอบสิทธิ์พร็อกซี</string>
+    <string name="page_prompt_username">ชื่อผู้ใช้</string>
+    <string name="page_prompt_password">รหัสผ่าน</string>
+    <string name="page_prompt_auth_failed">ตรวจสอบสิทธิ์ไม่สำเร็จ โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่าน</string>
+    <string name="page_prompt_auth_unencrypted">การเชื่อมต่อนี้ไม่ได้เข้ารหัส</string>
+    <string name="page_prompt_auth_cross_origin">คำขอตรวจสอบสิทธิ์มาจากเนื้อหาที่ฝังอยู่ในหน้าเว็บ</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Dosya yükle</string>
+    <string name="upload_folder_title">Klasör yükle</string>
+    <string name="upload_folder_choose">Klasör seç</string>
+    <string name="upload_folder_confirm_title">Bu klasörün yüklenmesine izin verilsin mi?</string>
+    <string name="upload_folder_confirm_detail">Site, “%1$s” içindeki dosyaları ve klasör adlarını okuyabilecek.</string>
+    <string name="upload_folder_allow">Yüklemeye izin ver</string>
+    <string name="upload_folder_unavailable">Klasörün tamamı hazırlanamadı. Başka bir klasör seçin. Sorun devam ederse bu sekmeyi kapatıp yeni bir sekmede tekrar deneyin.</string>
+    <string name="upload_choose">Dosya seç</string>
+    <string name="upload_photo">Fotoğraf çek</string>
+    <string name="upload_video">Video kaydet</string>
+    <string name="upload_audio">Ses kaydet</string>
+    <string name="upload_preparing">Dosyalar hazırlanıyor…</string>
+    <string name="upload_waiting">Sistem seçicisi bekleniyor…</string>
+    <string name="upload_unavailable">Dosya seçici veya kaydedici açılamadı.</string>
+    <string name="upload_permission_denied">Sistem kayıt izni vermedi.</string>
+    <string name="upload_too_many">Tek seferde en fazla 512 dosya seçin.</string>
+    <string name="upload_busy">Önce sistemdeki dosya seçimini tamamlayın veya iptal edin.</string>
+    <string name="upload_unreadable">Seçilen dosyalar okunamadı veya depolama alanı dolu. Lütfen yeniden seçin.</string>
+</resources>

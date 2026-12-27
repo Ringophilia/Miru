@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">อัปโหลดไฟล์</string>
+    <string name="upload_folder_title">อัปโหลดโฟลเดอร์</string>
+    <string name="upload_folder_choose">เลือกโฟลเดอร์</string>
+    <string name="upload_folder_confirm_title">อนุญาตให้อัปโหลดโฟลเดอร์นี้ไหม</string>
+    <string name="upload_folder_confirm_detail">เว็บไซต์จะอ่านไฟล์และชื่อโฟลเดอร์ภายใน “%1$s” ได้</string>
+    <string name="upload_folder_allow">อนุญาตให้อัปโหลด</string>
+    <string name="upload_folder_unavailable">เตรียมโฟลเดอร์นี้ไม่สำเร็จ โปรดเลือกโฟลเดอร์อื่น หากยังไม่ได้ ให้ปิดแท็บนี้แล้วลองอีกครั้งในแท็บใหม่</string>
+    <string name="upload_choose">เลือกไฟล์</string>
+    <string name="upload_photo">ถ่ายรูป</string>
+    <string name="upload_video">บันทึกวิดีโอ</string>
+    <string name="upload_audio">บันทึกเสียง</string>
+    <string name="upload_preparing">กำลังเตรียมไฟล์…</string>
+    <string name="upload_waiting">กำลังรอตัวเลือกไฟล์ของระบบ…</string>
+    <string name="upload_unavailable">เปิดตัวเลือกไฟล์หรือแอปบันทึกไม่ได้</string>
+    <string name="upload_permission_denied">ระบบไม่ได้ให้สิทธิ์บันทึก</string>
+    <string name="upload_too_many">เลือกไฟล์ได้ครั้งละไม่เกิน 512 ไฟล์</string>
+    <string name="upload_busy">โปรดเลือกไฟล์ในระบบให้เสร็จหรือยกเลิกก่อน</string>
+    <string name="upload_unreadable">อ่านไฟล์ที่เลือกไม่ได้หรือพื้นที่เก็บข้อมูลเต็ม โปรดเลือกอีกครั้ง</string>
+</resources>

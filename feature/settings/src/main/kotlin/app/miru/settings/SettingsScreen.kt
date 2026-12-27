@@ -3,7 +3,13 @@
 
 package app.miru.settings
 
+import android.app.LocaleManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -15,11 +21,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,6 +115,9 @@ fun SettingsScreen(
                 onDefaultBrowser,
             )
             GroupLabel(R.string.appearance)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                AppLanguageRow()
+            }
             SettingRow(stringResource(R.string.theme), themeName(settings.theme)) { dialog = "theme" }
             ListItem(content = { Text(dynamicLabel) }, supportingContent = { Text(stringResource(R.string.dynamic_color_detail)) }, trailingContent = {
                 Switch(checked = usesDynamicColor, onCheckedChange = onDynamicColor, enabled = dynamicAvailable,
@@ -321,7 +332,28 @@ private fun ClearOnExitTypesDialog(
 @Composable internal fun SettingRow(title: String, value: String, onClick: () -> Unit) =
     SettingRow(title, value, Modifier, onClick)
 @Composable internal fun SettingRow(title: String, value: String, modifier: Modifier, onClick: () -> Unit) {
-    ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.Rounded.ChevronRight, null) }, modifier = modifier.clickable(onClick = onClick))
+    ListItem(content = { Text(title) }, supportingContent = { Text(value) }, trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) }, modifier = modifier.clickable(onClick = onClick))
+}
+
+@androidx.annotation.RequiresApi(33)
+@Composable
+private fun AppLanguageRow() {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val selected = remember(context, configuration) {
+        context.getSystemService(LocaleManager::class.java)?.applicationLocales?.get(0)
+    }
+    val summary = selected?.getDisplayName(selected) ?: stringResource(R.string.app_language_system)
+    SettingRow(stringResource(R.string.app_language), summary, Modifier.testTag("settings-language")) {
+        val intent = Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.app_language_unavailable, Toast.LENGTH_SHORT).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(context, R.string.app_language_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
 }
 @Composable internal fun <T> ChoiceDialog(title: String, choices: List<T>, selected: T, name: @Composable (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
     MiruChoiceDialog(title, choices, selected, stringResource(R.string.close), name, onSelect, onDismiss)

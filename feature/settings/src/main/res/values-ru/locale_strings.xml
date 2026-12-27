@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">Язык приложения</string>
+    <string name="app_language_system">Как в системе</string>
+    <string name="app_language_unavailable">Не удалось открыть настройки языка на этом устройстве.</string>
+</resources>

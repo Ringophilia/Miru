@@ -1,0 +1,37 @@
+<resources>
+    <string name="player_confirm_clear">Xóa ngay</string>
+    <string name="player_settings">Trình phát</string>
+    <string name="player_cache_group">Bộ nhớ đệm và phát tiếp</string>
+    <string name="player_cache_limit">Giới hạn bộ nhớ đệm phát video</string>
+    <string name="player_prebuffer">Thời lượng tải trước</string>
+    <string name="player_megabytes">%1$d MB</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d giây</item>
+    </plurals>
+    <string name="player_buffer_detail">Cài đặt bộ đệm sẽ áp dụng vào lần mở video tiếp theo. Trên mạng tính phí theo lưu lượng, khi bật chế độ Tiết kiệm dữ liệu của hệ thống, thời lượng tải trước bị giới hạn ở 30 giây.</string>
+    <string name="player_cache_used">Bộ nhớ đệm phát video đã dùng</string>
+    <string name="player_clear_progress">Tiến trình phát</string>
+    <string name="player_private_cache_detail">Chế độ phát riêng tư không dùng bộ nhớ đệm trên đĩa, không đọc hay lưu tiến trình phát.</string>
+    <string name="player_gestures">Cử chỉ phát video</string>
+    <string name="player_double_tap">Thời lượng tua khi nhấn đúp</string>
+    <string name="player_hold">Tốc độ khi nhấn giữ</string>
+    <string name="player_drag_range">Khoảng tua khi vuốt hết chiều ngang màn hình</string>
+    <string name="player_center_double_tap">Nhấn đúp vào giữa để phát hoặc tạm dừng</string>
+    <string name="player_brightness_gesture">Vuốt bên trái để chỉnh độ sáng</string>
+    <string name="player_volume_gesture">Vuốt bên phải để chỉnh âm lượng</string>
+    <string name="player_haptics">Rung khi dùng cử chỉ</string>
+    <string name="player_behavior">Cách thức phát</string>
+    <string name="player_default_speed">Tốc độ phát mặc định</string>
+    <string name="player_remember_progress">Ghi nhớ vị trí phát</string>
+    <string name="player_default_aspect">Tỷ lệ khung hình mặc định</string>
+    <string name="player_default_decoder">Bộ giải mã mặc định</string>
+    <string name="player_auto_pip">Tự động chuyển sang chế độ hình trong hình</string>
+    <string name="player_clear">Xóa</string>
+    <string name="player_cancel">Hủy</string>
+    <string name="player_clear_cache_title">Xóa bộ nhớ đệm phát video?</string>
+    <string name="player_clear_cache_detail">Chỉ xóa các tệp tạm khi phát trực tuyến. Tệp đã tải xuống được giữ lại. Nội dung đang phát có thể được lưu vào bộ nhớ đệm lần nữa.</string>
+    <string name="player_clear_progress_title">Xóa toàn bộ tiến trình phát?</string>
+    <string name="player_clear_progress_detail">Video sẽ phát từ đầu. Tiến trình của video đang phát vẫn tiếp tục được lưu.</string>
+    <string name="player_data_cleared">Đã xóa</string>
+    <string name="player_settings_failed">Không thể hoàn tất thao tác. Hãy thử lại sau.</string>
+</resources>

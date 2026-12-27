@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Tap an element to block it</string>
+    <string name="picker_cancel">Cancel</string>
+    <string name="picker_block">Block</string>
+    <string name="filter_core">EasyList (General ads)</string>
+    <string name="filter_privacy">EasyPrivacy (Privacy &amp; trackers)</string>
+    <string name="filter_hosts">Peter Lowe’s Ad &amp; Tracking List</string>
+    <string name="filter_mobile">AdGuard Mobile Ads</string>
+    <string name="filter_trackers">HaGeZi Multi Light (Trackers &amp; SDKs)</string>
+    <string name="filter_annoyances">AdGuard Annoyances (Cookies &amp; popups)</string>
+    <string name="filter_cn">EasyList China (Chinese sites)</string>
+</resources>

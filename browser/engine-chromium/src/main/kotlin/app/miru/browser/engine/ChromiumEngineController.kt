@@ -4,6 +4,7 @@ package app.miru.browser.engine
 
 import android.content.Context
 import android.graphics.Bitmap
+import app.miru.browser.engine.chromium.R
 import app.miru.chromium.engine.MiruChromiumRuntime
 import app.miru.chromium.engine.MiruChromiumTab
 import app.miru.data.BrowserSecuritySettings
@@ -28,7 +29,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URI
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -71,7 +71,6 @@ class ChromiumEngineController internal constructor(
     @Volatile
     var testDownloadInterceptor: ((BrowserDownloadRequest) -> Boolean)? = null
     private val activeNativeTabFlow = MutableStateFlow<MiruChromiumTab?>(null)
-    private var automaticNewTabId: String? = null
     private var zoomPercentValue = 100
     private var webHoldEnabled = true
     private var webHoldSpeed = 2f
@@ -142,7 +141,7 @@ class ChromiumEngineController internal constructor(
     private val permissionsController get() = tabBridge.permissions
     private val notificationsController get() = tabBridge.webNotifications
     private val chromiumWebsiteIcons = ChromiumWebsiteIcons()
-    private val sessionActions = ChromiumSessionActions(
+    private val sessionActions: ChromiumSessionActions = ChromiumSessionActions(
         object : ChromiumSessionActions.Host {
             override val isInitialized get() = initialized
             override val tabsById get() = this@ChromiumEngineController.tabsById
@@ -155,9 +154,6 @@ class ChromiumEngineController internal constructor(
             override val permissions get() = permissionsController
             override val contextMenus get() = contextMenusController
             override val notifications get() = notificationsController
-            override var automaticNewTabId: String?
-                get() = this@ChromiumEngineController.automaticNewTabId
-                set(value) { this@ChromiumEngineController.automaticNewTabId = value }
             override fun prepareTab(record: ChromiumTabRecord) = this@ChromiumEngineController.prepareTab(record)
             override fun createFreshNativeTab(record: ChromiumTabRecord) = tabBridge.createNativeTab(record.id, record.isPrivate)
             override fun setActiveNativeTab(tab: MiruChromiumTab?) { activeNativeTabFlow.value = tab }
@@ -197,9 +193,7 @@ class ChromiumEngineController internal constructor(
     override val adblock: StateFlow<AdblockSnapshot> = adblockState.asStateFlow()
     override val adblockPopup: StateFlow<BrowserPopupSession?> = MutableStateFlow<BrowserPopupSession?>(null).asStateFlow()
 
-    private val initialId = UUID.randomUUID().toString().also { id ->
-        tabsById[id] = ChromiumTabRecord(id = id, isPrivate = false, url = NEW_TAB_URL)
-    }
+    private val initialId = sessionActions.tabCreation.open(NEW_TAB_URL, isPrivate = false).id
     private val mutableState = MutableStateFlow(
         BrowserSnapshot(
             tabs = tabsById.values.map { it.toBrowserTab(null) },
@@ -293,10 +287,8 @@ class ChromiumEngineController internal constructor(
     }
 
     override fun newTab(url: String, isPrivate: Boolean): String {
-        val id = UUID.randomUUID().toString()
-        val record = ChromiumTabRecord(id = id, isPrivate = isPrivate, url = url)
-        tabsById[id] = record
-        if (!url.equals(NEW_TAB_URL, ignoreCase = true)) automaticNewTabId = null
+        val record = sessionActions.tabCreation.open(url, isPrivate)
+        val id = record.id
         if (initialized && url != NEW_TAB_URL) {
             ensureNativeTab(record).loadUrl(url)
         }
@@ -321,7 +313,7 @@ class ChromiumEngineController internal constructor(
             selected.url = normalized
         }
         selected.showToolbarAsExpanded = false
-        if (selected.id == automaticNewTabId && normalized != NEW_TAB_URL) automaticNewTabId = null
+        sessionActions.tabCreation.onNavigation(selected.id, normalized)
         tabBlockedCounts[selected.id] = 0
         tabBlockedLog.clearTab(selected.id)
         mediaManager.onNavigation(selected.id)
@@ -480,7 +472,14 @@ class ChromiumEngineController internal constructor(
     override fun startAdblockElementPicker(): Boolean {
         val nativeTab = currentTab()?.nativeTab ?: return false
         adblockManager.setPickerActive(true)
-        nativeTab.evaluateIsolatedJs(ChromiumPageScripts.elementPickerScript(), false, null)
+        val resources = applicationContext.resources
+        val picker = ChromiumPageScripts.elementPickerScript(
+            resources.getString(R.string.picker_hint),
+            resources.getString(R.string.picker_cancel),
+            resources.getString(R.string.picker_block),
+            resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL,
+        )
+        nativeTab.evaluateIsolatedJs(picker, false, null)
         return true
     }
 
@@ -520,7 +519,7 @@ class ChromiumEngineController internal constructor(
         mediaManager.refreshMediaHeaders(tabId, mediaId)
 
     override fun restoreWebMedia(tabId: String) =
-        mediaManager.restoreWebMedia(tabsById[tabId]?.nativeTab)
+        mediaManager.restoreWebMedia(tabId, tabsById[tabId]?.nativeTab)
 
     override suspend fun contextImagePolicy(request: BrowserContextMenu): ContextImagePolicy? =
         contextMenusController.contextImagePolicy(request)

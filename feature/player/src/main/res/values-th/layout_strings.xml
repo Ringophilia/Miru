@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">เข้าสู่โหมดเต็มหน้าจอ</string>
+    <string name="player_exit_fullscreen">ออกจากโหมดเต็มหน้าจอ</string>
+    <string name="player_playback_options">ตัวเลือกการเล่น</string>
+    <string name="player_source_site">แหล่งที่มา: %1$s</string>
+    <string name="player_speed_value">ความเร็ว %1$s เท่า</string>
+    <string name="player_brightness_control">ความสว่างหน้าจอ</string>
+    <string name="player_volume_control">ระดับเสียงสื่อ</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">ปรับระดับเสียงไม่ได้ โปรดใช้ปุ่มปรับระดับเสียงของอุปกรณ์</string>
+    <string name="player_options_done">เสร็จสิ้น</string>
+</resources>

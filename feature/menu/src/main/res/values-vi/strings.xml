@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="other">Đang tải xuống %1$d mục</item>
+    </plurals>
+    <string name="menu_forward">Tiến</string>
+    <string name="menu_bookmark">Đánh dấu trang</string>
+    <string name="menu_download_page">Tải trang xuống</string>
+    <string name="menu_page_info">Thông tin trang</string>
+    <string name="menu_reload">Tải lại</string>
+    <string name="menu_stop">Dừng tải</string>
+    <string name="menu_new_tab">Thẻ mới</string>
+    <string name="menu_new_incognito">Thẻ riêng tư mới</string>
+    <string name="menu_history">Nhật ký</string>
+    <string name="menu_downloads">Tệp tải xuống</string>
+    <string name="menu_bookmarks">Dấu trang</string>
+    <string name="menu_share">Chia sẻ…</string>
+    <string name="menu_find">Tìm trong trang</string>
+    <string name="menu_add_to_home">Thêm vào màn hình chính</string>
+    <string name="menu_desktop_site">Trang web cho máy tính</string>
+    <string name="menu_adblock">Chặn quảng cáo</string>
+    <string name="menu_settings">Cài đặt</string>
+    <string name="menu_quit">Thoát</string>
+    <string name="menu_bookmark_remove">Xóa dấu trang</string>
+    <string name="menu_adblock_page_and_total">%1$s · Tổng cộng %2$s</string>
+    <string name="menu_adblock_total">Tổng cộng %1$s</string>
+</resources>

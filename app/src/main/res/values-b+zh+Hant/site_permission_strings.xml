@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">播放受保護內容</string>
+    <string name="site_protected_media_detail">允許網站使用 DRM 播放能力，並可能聯絡許可證服務。記住此網站的選擇，可在網站權限中修改；實際播放取決於裝置和網站許可證。</string>
+    <string name="site_protected_media_private">僅在本次無痕瀏覽中記住選擇。網站和許可證服務仍可能識別播放裝置；實際播放取決於裝置和網站許可證。</string>
+    <string name="site_autoplay_title">自動播放</string>
+    <string name="site_autoplay_allow_all">允許全部</string>
+    <string name="site_autoplay_block_audible">阻止有聲</string>
+    <string name="site_autoplay_block_all">阻止全部</string>
+    <string name="site_autoplay_detail">控制網頁在未輕觸播放時啟動媒體。修改後重新載入本站。</string>
+    <string name="site_permission_title">網站權限</string>
+    <string name="site_permission_request">允許此網站使用以下權限？</string>
+    <string name="site_permission_camera">相機</string>
+    <string name="site_permission_microphone">麥克風</string>
+    <string name="site_permission_location">位置</string>
+    <string name="site_permission_notifications">通知</string>
+    <string name="site_notification_remember">記住此網站的選擇，可在網站權限中修改。還需 Android 允許通知。</string>
+    <string name="site_notification_private_notice">僅在本次無痕瀏覽中記住。系統通知隱藏網站和正文，關閉所有無痕分頁後清除。</string>
+    <string name="site_permission_allow">允許</string>
+    <string name="site_permission_block">阻止</string>
+    <string name="site_permission_ask">每次詢問</string>
+    <string name="site_permission_remember">記住此網站的選擇</string>
+    <string name="site_permission_private_remember">在本次無痕瀏覽中記住</string>
+    <string name="site_permission_embedded">嵌入於 %1$s</string>
+    <string name="site_permission_private">無痕權限僅在本次無痕瀏覽中保留。</string>
+    <string name="site_permission_system_missing">Android 尚未允許</string>
+    <string name="site_permission_settings">開啟系統權限設定</string>
+    <string name="site_permission_reset">重置本站權限</string>
+    <string name="site_permission_reload_notice">修改權限後，本站已開啟的頁面會重新載入。</string>
+    <string name="site_permission_failed">無法更新權限，請重試。</string>
+    <string name="site_permission_settings_title">需要系統權限</string>
+    <string name="site_permission_settings_detail">Android 未允許所需權限。可以在 Miru 的系統設定中修改，然後回到網頁重試。</string>
+    <string name="site_permission_change">更改%1$s權限</string>
+</resources>

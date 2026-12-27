@@ -1,0 +1,33 @@
+<resources>
+    <string name="ntp_miru_logo">Miru</string>
+    <string name="ntp_search_hint">Tìm kiếm hoặc nhập địa chỉ</string>
+    <string name="ntp_incognito_title">Duyệt web riêng tư</string>
+    <string name="ntp_incognito_description">Chế độ riêng tư không lưu nhật ký duyệt web, cookie hay dữ liệu biểu mẫu. Các tệp đã tải xuống vẫn còn trên thiết bị.</string>
+    <string name="shortcut_google">Google</string>
+    <string name="shortcut_youtube">YouTube</string>
+    <string name="shortcut_bilibili">Bilibili</string>
+    <string name="shortcut_wikipedia">Wikipedia</string>
+    <string name="shortcut_github">GitHub</string>
+    <string name="shortcut_zhihu">Zhihu</string>
+    <string name="shortcut_weibo">Weibo</string>
+    <string name="shortcut_baidu">Baidu</string>
+    <string name="ntp_shortcut_add">Thêm</string>
+    <string name="ntp_shortcut_add_title">Thêm lối tắt</string>
+    <string name="ntp_shortcut_edit">Chỉnh sửa lối tắt</string>
+    <string name="ntp_shortcut_open_new_tab">Mở trong thẻ mới</string>
+    <string name="ntp_shortcut_open_incognito">Mở trong thẻ riêng tư</string>
+    <string name="ntp_shortcut_remove">Xóa</string>
+    <string name="ntp_shortcut_removed">Đã xóa lối tắt</string>
+    <string name="ntp_undo">Hoàn tác</string>
+    <string name="ntp_shortcut_name">Tên</string>
+    <string name="ntp_shortcut_url">Địa chỉ</string>
+    <string name="ntp_shortcut_invalid_url">Nhập địa chỉ http hoặc https hợp lệ</string>
+    <string name="ntp_cancel">Hủy</string>
+    <string name="ntp_save">Lưu</string>
+    <string name="ntp_shortcut_save_failed">Không thể lưu lối tắt. Hãy thử lại.</string>
+    <string name="ntp_voice_search">Tìm kiếm bằng giọng nói</string>
+    <string name="ntp_continue_watching">Xem tiếp</string>
+    <string name="ntp_continue_watching_offline">Video ngoại tuyến</string>
+    <string name="ntp_continue_watching_remove">Xóa khỏi mục Xem tiếp</string>
+    <string name="ntp_continue_watching_removed">Đã xóa khỏi mục Xem tiếp</string>
+</resources>

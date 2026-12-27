@@ -1,0 +1,34 @@
+<resources>
+    <string name="player_quality">Qualità ✦</string>
+    <string name="player_superres">Super risoluzione</string>
+    <string name="player_superres_off">Disattivata</string>
+    <string name="player_superres_auto">Automatica</string>
+    <string name="player_superres_anime">Animazione</string>
+    <string name="player_superres_general">Generale</string>
+    <string name="player_superres_fast">Veloce</string>
+    <string name="player_superres_balanced">Bilanciato</string>
+    <string name="player_superres_quality">Qualità</string>
+    <string name="player_superres_tier">Livello di elaborazione</string>
+    <string name="player_superres_compare">Confronta con l’originale</string>
+    <string name="player_superres_split">Posizione del divisore tra originale e versione migliorata</string>
+    <string name="player_superres_original">Originale</string>
+    <string name="player_superres_enhanced">Migliorato</string>
+    <string name="player_superres_source">Origine  %1$d×%2$d · %3$s</string>
+    <string name="player_superres_output">Uscita  %1$d×%2$d</string>
+    <string name="player_superres_gpu_time">GPU  %1$.1f ms/fotogramma (limite %2$.1f ms)</string>
+    <string name="player_superres_render_time">Rendering  %1$.1f ms/fotogramma (misura sincronizzata)</string>
+    <string name="player_superres_waiting">In attesa del video decodificato e delle statistiche di rendering…</string>
+    <string name="player_superres_failed">Super risoluzione disattivata: %1$s</string>
+    <string name="player_superres_reduced">Super risoluzione ridotta al livello %1$s</string>
+    <string name="player_superres_disabled_heat">Dispositivo caldo. Super risoluzione in pausa</string>
+    <string name="player_superres_disabled_load">Carico elevato sul dispositivo. Super risoluzione disattivata per questa riproduzione</string>
+    <string name="player_superres_limit">Limite stabile del dispositivo: %1$s</string>
+    <string name="player_superres_benchmark">Verifica prestazioni del dispositivo</string>
+    <string name="player_superres_bypass_off">Visualizzazione diretta del video decodificato</string>
+    <string name="player_superres_bypass_native">La risoluzione originale è simile a quella di uscita. In modalità automatica l’elaborazione viene saltata</string>
+    <string name="player_superres_bypass_hdr">I video HDR usano l’uscita diretta</string>
+    <string name="player_superres_bypass_secure">I contenuti protetti usano l’uscita diretta</string>
+    <string name="player_superres_bypass_speed">Velocità superiore a 1,5×. Super risoluzione in pausa</string>
+    <string name="player_superres_bypass_pip">Super risoluzione in pausa in modalità Picture in Picture</string>
+    <string name="player_superres_bypass_error">La riproduzione è tornata all’uscita diretta</string>
+</resources>

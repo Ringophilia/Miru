@@ -1,0 +1,13 @@
+<resources>
+    <string name="certificate_view">Mostra certificato</string>
+    <string name="certificate_title">Certificato del sito web</string>
+    <string name="certificate_unavailable">Nessun certificato disponibile per questa pagina</string>
+    <string name="certificate_unverified">Questa connessione non è stata verificata</string>
+    <string name="certificate_domain">Sito web</string>
+    <string name="certificate_subject">Rilasciato a</string>
+    <string name="certificate_issuer">Rilasciato da</string>
+    <string name="certificate_from">Valido dal</string>
+    <string name="certificate_until">Valido fino al</string>
+    <string name="certificate_serial">Numero di serie</string>
+    <string name="certificate_sha256">Impronta SHA-256</string>
+</resources>

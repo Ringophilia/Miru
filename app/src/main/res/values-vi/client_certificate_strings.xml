@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Đã hủy xác thực vì bạn chưa chọn chứng chỉ hoặc không có chứng chỉ phù hợp.</string>
+    <string name="client_certificate_unavailable">Không thể mở trình chọn chứng chỉ của hệ thống. Đã hủy xác thực.</string>
+    <string name="client_certificate_title">Yêu cầu chứng chỉ máy khách</string>
+    <string name="client_certificate_detail">Trang web này dùng chứng chỉ máy khách để xác minh danh tính của bạn. Hãy chọn chứng chỉ trong Android hoặc hủy yêu cầu xác thực này.</string>
+    <string name="client_certificate_private">Android quản lý việc chọn chứng chỉ và cấp quyền. Miru không lưu bí danh đã chọn. Trang web vẫn nhận được thông tin nhận dạng từ chứng chỉ bạn chọn.</string>
+    <string name="client_certificate_waiting">Hãy hoàn tất việc chọn chứng chỉ trong cửa sổ hệ thống đang mở</string>
+    <string name="client_certificate_choose">Chọn chứng chỉ hệ thống</string>
+    <string name="client_certificate_page">Trang hiện tại: %1$s</string>
+</resources>

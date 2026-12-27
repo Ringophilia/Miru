@@ -1,0 +1,41 @@
+<resources>
+    <string name="toolbar_page_progress">تقدّم تحميل الصفحة</string>
+    <string name="toolbar_media">الفيديوهات في هذه الصفحة</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="zero">عدد الفيديوهات: %d</item>
+        <item quantity="one">عدد الفيديوهات: %d</item>
+        <item quantity="two">عدد الفيديوهات: %d</item>
+        <item quantity="few">%d فيديوهات</item>
+        <item quantity="many">%d فيديو</item>
+        <item quantity="other">%d فيديو</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">أعِد تحميل الصفحة لتطبيق حظر الإعلانات بالكامل</string>
+    <string name="toolbar_search_hint">ابحث أو أدخِل عنوانًا</string>
+    <string name="toolbar_copy_link">نسخ الرابط</string>
+    <string name="toolbar_paste_and_go">لصق وفتح</string>
+    <string name="toolbar_share_link">مشاركة الرابط</string>
+    <string name="toolbar_link_copied">تم نسخ الرابط</string>
+    <string name="toolbar_cancel_edit">إلغاء التعديل</string>
+    <string name="toolbar_clear_input">محو الإدخال</string>
+    <string name="toolbar_site_info">معلومات الموقع</string>
+    <string name="toolbar_adblock">حظر الإعلانات</string>
+    <string name="toolbar_adblock_unavailable">لم يتم تفعيل حظر الإعلانات بعد</string>
+    <string name="toolbar_menu">فتح القائمة</string>
+    <string name="toolbar_tabs">التبديل بين علامات التبويب</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="zero">عدد علامات التبويب: %d</item>
+        <item quantity="one">عدد علامات التبويب: %d</item>
+        <item quantity="two">عدد علامات التبويب: %d</item>
+        <item quantity="few">%d علامات تبويب</item>
+        <item quantity="many">%d علامة تبويب</item>
+        <item quantity="other">%d علامة تبويب</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="zero">العناصر المحظورة: %d</item>
+        <item quantity="one">العناصر المحظورة: %d</item>
+        <item quantity="two">العناصر المحظورة: %d</item>
+        <item quantity="few">تم حظر %d عناصر</item>
+        <item quantity="many">تم حظر %d عنصرًا</item>
+        <item quantity="other">تم حظر %d عنصر</item>
+    </plurals>
+</resources>

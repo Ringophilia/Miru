@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">Es wurde kein Zertifikat ausgewählt oder kein passendes gefunden. Die Authentifizierung wurde abgebrochen.</string>
+    <string name="client_certificate_unavailable">Die Zertifikatauswahl des Systems ist nicht verfügbar. Die Authentifizierung wurde abgebrochen.</string>
+    <string name="client_certificate_title">Clientzertifikat angefordert</string>
+    <string name="client_certificate_detail">Diese Website prüft deine Identität mit einem Clientzertifikat. Wähle ein Zertifikat in Android aus oder brich die Authentifizierung ab.</string>
+    <string name="client_certificate_private">Android verwaltet die Zertifikatauswahl und die Autorisierung. Miru speichert den gewählten Alias nicht. Die Website erhält trotzdem die Identitätsdaten des ausgewählten Zertifikats.</string>
+    <string name="client_certificate_waiting">Schließe die bereits geöffnete Zertifikatauswahl des Systems ab</string>
+    <string name="client_certificate_choose">Systemzertifikat auswählen</string>
+    <string name="client_certificate_page">Aktuelle Seite: %1$s</string>
+</resources>

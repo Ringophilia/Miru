@@ -1,0 +1,17 @@
+<resources>
+    <string name="media_title">Bu sayfadaki videolar</string>
+    <string name="media_empty">Henüz oynatılabilir medya algılanmadı</string>
+    <string name="media_number">Video %1$d</string>
+    <string name="media_play">Miru ile oynat</string>
+    <string name="media_download">Bu videoyu indir</string>
+    <string name="media_copy_link">Bağlantıyı kopyala</string>
+    <string name="media_link_copied">Bağlantı kopyalandı</string>
+    <string name="media_web_only">Bu medyayı web sayfasında oynat</string>
+    <plurals name="media_short">
+        <item quantity="one">%1$d kısa video daha</item>
+        <item quantity="other">%1$d kısa video daha</item>
+    </plurals>
+    <string name="media_hide_short">Kısa videoları gizle</string>
+    <string name="media_probe_loading">Video kalitesi kontrol ediliyor…</string>
+    <string name="media_probe_unknown">Kalite bilinmiyor</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Subtítulos y audio</string>
+    <string name="player_audio_tracks">Pistas de audio</string>
+    <string name="player_no_audio_tracks">No hay pistas de audio disponibles</string>
+    <string name="player_track_number">Pista %1$d</string>
+    <string name="player_subtitles">Subtítulos</string>
+    <string name="player_subtitle_off">Subtítulos desactivados</string>
+    <string name="player_local_subtitle">Subtítulos locales</string>
+    <string name="player_subtitle_import">Cargar subtítulos locales</string>
+    <string name="player_subtitle_loading">Leyendo subtítulos…</string>
+    <string name="player_subtitle_loaded">Se ha cargado: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT y ASS de texto sin formato · Máximo 2 MB</string>
+    <string name="player_subtitle_import_error">No se pudieron leer los subtítulos. Elige un archivo SRT, VTT o ASS válido.</string>
+    <string name="player_subtitle_size">Tamaño de los subtítulos</string>
+    <string name="player_subtitle_size_value">Tamaño de los subtítulos: %1$d sp</string>
+    <string name="player_subtitle_margin">Margen inferior de los subtítulos</string>
+    <string name="player_subtitle_background">Opacidad del fondo de los subtítulos</string>
+    <string name="player_source_resolution">Origen %1$s · %2$d×%3$d</string>
+</resources>

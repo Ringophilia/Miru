@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">Ver en pantalla completa</string>
+    <string name="player_exit_fullscreen">Salir de pantalla completa</string>
+    <string name="player_playback_options">Opciones de reproducción</string>
+    <string name="player_source_site">Origen: %1$s</string>
+    <string name="player_speed_value">Velocidad %1$sx</string>
+    <string name="player_brightness_control">Brillo de pantalla</string>
+    <string name="player_volume_control">Volumen multimedia</string>
+    <string name="player_level_value">%1$s %2$d %%</string>
+    <string name="player_volume_unavailable">No se pudo cambiar el volumen. Usa los botones de volumen del sistema.</string>
+    <string name="player_options_done">Listo</string>
+</resources>

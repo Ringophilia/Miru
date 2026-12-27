@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Tải tệp lên</string>
+    <string name="upload_folder_title">Tải thư mục lên</string>
+    <string name="upload_folder_choose">Chọn thư mục</string>
+    <string name="upload_folder_confirm_title">Cho phép tải thư mục này lên?</string>
+    <string name="upload_folder_confirm_detail">Trang web có thể đọc các tệp và tên thư mục bên trong “%1$s”.</string>
+    <string name="upload_folder_allow">Cho phép tải lên</string>
+    <string name="upload_folder_unavailable">Không thể chuẩn bị đầy đủ thư mục này. Hãy chọn thư mục khác. Nếu vẫn không được, hãy đóng thẻ này và thử lại trong thẻ mới.</string>
+    <string name="upload_choose">Chọn tệp</string>
+    <string name="upload_photo">Chụp ảnh</string>
+    <string name="upload_video">Quay video</string>
+    <string name="upload_audio">Ghi âm</string>
+    <string name="upload_preparing">Đang chuẩn bị tệp…</string>
+    <string name="upload_waiting">Đang chờ trình chọn tệp của hệ thống…</string>
+    <string name="upload_unavailable">Không thể mở trình chọn tệp hoặc trình ghi.</string>
+    <string name="upload_permission_denied">Hệ thống chưa cấp quyền ghi âm hoặc quay video.</string>
+    <string name="upload_too_many">Chọn tối đa 512 tệp mỗi lần.</string>
+    <string name="upload_busy">Trước tiên, hãy hoàn tất hoặc hủy việc chọn tệp trong hệ thống.</string>
+    <string name="upload_unreadable">Không đọc được các tệp đã chọn hoặc bộ nhớ đã đầy. Hãy chọn lại.</string>
+</resources>

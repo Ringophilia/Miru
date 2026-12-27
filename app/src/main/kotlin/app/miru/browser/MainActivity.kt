@@ -425,7 +425,8 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             }
         }
     }
-    fun playMedia(item: DetectedMedia) {
+    val automaticPlaybackEnabled by rememberUpdatedState(playerOptions.autoTakeover)
+    fun playMedia(item: DetectedMedia, automatic: Boolean = false) {
         if(mediaBusy) return
         mediaBusy = true
         scope.launch {
@@ -433,8 +434,10 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 val prepared = controller.prepareMedia(item.tabId, item.id)
                 if(prepared == null) { showMessage(mediaFailed); return@launch }
                 val selected = controller.state.value.selectedTab
-                if(selected?.id != item.tabId || selected.url != item.pageUrl || route != Route.BROWSER || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                if(selected?.id != item.tabId || selected.url != item.pageUrl || route != Route.BROWSER ||
+                    !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || automatic && !automaticPlaybackEnabled) {
                     controller.restoreWebMedia(item.tabId)
+                    if (automatic) automaticPages.remove(item.tabId, "${item.pageUrl}|${item.id}")
                     return@launch
                 }
                 controller.exitWebFullScreen()
@@ -442,7 +445,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                     context = context,
                     controller = controller,
                     container = container,
-                    item = item,
+                    item = prepared.media,
                     prepared = prepared,
                     onReturn = { failed ->
                         val key = "${item.pageUrl}|${item.id}"
@@ -470,13 +473,19 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
             mediaHint = true; kotlinx.coroutines.delay(if(fullscreen) 3_000 else 5_000); mediaHint = false
         }
     } }
-    LaunchedEffect(pageMedia, playerOptions.autoTakeover, route, tab?.loading, mediaBusy, editing, tabsVisible, mediaPanel, menuVisible, pendingDownload != null, mediaAddress != null, offlineBusy, offlineSelection != null) {
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    val allowTakeover = automaticPlaybackEnabled && lifecycleState == Lifecycle.State.RESUMED &&
+        route == Route.BROWSER && !mediaBusy && !editing && !tabsVisible && !mediaPanel && !menuVisible &&
+        pendingDownload == null && mediaAddress == null && !offlineBusy && offlineSelection == null
+    LaunchedEffect(pageMedia, tab?.id, tab?.url, allowTakeover) {
         val selected = tab ?: return@LaunchedEffect
-        if(playerOptions.autoTakeover && route == Route.BROWSER && !mediaBusy && !editing && !tabsVisible && !mediaPanel && !menuVisible && pendingDownload == null && mediaAddress == null && !offlineBusy && offlineSelection == null && !selected.loading &&
-            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            pageMedia.firstOrNull { it.canAutoTakeover && automaticPages[selected.id] != "${selected.url}|${it.id}" }?.let { item ->
-                automaticPages[selected.id] = "${selected.url}|${item.id}"; playMedia(item)
-            }
+        if (!allowTakeover) return@LaunchedEffect
+        // A playable video can start while an unrelated subresource is still loading.
+        pageMedia.firstOrNull {
+            it.pageUrl == selected.url && it.canAutoTakeover && automaticPages[selected.id] != "${selected.url}|${it.id}"
+        }?.let { item ->
+            automaticPages[selected.id] = "${selected.url}|${item.id}"
+            playMedia(item, automatic = true)
         }
     }
     val tabIds = remember(snapshot.tabs) { snapshot.tabs.mapTo(mutableSetOf()) { it.id } }
@@ -1055,7 +1064,7 @@ private fun MiruApp(container: AppContainer, incoming: Pair<Long, String>?, inco
                 dismissButton = { TextButton(onClick = { mediaAddress = null; if(newTab) controller.newTab(url) else controller.navigate(url); route = Route.BROWSER; tabsVisible = false }) { Text(stringResource(R.string.media_open_web)) } },
             ) }
             if(mediaPanel) key(tab?.id, tab?.url) {
-                MediaSheet(pageMedia, onDismiss = { mediaPanel = false }, onPlay = ::playMedia,
+                MediaSheet(pageMedia, onDismiss = { mediaPanel = false }, onPlay = { playMedia(it) },
                     resolve = { item -> container.mediaProbe.probe(item)?.let { "${it.label} · ${it.width} × ${it.height}" } }, onDownload = ::downloadMedia, onMessage = ::showMessage)
             }
             if(offlineBusy) AlertDialog(onDismissRequest = ::cancelOfflinePreparation,

@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookmarks_title">Закладки</string>
+    <string name="bookmarks_back">Назад</string>
+    <string name="bookmarks_search">Поиск по закладкам</string>
+    <string name="bookmarks_clear_search">Очистить поиск</string>
+    <string name="bookmarks_empty">Нажмите на звёздочку в меню, чтобы добавить страницу в закладки.</string>
+    <string name="bookmarks_no_results">Закладки не найдены</string>
+    <string name="bookmarks_more">Другие действия: %1$s</string>
+    <string name="bookmarks_open_new_tab">Открыть в новой вкладке</string>
+    <string name="bookmarks_open_private">Открыть в приватной вкладке</string>
+    <string name="bookmarks_edit">Изменить закладку</string>
+    <string name="bookmarks_copy">Копировать ссылку</string>
+    <string name="bookmarks_delete">Удалить</string>
+    <string name="bookmarks_deleted">Закладка удалена</string>
+    <string name="bookmarks_undo">Отменить</string>
+    <string name="bookmarks_name">Название</string>
+    <string name="bookmarks_url">URL</string>
+    <string name="bookmarks_invalid_url">Введите действительный URL с протоколом http или https</string>
+    <string name="bookmarks_cancel">Отмена</string>
+    <string name="bookmarks_save">Сохранить</string>
+    <string name="bookmarks_mobile_folder">Мобильные закладки</string>
+    <string name="bookmarks_folder">Папка</string>
+    <string name="bookmarks_new_folder">Новая папка</string>
+    <string name="bookmarks_rename_folder">Переименовать папку</string>
+    <string name="bookmarks_move_folder">Переместить папку</string>
+    <string name="bookmarks_choose_folder">Выбрать папку</string>
+    <string name="bookmarks_delete_folder">Удалить папку</string>
+    <string name="bookmarks_delete_folder_detail">Закладки и вложенные папки из «%1$s» переместятся в родительскую папку.</string>
+    <string name="bookmarks_empty_folder">Папка пуста</string>
+</resources>

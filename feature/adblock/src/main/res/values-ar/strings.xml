@@ -1,0 +1,61 @@
+<resources>
+    <string name="reload_needed">لم تتأكد جاهزية الحظر عند تحميل الصفحة. أعِد تحميلها لتطبيق الحظر بالكامل.</string>
+    <string name="protection_unconfirmed">أعِد تحميل الصفحة للتأكد من عمل الحظر</string>
+    <string name="reload">إعادة تحميل الصفحة</string>
+    <string name="title">حظر الإعلانات</string>
+    <string name="back">رجوع</string>
+    <string name="global_switch">حظر الإعلانات</string>
+    <string name="enabled">uBlock Origin %1$s · مفعّل</string>
+    <string name="disabled">uBlock Origin %1$s · متوقف</string>
+    <string name="installing">جارٍ تجهيز uBlock Origin…</string>
+    <string name="failed">تعذّر بدء حظر الإعلانات. انقر على «إعادة المحاولة».</string>
+    <string name="retry">إعادة المحاولة</string>
+    <plurals name="blocked_on_page">
+        <item quantity="zero">الطلبات المحظورة في هذه الصفحة: %1$d</item>
+        <item quantity="one">الطلبات المحظورة في هذه الصفحة: %1$d</item>
+        <item quantity="two">الطلبات المحظورة في هذه الصفحة: %1$d</item>
+        <item quantity="few">تم حظر %1$d طلبات في هذه الصفحة</item>
+        <item quantity="many">تم حظر %1$d طلبًا في هذه الصفحة</item>
+        <item quantity="other">تم حظر %1$d طلب في هذه الصفحة</item>
+    </plurals>
+    <string name="site_controls">حظر الإعلانات في هذا الموقع</string>
+    <string name="site_controls_detail">افتح لوحة uBlock Origin واستخدم زر التشغيل لتفعيل الحظر أو إيقافه لهذا الموقع. أعِد تحميل الصفحة لتطبيق التغيير.</string>
+    <string name="close_and_reload">إغلاق اللوحة وإعادة تحميل الصفحة</string>
+    <string name="popup_hint">يتحكم زر التشغيل في الحظر لهذا الموقع. ستتم إعادة تحميل الصفحة عند إغلاق اللوحة.</string>
+    <string name="advanced">الفلاتر والإعدادات المتقدمة</string>
+    <string name="advanced_detail">فتح لوحة تحكّم uBlock Origin</string>
+    <string name="exceptions">استثناءات المواقع</string>
+    <string name="exceptions_detail">عرض المواقع الموثوقة وتعديلها في uBlock Origin</string>
+    <string name="privacy">يستخدم Miru إضافة uBlock Origin الموقّعة رسميًا. تدير الإضافة قوائم الفلاتر وتحدّثها. لا يرفع Miru سجلّ التصفّح أو إحصاءات الحظر.</string>
+    <string name="native_site_toggle">حظر الإعلانات في هذا الموقع</string>
+    <string name="native_site_toggle_detail">يُعاد تحميل الصفحة تلقائيًا بعد التغيير</string>
+    <string name="native_element_picker">حظر عنصر في الصفحة</string>
+    <string name="native_filter_lists">قوائم الفلاتر والقواعد المخصّصة</string>
+    <string name="native_engine_summary">محرّك قواعد أصلي (%1$s) · بلا انتظار عند بدء التشغيل البارد</string>
+    <string name="native_update_lists">تحديث قوائم الفلاتر</string>
+    <plurals name="native_rule_count">
+        <item quantity="zero">عدد القواعد: %1$d</item>
+        <item quantity="one">عدد القواعد: %1$d</item>
+        <item quantity="two">عدد القواعد: %1$d</item>
+        <item quantity="few">%1$d قواعد</item>
+        <item quantity="many">%1$d قاعدة</item>
+        <item quantity="other">%1$d قاعدة</item>
+    </plurals>
+    <string name="native_no_exceptions">ما من استثناءات للمواقع بعد</string>
+    <string name="native_custom_rules">قواعد فلترة مخصّصة</string>
+    <string name="native_custom_rule_hint">مثال: \u2066||ads.example.com^\u2069 أو \u2066example.com##.banner\u2069</string>
+    <string name="native_add_rule">إضافة</string>
+    <string name="native_remove_rule">إزالة</string>
+    <plurals name="native_total_blocked_with_saved">
+        <item quantity="zero">الطلبات المحظورة: %1$d · التوفير نحو %2$s</item>
+        <item quantity="one">الطلبات المحظورة: %1$d · التوفير نحو %2$s</item>
+        <item quantity="two">الطلبات المحظورة: %1$d · التوفير نحو %2$s</item>
+        <item quantity="few">تم حظر %1$d طلبات · التوفير نحو %2$s</item>
+        <item quantity="many">تم حظر %1$d طلبًا · التوفير نحو %2$s</item>
+        <item quantity="other">تم حظر %1$d طلب · التوفير نحو %2$s</item>
+    </plurals>
+    <string name="native_blocked_log_title">النطاقات المحظورة في هذه الصفحة (%1$d)</string>
+    <string name="native_blocked_log_expand">عرض الطلبات المحظورة</string>
+    <string name="native_blocked_log_collapse">طيّ الطلبات المحظورة</string>
+    <string name="native_allow_blocked_host">سماح</string>
+</resources>

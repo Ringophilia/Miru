@@ -20,7 +20,10 @@ internal fun PlayerVideoOutput(controller: PlayerController, state: PlayerSnapsh
         setDecoderSurfaceListener(controller::setVideoSurface)
         controller.setPreviewCaptureView(surfaceView)
         onStatusChanged = { statusCallback.value(it) }
-        onError = { message -> Toast.makeText(context, context.getString(R.string.player_superres_failed, message), Toast.LENGTH_LONG).show() }
+        onError = {
+            val fallback = context.getString(R.string.player_superres_bypass_error)
+            Toast.makeText(context, context.getString(R.string.player_superres_failed, fallback), Toast.LENGTH_LONG).show()
+        }
         onProtection = { action ->
             val text = when(action) {
                 SuperResProtection.None -> null

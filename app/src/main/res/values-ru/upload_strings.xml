@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">Отправить файлы</string>
+    <string name="upload_folder_title">Отправить папку</string>
+    <string name="upload_folder_choose">Выбрать папку</string>
+    <string name="upload_folder_confirm_title">Разрешить отправку этой папки?</string>
+    <string name="upload_folder_confirm_detail">Сайт сможет читать файлы и названия папок внутри «%1$s».</string>
+    <string name="upload_folder_allow">Разрешить отправку</string>
+    <string name="upload_folder_unavailable">Не удалось подготовить папку целиком. Выберите другую папку. Если ошибка повторится, закройте вкладку и попробуйте снова в новой.</string>
+    <string name="upload_choose">Выбрать файлы</string>
+    <string name="upload_photo">Сделать фото</string>
+    <string name="upload_video">Записать видео</string>
+    <string name="upload_audio">Записать звук</string>
+    <string name="upload_preparing">Подготовка файлов…</string>
+    <string name="upload_waiting">Ожидание системного окна выбора…</string>
+    <string name="upload_unavailable">Не удалось открыть окно выбора файлов или приложение для записи.</string>
+    <string name="upload_permission_denied">Система не предоставила разрешение на запись.</string>
+    <string name="upload_too_many">Выберите не более 512 файлов за один раз.</string>
+    <string name="upload_busy">Сначала завершите или отмените выбор файлов в системном окне.</string>
+    <string name="upload_unreadable">Не удалось прочитать файлы или закончилось место в хранилище. Выберите файлы ещё раз.</string>
+</resources>

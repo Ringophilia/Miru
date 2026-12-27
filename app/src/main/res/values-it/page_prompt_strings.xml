@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">Messaggio della pagina</string>
+    <string name="page_prompt_unknown_origin">Origine non disponibile</string>
+    <string name="page_prompt_embedded">Pagina corrente: %1$s</string>
+    <string name="page_prompt_confirm">OK</string>
+    <string name="page_prompt_cancel">Annulla</string>
+    <string name="page_prompt_input">La tua risposta</string>
+    <string name="page_prompt_stop_dialogs">Impedisci alla pagina di mostrare altre finestre di dialogo</string>
+    <string name="page_prompt_leave_title">Uscire da questa pagina?</string>
+    <string name="page_prompt_leave_detail">Le modifiche non salvate potrebbero andare perse.</string>
+    <string name="page_prompt_leave">Esci</string>
+    <string name="page_prompt_stay">Resta sulla pagina</string>
+    <string name="page_prompt_repost_title">Inviare di nuovo questo modulo?</string>
+    <string name="page_prompt_repost_detail">I dati inviati in precedenza verranno inviati di nuovo.</string>
+    <string name="page_prompt_resubmit">Invia di nuovo</string>
+    <string name="page_prompt_auth_title">Autenticazione al sito web</string>
+    <string name="page_prompt_proxy_title">Autenticazione proxy</string>
+    <string name="page_prompt_username">Nome utente</string>
+    <string name="page_prompt_password">Password</string>
+    <string name="page_prompt_auth_failed">Autenticazione non riuscita. Verifica il nome utente e la password.</string>
+    <string name="page_prompt_auth_unencrypted">Questa connessione non è criptata.</string>
+    <string name="page_prompt_auth_cross_origin">La richiesta di autenticazione proviene da una risorsa incorporata.</string>
+</resources>

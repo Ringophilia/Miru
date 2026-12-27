@@ -1,0 +1,26 @@
+<resources>
+    <string name="tabs_new">Новая вкладка</string>
+    <string name="tabs_regular">Вкладки</string>
+    <string name="tabs_incognito">Приватные</string>
+    <string name="tabs_menu">Меню вкладок</string>
+    <string name="tabs_close_all">Закрыть все вкладки</string>
+    <string name="tabs_dismiss">Вернуться к просмотру</string>
+    <string name="tabs_empty">Вкладок пока нет</string>
+    <string name="tabs_empty_incognito">Приватных вкладок пока нет</string>
+    <string name="tabs_close_named">Закрыть «%1$s»</string>
+    <string name="tabs_private_preview">Предпросмотр приватной вкладки скрыт</string>
+    <string name="tabs_miru">Miru</string>
+    <string name="tabs_select_multiple">Выбрать вкладки</string>
+    <plurals name="tabs_selected_count">
+        <item quantity="one">Выбрана %1$d вкладка</item>
+        <item quantity="few">Выбрано %1$d вкладки</item>
+        <item quantity="many">Выбрано %1$d вкладок</item>
+        <item quantity="other">Выбрано %1$d вкладок</item>
+    </plurals>
+    <string name="tabs_select_all">Выбрать все</string>
+    <string name="tabs_deselect_all">Снять выделение</string>
+    <string name="tabs_close_selected">Закрыть выбранные вкладки</string>
+    <string name="tabs_exit_selection">Выйти из режима выбора</string>
+    <string name="tabs_move_earlier">Переместить ближе к началу</string>
+    <string name="tabs_move_later">Переместить ближе к концу</string>
+</resources>

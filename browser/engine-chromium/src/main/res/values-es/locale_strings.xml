@@ -1,0 +1,12 @@
+<resources>
+    <string name="picker_hint">Toca el elemento que quieras bloquear</string>
+    <string name="picker_cancel">Cancelar</string>
+    <string name="picker_block">Bloquear</string>
+    <string name="filter_core">EasyList (anuncios generales)</string>
+    <string name="filter_privacy">EasyPrivacy (privacidad y rastreadores)</string>
+    <string name="filter_hosts">Lista de anuncios y rastreadores de Peter Lowe</string>
+    <string name="filter_mobile">AdGuard (anuncios móviles)</string>
+    <string name="filter_trackers">HaGeZi Multi Light (rastreadores y SDK)</string>
+    <string name="filter_annoyances">AdGuard (cookies y ventanas emergentes)</string>
+    <string name="filter_cn">EasyList China (sitios en chino)</string>
+</resources>

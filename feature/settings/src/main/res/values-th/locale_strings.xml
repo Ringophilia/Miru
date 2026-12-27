@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_language">ภาษาของแอป</string>
+    <string name="app_language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="app_language_unavailable">อุปกรณ์นี้ไม่รองรับการตั้งค่าภาษา</string>
+</resources>

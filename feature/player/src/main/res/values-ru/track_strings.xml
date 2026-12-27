@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Субтитры и звук</string>
+    <string name="player_audio_tracks">Аудиодорожки</string>
+    <string name="player_no_audio_tracks">Нет доступных для выбора аудиодорожек</string>
+    <string name="player_track_number">Дорожка %1$d</string>
+    <string name="player_subtitles">Субтитры</string>
+    <string name="player_subtitle_off">Субтитры отключены</string>
+    <string name="player_local_subtitle">Локальные субтитры</string>
+    <string name="player_subtitle_import">Загрузить субтитры с устройства</string>
+    <string name="player_subtitle_loading">Чтение субтитров…</string>
+    <string name="player_subtitle_loaded">Загружено: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT и ASS без форматирования · До 2 МБ</string>
+    <string name="player_subtitle_import_error">Не удалось прочитать субтитры. Выберите корректный файл SRT, VTT или ASS.</string>
+    <string name="player_subtitle_size">Размер субтитров</string>
+    <string name="player_subtitle_size_value">Размер субтитров: %1$d sp</string>
+    <string name="player_subtitle_margin">Нижний отступ субтитров</string>
+    <string name="player_subtitle_background">Непрозрачность фона субтитров</string>
+    <string name="player_source_resolution">Источник %1$s · %2$d×%3$d</string>
+</resources>

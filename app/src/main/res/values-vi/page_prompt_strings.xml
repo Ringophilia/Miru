@@ -1,0 +1,23 @@
+<resources>
+    <string name="page_prompt_title">Thông báo từ trang</string>
+    <string name="page_prompt_unknown_origin">Không rõ nguồn</string>
+    <string name="page_prompt_embedded">Trang hiện tại: %1$s</string>
+    <string name="page_prompt_confirm">OK</string>
+    <string name="page_prompt_cancel">Hủy</string>
+    <string name="page_prompt_input">Câu trả lời của bạn</string>
+    <string name="page_prompt_stop_dialogs">Không cho trang này hiển thị thêm hộp thoại</string>
+    <string name="page_prompt_leave_title">Rời khỏi trang này?</string>
+    <string name="page_prompt_leave_detail">Các thay đổi chưa lưu có thể bị mất.</string>
+    <string name="page_prompt_leave">Rời khỏi</string>
+    <string name="page_prompt_stay">Ở lại trang</string>
+    <string name="page_prompt_repost_title">Gửi lại biểu mẫu này?</string>
+    <string name="page_prompt_repost_detail">Thao tác này sẽ gửi lại dữ liệu bạn đã gửi trước đó.</string>
+    <string name="page_prompt_resubmit">Gửi lại</string>
+    <string name="page_prompt_auth_title">Xác thực trang web</string>
+    <string name="page_prompt_proxy_title">Xác thực proxy</string>
+    <string name="page_prompt_username">Tên người dùng</string>
+    <string name="page_prompt_password">Mật khẩu</string>
+    <string name="page_prompt_auth_failed">Xác thực không thành công. Hãy kiểm tra tên người dùng và mật khẩu.</string>
+    <string name="page_prompt_auth_unencrypted">Kết nối này không được mã hóa.</string>
+    <string name="page_prompt_auth_cross_origin">Yêu cầu xác thực đến từ một tài nguyên được nhúng.</string>
+</resources>

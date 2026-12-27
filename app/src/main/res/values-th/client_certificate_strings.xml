@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">ยกเลิกการตรวจสอบสิทธิ์แล้ว เนื่องจากไม่ได้เลือกใบรับรองหรือไม่มีใบรับรองที่ตรงกัน</string>
+    <string name="client_certificate_unavailable">ใช้ตัวเลือกใบรับรองของระบบไม่ได้ จึงยกเลิกการตรวจสอบสิทธิ์</string>
+    <string name="client_certificate_title">คำขอใบรับรองไคลเอ็นต์</string>
+    <string name="client_certificate_detail">เว็บไซต์นี้ใช้ใบรับรองไคลเอ็นต์เพื่อยืนยันตัวตนของคุณ เลือกใบรับรองใน Android หรือยกเลิกคำขอตรวจสอบสิทธิ์นี้</string>
+    <string name="client_certificate_private">Android จัดการการเลือกใบรับรองและการให้สิทธิ์ Miru จะไม่จดจำนามแฝงที่เลือก แต่เว็บไซต์ยังคงได้รับข้อมูลระบุตัวตนจากใบรับรองที่คุณเลือก</string>
+    <string name="client_certificate_waiting">เลือกใบรับรองให้เสร็จในหน้าต่างระบบที่เปิดอยู่</string>
+    <string name="client_certificate_choose">เลือกใบรับรองระบบ</string>
+    <string name="client_certificate_page">หน้าปัจจุบัน: %1$s</string>
+</resources>

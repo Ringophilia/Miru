@@ -46,6 +46,21 @@ def write_synthetic_apk(path: pathlib.Path, *, overrides: dict[str, tuple[bytes,
 
 
 class VerifyReleaseApkTest(unittest.TestCase):
+    def test_locale_pruning_respects_the_app_language_picker(self):
+        config = pathlib.Path(__file__).resolve().parents[1] / "app/src/main/res/xml/locales_config.xml"
+        languages = [n.attrib["{http://schemas.android.com/apk/res/android}name"] for n in MOD.ET.parse(config).iter("locale")]
+        qualifiers = ["in" if tag == "id" else "b+" + tag.replace("-", "+") if "-" in tag else tag
+                      for tag in languages if tag != "en"]
+        data = "\n".join(qualifiers + ["car", "anydpi-v26", "zh-rTW-v29", "en-rGB"])
+        self.assertEqual(sorted(qualifiers + ["zh-rTW-v29", "en-rGB"]), MOD.inspect_locale_configs(data))
+        for undeclared in ("zz-rZZ-v31", "b+zzz+Latn", "mcc123-zz-land"):
+            with self.assertRaisesRegex(AssertionError, "Undeclared"):
+                MOD.inspect_locale_configs(data + "\n" + undeclared)
+        with self.assertRaisesRegex(AssertionError, "Missing"):
+            MOD.inspect_locale_configs("en\nzh")
+        with self.assertRaisesRegex(AssertionError, "Missing packaged locale: zh-Hant"):
+            MOD.inspect_locale_configs(data.replace("b+zh+Hant", "zh"))
+
     def test_valid_synthetic_zip_structure_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             apk = pathlib.Path(tmp) / "valid.apk"

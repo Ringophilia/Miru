@@ -1,0 +1,26 @@
+<resources>
+    <string name="toolbar_page_progress">페이지 로드 진행률</string>
+    <string name="toolbar_media">이 페이지의 동영상</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">동영상 %d개</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">광고 차단을 완전히 적용하려면 페이지를 새로고침하세요</string>
+    <string name="toolbar_search_hint">검색어 또는 주소 입력</string>
+    <string name="toolbar_copy_link">링크 복사</string>
+    <string name="toolbar_paste_and_go">붙여넣고 이동</string>
+    <string name="toolbar_share_link">링크 공유</string>
+    <string name="toolbar_link_copied">링크를 복사했습니다</string>
+    <string name="toolbar_cancel_edit">수정 취소</string>
+    <string name="toolbar_clear_input">입력 내용 지우기</string>
+    <string name="toolbar_site_info">사이트 정보</string>
+    <string name="toolbar_adblock">광고 차단</string>
+    <string name="toolbar_adblock_unavailable">광고 차단이 아직 켜지지 않았습니다</string>
+    <string name="toolbar_menu">메뉴 열기</string>
+    <string name="toolbar_tabs">탭 전환</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="other">탭 %d개</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">%d개 차단됨</item>
+    </plurals>
+</resources>

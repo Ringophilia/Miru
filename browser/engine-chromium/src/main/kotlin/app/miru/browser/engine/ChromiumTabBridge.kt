@@ -8,7 +8,10 @@ import app.miru.chromium.engine.MiruChromiumTab
 import app.miru.data.BrowsingLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.withContext
 import org.chromium.ui.base.WindowAndroid
 import org.json.JSONObject
@@ -270,6 +273,16 @@ internal class ChromiumTabBridge(
     }
 
     fun installRuntimeListeners() {
+        host.applicationScope.launch(Dispatchers.Main.immediate) {
+            combine(host.adblockManager.state, prompts.popupSite) { _, site ->
+                site?.tabId?.let { id -> id to protectsClicks(id) }
+            }.distinctUntilChanged().collect { selection ->
+                if (selection != null) {
+                    val (id, enabled) = selection
+                    host.tabsById[id]?.nativeTab?.evaluateIsolatedJs("globalThis.__miruGuard?.($enabled)", false, null)
+                }
+            }
+        }
         MiruChromiumRuntime.setPermissionListener(
             object : MiruChromiumRuntime.PermissionListener {
                 override fun querySitePermission(origin: String, offTheRecord: Boolean, kind: Int, tabPtr: Long): Int =
@@ -367,6 +380,14 @@ internal class ChromiumTabBridge(
         }
     }
 
+    private fun protectsClicks(tabId: String): Boolean {
+        val page = host.tabsById[tabId]?.url ?: return false
+        val site = prompts.popupSite.value
+        if (site?.tabId == tabId && site.origin == siteOrigin(page) && site.allowed) return false
+        val domain = page.toHttpUrlOrNull()?.host ?: return false
+        return host.adblockManager.isEnabled && !host.adblockManager.isSiteAllowed(domain)
+    }
+
     fun createNativeTab(
         tabId: String,
         isPrivate: Boolean,
@@ -411,8 +432,10 @@ internal class ChromiumTabBridge(
             ) = handleMediaDetected(tabId, url, kind, mimeType, contentLength, headersJson)
 
             override fun onFrameDomReady(isMainFrame: Boolean, frameUrl: String) {
+                val record = host.tabsById[tabId] ?: return
+                val guard = record.clickGuard.script(record.url, protectsClicks(tabId))
                 tabRef.evaluateIsolatedJs(
-                    ChromiumPageScripts.pageAgentScript(host.webHoldEnabled, host.webHoldSpeed),
+                    ChromiumPageScripts.pageAgentScript(host.webHoldEnabled, host.webHoldSpeed) + "\n;" + guard,
                     !isMainFrame,
                     null,
                 )
@@ -504,7 +527,17 @@ internal class ChromiumTabBridge(
                 targetUrl: String,
                 userGesture: Boolean,
                 openerSuppressed: Boolean,
-            ): Boolean = prompts.shouldAllowPopupWindow(tabId, targetUrl, userGesture, openerSuppressed)
+            ): Boolean {
+                val record = host.tabsById[tabId] ?: return false
+                val direct = userGesture && record.clickGuard.consumeLink(targetUrl)
+                val button = userGesture && record.clickGuard.consumeButton()
+                val borrowed = userGesture && !direct && !button && protectsClicks(tabId) &&
+                    record.clickGuard.guardsTarget(targetUrl)
+                if (borrowed) siteOrigin(targetUrl)?.let { host.recordTabAdBlocked(tabId, it) }
+                return prompts.shouldAllowPopupWindow(
+                    tabId, targetUrl, userGesture && !borrowed, openerSuppressed && !direct,
+                )
+            }
 
             override fun onAdoptPopupTab(adoptId: Long, targetUrl: String) =
                 adoptPopupTab(tabId, isPrivate, adoptId, targetUrl)
@@ -646,7 +679,6 @@ internal class ChromiumTabBridge(
         }
         if (navigated && record.url.startsWith("http")) {
             host.resetTabBlockedCount(record.id)
-            host.mediaManager.onNavigation(record.id)
         }
         if (!record.isPrivate && !isLoading && record.url.startsWith("http")) {
             if (recordHistoryVisit(record)) host.saveSession()
@@ -656,11 +688,18 @@ internal class ChromiumTabBridge(
 
     private fun handleMainFrameCommitted(tabId: String, url: String, isSameDocument: Boolean) {
         val record = host.tabsById[tabId] ?: return
+        if (isSameDocument) record.clickGuard.reset() else record.clickGuard.onNavigation()
         if (url.isNotBlank()) record.url = url
         if (!isSameDocument) {
+            host.mediaManager.onNavigation(tabId)
             record.resetIcon()
             record.documentGeneration++
             record.locationGeneration++
+        } else {
+            // pushState/replaceState do not fire DOMContentLoaded. Ask every installed
+            // frame for its current playback state under the newly committed page URL.
+            host.mediaManager.onSameDocumentNavigation(tabId, record.url)
+            record.nativeTab?.evaluateIsolatedJs("globalThis.__miruReportMedia?.('');", true, null)
         }
         prompts.onMainFrameDocumentCommitted(tabId, isSameDocument)
         host.publishState()
@@ -693,6 +732,18 @@ internal class ChromiumTabBridge(
         val record = host.tabsById[tabId] ?: return
         val obj = runCatching { JSONObject(eventJson) }.getOrNull() ?: return
         when (obj.optString("kind")) {
+            "clicked_link", "clicked_get_form" -> if (host.selectedTabId == tabId) {
+                record.clickGuard.rememberLink(obj.optString("url"), obj.optString("kind") == "clicked_get_form")
+            }
+            "clicked_button" -> if (host.selectedTabId == tabId) record.clickGuard.rememberButton()
+            "clicked_content" -> record.clickGuard.reset()
+            "blocked_redirect" -> {
+                val url = obj.optString("url")
+                val origin = siteOrigin(url) ?: return
+                if (host.selectedTabId != tabId || !protectsClicks(tabId)) return
+                host.recordTabAdBlocked(tabId, origin)
+                prompts.shouldAllowPopupWindow(tabId, url, userGesture = false, openerSuppressed = false)
+            }
             "dom_media" -> host.mediaManager.onDomMediaEvent(record.id, record.url, record.title, record.isPrivate, obj)
             "picker_confirm" -> {
                 host.adblockManager.setPickerActive(false)

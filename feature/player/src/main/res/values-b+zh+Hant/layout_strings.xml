@@ -1,0 +1,12 @@
+<resources>
+    <string name="player_enter_fullscreen">進入全屏</string>
+    <string name="player_exit_fullscreen">離開全屏</string>
+    <string name="player_playback_options">播放選項</string>
+    <string name="player_source_site">來源：%1$s</string>
+    <string name="player_speed_value">倍速 %1$sx</string>
+    <string name="player_brightness_control">畫面亮度</string>
+    <string name="player_volume_control">媒體音量</string>
+    <string name="player_level_value">%1$s %2$d%%</string>
+    <string name="player_volume_unavailable">無法調整音量，請使用系統音量鍵。</string>
+    <string name="player_options_done">完成</string>
+</resources>

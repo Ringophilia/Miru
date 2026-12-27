@@ -1,0 +1,10 @@
+<resources>
+    <string name="client_certificate_none">証明書が選択されていないか、該当する証明書がないため、認証をキャンセルしました。</string>
+    <string name="client_certificate_unavailable">システムの証明書選択画面を開けないため、認証をキャンセルしました。</string>
+    <string name="client_certificate_title">クライアント証明書のリクエスト</string>
+    <string name="client_certificate_detail">このサイトではクライアント証明書で本人確認を行います。Android の証明書選択画面に進むか、認証をキャンセルしてください。</string>
+    <string name="client_certificate_private">証明書の選択と承認は Android が管理します。Miru は選択した証明書のエイリアスを保存しませんが、証明書の識別情報はサイトに送信されます。</string>
+    <string name="client_certificate_waiting">すでに開いているシステムの画面で証明書の選択を完了してください</string>
+    <string name="client_certificate_choose">システムの証明書を選択</string>
+    <string name="client_certificate_page">現在のページ：%1$s</string>
+</resources>

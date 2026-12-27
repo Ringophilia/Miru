@@ -1,0 +1,33 @@
+<resources>
+    <string name="site_permission_protected_media">Riproduci contenuti protetti</string>
+    <string name="site_protected_media_detail">Consenti al sito di riprodurre contenuti protetti da DRM e, se necessario, di contattare un servizio di licenze. La scelta verrà salvata e potrai modificarla nelle autorizzazioni del sito. La riproduzione dipende dal supporto del dispositivo e dalla licenza del sito.</string>
+    <string name="site_protected_media_private">La scelta vale solo per questa sessione privata. Il sito e il servizio di licenze potrebbero comunque identificare il dispositivo di riproduzione. La riproduzione dipende dal supporto del dispositivo e dalla licenza del sito.</string>
+    <string name="site_autoplay_title">Riproduzione automatica</string>
+    <string name="site_autoplay_allow_all">Consenti tutto</string>
+    <string name="site_autoplay_block_audible">Blocca audio</string>
+    <string name="site_autoplay_block_all">Blocca tutto</string>
+    <string name="site_autoplay_detail">Controlla quali contenuti possono avviarsi prima che tocchi Riproduci. Le modifiche ricaricano il sito.</string>
+    <string name="site_permission_notifications">Notifiche</string>
+    <string name="site_notification_remember">La scelta per questo sito verrà salvata. Puoi modificarla nelle autorizzazioni del sito. Anche Android deve consentire le notifiche.</string>
+    <string name="site_notification_private_notice">La scelta vale solo per questa sessione privata. Le notifiche di sistema nascondono il sito e il messaggio e vengono rimosse alla chiusura di tutte le schede private.</string>
+    <string name="site_permission_title">Autorizzazioni del sito</string>
+    <string name="site_permission_request">Concedere queste autorizzazioni al sito?</string>
+    <string name="site_permission_camera">Fotocamera</string>
+    <string name="site_permission_microphone">Microfono</string>
+    <string name="site_permission_location">Posizione</string>
+    <string name="site_permission_allow">Consenti</string>
+    <string name="site_permission_block">Blocca</string>
+    <string name="site_permission_ask">Chiedi ogni volta</string>
+    <string name="site_permission_remember">Ricorda la scelta per questo sito</string>
+    <string name="site_permission_private_remember">Ricorda per questa sessione privata</string>
+    <string name="site_permission_embedded">Incorporato in %1$s</string>
+    <string name="site_permission_private">Le autorizzazioni private vengono conservate solo per questa sessione privata.</string>
+    <string name="site_permission_system_missing">Non consentito da Android</string>
+    <string name="site_permission_settings">Apri le impostazioni delle autorizzazioni di sistema</string>
+    <string name="site_permission_reset">Reimposta le autorizzazioni del sito</string>
+    <string name="site_permission_reload_notice">Le modifiche alle autorizzazioni ricaricano le pagine aperte di questo sito.</string>
+    <string name="site_permission_failed">Impossibile aggiornare le autorizzazioni. Riprova.</string>
+    <string name="site_permission_settings_title">Autorizzazione di sistema necessaria</string>
+    <string name="site_permission_settings_detail">Android non ha concesso le autorizzazioni necessarie. Puoi modificarle nelle impostazioni di sistema di Miru, poi tornare alla pagina e riprovare.</string>
+    <string name="site_permission_change">Modifica autorizzazione: %1$s</string>
+</resources>

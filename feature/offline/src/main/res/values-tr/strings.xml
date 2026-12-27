@@ -1,0 +1,17 @@
+<resources>
+    <string name="offline_title">Çevrimdışı videolar</string>
+    <string name="offline_video">Çevrimdışı video</string>
+    <plurals name="offline_downloading">
+        <item quantity="one">%1$d video indiriliyor</item>
+        <item quantity="other">%1$d video indiriliyor</item>
+    </plurals>
+    <string name="offline_waiting_network">Ağ bekleniyor</string>
+    <string name="offline_complete">Çevrimdışı video hazır</string>
+    <string name="offline_paused">Duraklatıldı</string>
+    <string name="offline_failed">İndirme başarısız. Görüntülemek için dokunun</string>
+    <string name="offline_auth_required">Kaynak sayfaya dönün ve yeniden oturum açın</string>
+    <string name="offline_pause_all">Tümünü duraklat</string>
+    <string name="offline_cancel_all">Tümünü iptal et</string>
+    <string name="offline_resume">Devam et</string>
+    <string name="offline_cancel">İptal</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="upload_title">رفع ملفات</string>
+    <string name="upload_folder_title">رفع مجلد</string>
+    <string name="upload_folder_choose">اختيار مجلد</string>
+    <string name="upload_folder_confirm_title">هل تريد السماح برفع هذا المجلد؟</string>
+    <string name="upload_folder_confirm_detail">سيتمكن الموقع من قراءة الملفات وأسماء المجلدات داخل «\u2068%1$s\u2069».</string>
+    <string name="upload_folder_allow">السماح بالرفع</string>
+    <string name="upload_folder_unavailable">تعذّر تجهيز المجلد بالكامل. اختَر مجلدًا آخر. إذا استمرت المشكلة، أغلِق علامة التبويب هذه وحاوِل مرة أخرى في علامة تبويب جديدة.</string>
+    <string name="upload_choose">اختيار ملفات</string>
+    <string name="upload_photo">التقاط صورة</string>
+    <string name="upload_video">تسجيل فيديو</string>
+    <string name="upload_audio">تسجيل صوت</string>
+    <string name="upload_preparing">جارٍ تجهيز الملفات…</string>
+    <string name="upload_waiting">بانتظار أداة الاختيار في النظام…</string>
+    <string name="upload_unavailable">تعذّر فتح أداة اختيار الملفات أو التسجيل.</string>
+    <string name="upload_permission_denied">لم يمنح النظام إذن التسجيل.</string>
+    <string name="upload_too_many">يمكنك اختيار 512 ملفًا كحد أقصى في المرة الواحدة.</string>
+    <string name="upload_busy">أكمِل اختيار الملفات في نافذة النظام أو ألغِه أولًا.</string>
+    <string name="upload_unreadable">تعذّرت قراءة الملفات المحددة أو امتلأت مساحة التخزين. أعِد اختيار الملفات.</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <plurals name="menu_download_active">
+        <item quantity="other">%1$d unduhan aktif</item>
+    </plurals>
+    <string name="menu_forward">Maju</string>
+    <string name="menu_bookmark">Bookmark halaman</string>
+    <string name="menu_download_page">Unduh halaman</string>
+    <string name="menu_page_info">Informasi halaman</string>
+    <string name="menu_reload">Muat ulang</string>
+    <string name="menu_stop">Hentikan pemuatan</string>
+    <string name="menu_new_tab">Tab baru</string>
+    <string name="menu_new_incognito">Tab pribadi baru</string>
+    <string name="menu_history">Histori</string>
+    <string name="menu_downloads">Unduhan</string>
+    <string name="menu_bookmarks">Bookmark</string>
+    <string name="menu_share">Bagikan…</string>
+    <string name="menu_find">Cari di halaman</string>
+    <string name="menu_add_to_home">Tambahkan ke layar utama</string>
+    <string name="menu_desktop_site">Situs desktop</string>
+    <string name="menu_adblock">Pemblokiran iklan</string>
+    <string name="menu_settings">Setelan</string>
+    <string name="menu_quit">Keluar</string>
+    <string name="menu_bookmark_remove">Hapus bookmark</string>
+    <string name="menu_adblock_page_and_total">%1$s · Total %2$s</string>
+    <string name="menu_adblock_total">Total %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="toolbar_page_progress">Progres pemuatan halaman</string>
+    <string name="toolbar_media">Video di halaman ini</string>
+    <plurals name="toolbar_media_count">
+        <item quantity="other">%d video</item>
+    </plurals>
+    <string name="toolbar_adblock_reload">Muat ulang halaman ini agar iklan diblokir sepenuhnya</string>
+    <string name="toolbar_search_hint">Telusuri atau masukkan alamat</string>
+    <string name="toolbar_copy_link">Salin tautan</string>
+    <string name="toolbar_paste_and_go">Tempel dan buka</string>
+    <string name="toolbar_share_link">Bagikan tautan</string>
+    <string name="toolbar_link_copied">Tautan disalin</string>
+    <string name="toolbar_cancel_edit">Batal mengedit</string>
+    <string name="toolbar_clear_input">Hapus teks</string>
+    <string name="toolbar_site_info">Informasi situs</string>
+    <string name="toolbar_adblock">Pemblokiran iklan</string>
+    <string name="toolbar_adblock_unavailable">Pemblokiran iklan belum aktif</string>
+    <string name="toolbar_menu">Buka menu</string>
+    <string name="toolbar_tabs">Beralih tab</string>
+    <plurals name="toolbar_tab_count">
+        <item quantity="other">%d tab</item>
+    </plurals>
+    <plurals name="toolbar_adblock_count">
+        <item quantity="other">%d item diblokir</item>
+    </plurals>
+</resources>

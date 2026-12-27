@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_title">Video di halaman ini</string>
+    <string name="media_empty">Belum ada media yang dapat diputar</string>
+    <string name="media_number">Video %1$d</string>
+    <string name="media_play">Putar dengan Miru</string>
+    <string name="media_download">Unduh video ini</string>
+    <string name="media_copy_link">Salin tautan</string>
+    <string name="media_link_copied">Tautan disalin</string>
+    <string name="media_web_only">Putar media ini di halaman web</string>
+    <plurals name="media_short">
+        <item quantity="other">%1$d video pendek lainnya</item>
+    </plurals>
+    <string name="media_hide_short">Sembunyikan video pendek</string>
+    <string name="media_probe_loading">Memeriksa kualitas video…</string>
+    <string name="media_probe_unknown">Kualitas tidak diketahui</string>
+</resources>

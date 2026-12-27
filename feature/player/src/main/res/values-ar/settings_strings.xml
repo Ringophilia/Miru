@@ -1,0 +1,42 @@
+<resources>
+    <string name="player_confirm_clear">محو الآن</string>
+    <string name="player_settings">المشغّل</string>
+    <string name="player_cache_group">ذاكرة التخزين المؤقت واستئناف التشغيل</string>
+    <string name="player_cache_limit">الحد الأقصى لذاكرة التشغيل المؤقتة</string>
+    <string name="player_prebuffer">مدة التخزين المسبق</string>
+    <string name="player_megabytes">%1$d ميغابايت</string>
+    <plurals name="player_seconds">
+        <item quantity="zero">%1$d ث</item>
+        <item quantity="one">%1$d ث</item>
+        <item quantity="two">%1$d ث</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
+    <string name="player_buffer_detail">تُطبّق إعدادات التخزين المؤقت عند فتح الفيديو التالي. عند تفعيل ميزة توفير البيانات في النظام، تقتصر مدة التخزين المسبق على 30 ثانية في الشبكات المحدودة.</string>
+    <string name="player_cache_used">المساحة المستخدَمة من ذاكرة التشغيل المؤقتة</string>
+    <string name="player_clear_progress">تقدّم التشغيل</string>
+    <string name="player_private_cache_detail">لا يستخدم التشغيل الخاص ذاكرة التخزين المؤقت على القرص ولا يقرأ تقدّم التشغيل أو يحفظه.</string>
+    <string name="player_gestures">إيماءات التشغيل</string>
+    <string name="player_double_tap">مدة التخطّي بالنقر المزدوج</string>
+    <string name="player_hold">سرعة التشغيل عند الضغط المطوّل</string>
+    <string name="player_drag_range">نطاق التقديم والترجيع بالسحب بعرض الشاشة</string>
+    <string name="player_center_double_tap">النقر مرّتين في الوسط للتشغيل أو الإيقاف المؤقت</string>
+    <string name="player_brightness_gesture">السحب على الجانب الأيسر لضبط السطوع</string>
+    <string name="player_volume_gesture">السحب على الجانب الأيمن لضبط الصوت</string>
+    <string name="player_haptics">الاهتزاز عند استخدام الإيماءات</string>
+    <string name="player_behavior">سلوك التشغيل</string>
+    <string name="player_default_speed">سرعة التشغيل الافتراضية</string>
+    <string name="player_remember_progress">تذكّر موضع التشغيل</string>
+    <string name="player_default_aspect">نسبة العرض إلى الارتفاع الافتراضية</string>
+    <string name="player_default_decoder">وحدة فك الترميز الافتراضية</string>
+    <string name="player_auto_pip">التبديل تلقائيًا إلى وضع صورة داخل صورة</string>
+    <string name="player_clear">محو</string>
+    <string name="player_cancel">إلغاء</string>
+    <string name="player_clear_cache_title">هل تريد محو ذاكرة التشغيل المؤقتة؟</string>
+    <string name="player_clear_cache_detail">تُحذف وسائط البث المؤقتة فقط وتبقى التنزيلات. قد تُخزّن الوسائط مؤقتًا من جديد أثناء التشغيل.</string>
+    <string name="player_clear_progress_title">هل تريد محو تقدّم التشغيل لكل الفيديوهات؟</string>
+    <string name="player_clear_progress_detail">سيبدأ تشغيل الفيديوهات من البداية. سيستمر حفظ تقدّم الفيديوهات قيد التشغيل.</string>
+    <string name="player_data_cleared">تم المحو</string>
+    <string name="player_settings_failed">تعذّر إكمال العملية. حاوِل مرة أخرى لاحقًا.</string>
+</resources>

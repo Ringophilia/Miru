@@ -1,0 +1,19 @@
+<resources>
+    <string name="player_tracks">Altyazılar ve ses</string>
+    <string name="player_audio_tracks">Ses parçaları</string>
+    <string name="player_no_audio_tracks">Seçilebilir ses parçası yok</string>
+    <string name="player_track_number">Parça %1$d</string>
+    <string name="player_subtitles">Altyazılar</string>
+    <string name="player_subtitle_off">Altyazılar kapalı</string>
+    <string name="player_local_subtitle">Yerel altyazılar</string>
+    <string name="player_subtitle_import">Yerel altyazı yükle</string>
+    <string name="player_subtitle_loading">Altyazılar okunuyor…</string>
+    <string name="player_subtitle_loaded">Yüklendi: %1$s</string>
+    <string name="player_subtitle_formats">SRT, VTT ve düz metin ASS · En fazla 2 MB</string>
+    <string name="player_subtitle_import_error">Altyazılar okunamadı. Geçerli bir SRT, VTT veya ASS dosyası seçin.</string>
+    <string name="player_subtitle_size">Altyazı boyutu</string>
+    <string name="player_subtitle_size_value">Altyazı boyutu %1$d sp</string>
+    <string name="player_subtitle_margin">Altyazı alt kenar boşluğu</string>
+    <string name="player_subtitle_background">Altyazı arka planı opaklığı</string>
+    <string name="player_source_resolution">Kaynak %1$s · %2$d×%3$d</string>
+</resources>

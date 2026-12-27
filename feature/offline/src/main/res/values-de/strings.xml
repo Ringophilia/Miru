@@ -1,0 +1,17 @@
+<resources>
+    <string name="offline_title">Offlinevideos</string>
+    <string name="offline_video">Offlinevideo</string>
+    <plurals name="offline_downloading">
+        <item quantity="one">%1$d Video wird heruntergeladen</item>
+        <item quantity="other">%1$d Videos werden heruntergeladen</item>
+    </plurals>
+    <string name="offline_waiting_network">Warten auf Netzwerk</string>
+    <string name="offline_complete">Offlinevideo ist bereit</string>
+    <string name="offline_paused">Pausiert</string>
+    <string name="offline_failed">Download fehlgeschlagen. Für Details tippen</string>
+    <string name="offline_auth_required">Kehre zur ursprünglichen Seite zurück und melde dich erneut an</string>
+    <string name="offline_pause_all">Alle pausieren</string>
+    <string name="offline_cancel_all">Alle abbrechen</string>
+    <string name="offline_resume">Fortsetzen</string>
+    <string name="offline_cancel">Abbrechen</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_title">歷史記錄</string>
+    <string name="history_back">返回</string>
+    <string name="history_search">搜尋歷史記錄</string>
+    <string name="history_clear_search">清空搜尋</string>
+    <string name="history_empty">瀏覽過的網頁會顯示在這裡。無痕分頁不會留下記錄。</string>
+    <string name="history_no_results">沒有找到匹配的記錄</string>
+    <string name="history_today">今天</string>
+    <string name="history_yesterday">昨天</string>
+    <string name="history_clear">清除歷史記錄…</string>
+    <string name="history_clear_title">清除歷史記錄</string>
+    <string name="history_range_hour">過去 1 小時</string>
+    <string name="history_range_today">今天</string>
+    <string name="history_range_all">全部時間</string>
+    <string name="history_clear_confirm">清除</string>
+    <string name="history_cancel">取消</string>
+    <string name="history_deleted">已刪除 1 條記錄</string>
+    <string name="history_cleared">已清除歷史記錄</string>
+    <string name="history_undo">撤銷</string>
+    <string name="history_more">更多操作：%1$s</string>
+    <string name="history_open_new_tab">在新分頁中開啟</string>
+    <string name="history_open_private">在無痕分頁中開啟</string>
+    <string name="history_copy">複製連結</string>
+    <string name="history_delete">刪除</string>
+</resources>
