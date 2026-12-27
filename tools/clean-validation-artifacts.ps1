@@ -86,8 +86,13 @@ foreach($lease in Get-ChildItem -LiteralPath $miruRoot -Recurse -File -Filter '.
 $miruReleaseRoot = Join-Path $miruRoot 'releases'
 $miruVersions = @()
 if(Test-Path -LiteralPath $miruReleaseRoot) {
-    $miruVersions = @(Get-ChildItem -LiteralPath $miruReleaseRoot -File -Filter '*.apk' | Where-Object Name -Match '^Miru-(\d+\.\d+\.\d+)-arm64\.apk$' |
-        ForEach-Object { [pscustomobject]@{file=$_;version=[version]([regex]::Match($_.Name,'\d+\.\d+\.\d+').Value)} } | Sort-Object version -Descending | Select-Object -First $KeepReleases)
+    # Preserve the full published version for stock-input.json, including beta tags.
+    $miruVersions = @(Get-ChildItem -LiteralPath $miruReleaseRoot -File -Filter '*.apk' |
+        ForEach-Object {
+            if ($_.Name -match '^Miru-(\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?)-arm64\.apk$') {
+                [pscustomobject]@{file=$_;version=[semver]$Matches[1]}
+            }
+        } | Sort-Object version -Descending | Select-Object -First $KeepReleases)
     foreach($release in $miruVersions) { $null = $miruKeep.Add((Assert-MiruArtifactPath $release.file.FullName)) }
 }
 # Keep the latest final package's actual R8 input, but not unsigned/recompression scratch.

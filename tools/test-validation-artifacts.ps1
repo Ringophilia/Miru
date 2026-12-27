@@ -76,6 +76,14 @@ $second = & $miruCleaner -ArtifactRoot $miruCase -Keep 'investigation/main.apk' 
 Confirm-Miru ($second.removedFiles -eq 0) 'second cleanup is idempotent'
 $ledger = Get-Content -LiteralPath $applied.report -Raw | ConvertFrom-Json
 Confirm-Miru ($ledger.files.Count -eq 10 -and $ledger.removedBytes -gt 0) 'deletion ledger records exact paths and removed bytes'
+$beta = New-MiruFile 'releases/Miru-2.0.0-beta.1-arm64.apk'
+$betaStock = New-MiruFile 'stock-beta/stock-arm64-release.apk'
+$null = New-MiruFile 'stock-beta/stock-input.json' (@{version='2.0.0-beta.1/code33'} | ConvertTo-Json)
+$null = & $miruCleaner -ArtifactRoot $miruCase -Keep 'investigation/main.apk' -Apply
+Confirm-Miru ((Test-Path -LiteralPath $beta) -and (Test-Path -LiteralPath $betaStock)) 'published beta and its exact stock input survive cleanup'
+$stable = New-MiruFile 'releases/Miru-2.0.0-arm64.apk'
+$null = & $miruCleaner -ArtifactRoot $miruCase -Keep 'investigation/main.apk' -Apply
+Confirm-Miru ((Test-Path -LiteralPath $stable) -and (Test-Path -LiteralPath $beta) -and !(Test-Path -LiteralPath $betaStock)) 'stable version supersedes the beta for stock retention'
 if($IsWindows) {
     foreach($miruMode in @('exited','reused','unverifiable')) {
         $miruMockRoot=Join-Path $miruWork ('lease-'+$miruMode)
